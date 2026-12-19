@@ -122,3 +122,24 @@ Every non-obvious choice and the reason for it. Newest sections are appended at 
   LR-term evidence skips stopwords. Golden metrics unchanged (90.3 % @ 77.5 %).
 - **D4.4 No dark mode.** Light theme only, to keep the build inside the time box; documented as a limitation.
 - **D4.5 E2E uses the installed Chrome** (`channel: chrome`) instead of downloading Playwright browsers.
+
+## Phase 6 — report, slides, demo
+- **D6.1 Generated documents.** `scripts/build_report.py` renders report.md/report.pdf, DEMO_SCRIPT.md (from a template)
+  and the README metrics block from `metrics.json`; `scripts/build_slides.py` renders deck.pptx + slides_outline.md.
+  No metric is typed by hand. `scripts/check_numbers.py` extracts every percentage/decimal from README, report (md + pdf
+  text), slides (pptx text + outline) and demo script and fails on any value not in metrics.json or in the documented
+  protocol constants (κ 0.6, 50 %/30 % queue rules, targets). Curve arrays are excluded from the allowed set so a random
+  risk–coverage point cannot "launder" an invented number (self-test in EVIDENCE.md).
+- **D6.2 Claims removed during review.** The report draft claimed a UI data-quality warning and a switchable embedding
+  backend; neither exists, so both statements were rewritten (protocol step / "not implemented").
+- **D6.3 Fonts in the PDF.** DejaVu Sans (bundled with matplotlib) is embedded so τ, δ, κ, ≥ render; Arial in the deck
+  for portability.
+
+## Phase 7 — packaging
+- **D7.1 ZIP from `git ls-files`.** Only tracked files are packaged, plus a defensive exclusion regex, so `.env`,
+  `_reference/`, `node_modules/`, venvs and caches cannot slip in. The built `frontend/dist` and the trained model are
+  tracked on purpose so the clean room does not need Node.
+- **D7.2 Secret scan.** The spec's `grep -rE "sk-|AIza|gsk_"` also matches ordinary words ("risk-coverage"), so the scan
+  uses key-shaped patterns (`sk-` + 20 chars, `AIza` + 30, `gsk_` + 20, `sk-ant-`) over every packaged file.
+- **D7.3 Clean room outside the repo** (`%TEMP%/giz_cleanroom`), fresh venv from the ZIP's requirements, API keys
+  stripped from the environment, server probed on port 8077; log in `reports/cleanroom_log.txt`.

@@ -57,8 +57,8 @@
 - [x] **Gate 6:** page count check; slide count; check_numbers.py passes
 
 ### Phase 7 — Package & clean-room
-- [ ] `package_zip` → `GIZ2027_Abhiraj_Agarwal_ChI.zip` (excludes .env, _reference, node_modules, venvs, .git)
-- [ ] Clean-room unzip + fresh venv + setup/data/train/test/demo
-- [ ] Listing saved; secret grep empty
-- [ ] Final README
-- [ ] **Gate 7:** clean-room log; ZIP size
+- [x] `package_zip` → `GIZ2027_Abhiraj_Agarwal_ChI.zip` (excludes .env, _reference, node_modules, venvs, .git)
+- [x] Clean-room unzip + fresh venv + setup/data/train/test/demo
+- [x] Listing saved; secret grep empty
+- [x] Final README
+- [x] **Gate 7:** clean-room log; ZIP size

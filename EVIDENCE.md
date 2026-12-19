@@ -101,3 +101,19 @@ all numbers trace to reports/metrics/metrics.json or documented protocol constan
 Self-test: appending "accuracy 93.7% and ECE 0.042" to slides_outline.md -> both flagged UNTRACEABLE, exit 1.
 docs/demo/DEMO_SCRIPT.md rendered from DEMO_SCRIPT.template.md with metrics + collected test count.
 ```
+
+## Gate 7 — package & clean room (2026-12-19)
+```
+$ python tasks.py package
+GIZ2027_Abhiraj_Agarwal_ChI.zip: 157 files, 5.25 MB; secret scan clean; listing -> reports/zip_listing.txt
+$ python scripts/cleanroom.py      (full log: reports/cleanroom_log.txt)
+unzipped GIZ2027_Abhiraj_Agarwal_ChI.zip (5.25 MB) -> %TEMP%\giz_cleanroom\GIZ2027_Abhiraj_Agarwal_ChI
+contains .env: False · _reference: False · node_modules: False
+tasks.py setup  -> fresh venv + pip install, framework OK: 19 competences   (191 s, network for PyPI only)
+tasks.py data   -> 480 logs sha256=29ef0f78d8f533d81bd77cb7338d2c990ff64592a10076c28f030e2179566ecd (identical to repo)
+tasks.py train  -> trained in 10.1 s
+tasks.py test   -> 121 passed
+demo            -> cold start to healthy 4.2 s; /api/health offline=true, logs_loaded=480; / -> 200, frontend served
+CLEAN-ROOM: ALL STEPS PASSED
+```
+Note: Gate 1 above records the earlier 240-log hash; the final dataset is 480 logs (DECISIONS D3.1) with the hash shown here.
