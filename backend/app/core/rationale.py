@@ -43,7 +43,8 @@ def build(status: str, *, domain: Optional[str], competence_id: Optional[str], c
           decision: str, evidence: list[Evidence], abstain_reasons: list[str], flags: list[str],
           pii_categories: Optional[list[str]] = None, secondary: Optional[str] = None) -> tuple[str, str]:
     reason_evs: list[Evidence] = []
-    for e in sorted([e for e in evidence if e.field == "reason"], key=lambda e: (-e.weight, -(e.end - e.start))):
+    pool = [e for e in evidence if e.field == "reason" and (status == "classified" or e.cue_id)]  # abstained: lexicon cues only
+    for e in sorted(pool, key=lambda e: (-e.weight, -(e.end - e.start))):
         low = e.span.lower()
         if any(low in q.span.lower() or q.span.lower() in low for q in reason_evs):
             continue  # no duplicate or nested quotes

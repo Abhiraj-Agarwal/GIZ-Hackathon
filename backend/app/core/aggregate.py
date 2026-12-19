@@ -1,6 +1,8 @@
 """Class-level aggregates with k-anonymity suppression on EVERY cell.
 
 Count cells:  1 <= n < k  -> {"suppressed": true}; 0 is shown as 0 (reveals nothing about anyone).
+Complementary suppression: if the cell's group total (denominator) is 1..k-1, EVERY cell of that group is
+suppressed, zeros included - otherwise visible zeros would reveal where the hidden few logs are.
 Rate cells:   denominator < k -> {"suppressed": true}.
 Nothing here is ever keyed by a log, pupil or person; only by class code, ISO week and category.
 """
@@ -22,7 +24,7 @@ SUPPRESSED = {"suppressed": True}
 
 
 def count_cell(n: int, k: int, denom: Optional[int] = None) -> dict:
-    if 0 < n < k:
+    if 0 < n < k or (denom is not None and 0 < denom < k):
         return dict(SUPPRESSED)
     cell: dict[str, Any] = {"n": n}
     if denom is not None:
@@ -38,6 +40,20 @@ def rate_cell(num: int, denom: int, k: int) -> dict:
 
 def is_suppressed(cell: dict) -> bool:
     return bool(cell.get("suppressed"))
+
+
+def _inherit(parent: dict, children: Any) -> Any:
+    """Nested cells inherit the parent's suppression (a hidden total must not be recoverable from its parts)."""
+    if not is_suppressed(parent):
+        return children
+    if isinstance(children, dict):
+        if "n" in children or "suppressed" in children:
+            return dict(SUPPRESSED)
+        return {k: _inherit(parent, v) for k, v in children.items()}
+    if isinstance(children, list):  # strip keeps its 19 slots (ids only), theme lists disappear
+        return [{"competence_id": c["competence_id"], "domain": c["domain"], **SUPPRESSED}
+                for c in children if isinstance(c, dict) and "competence_id" in c]
+    return children
 
 
 Pair = tuple[dict, ClassificationResult]
@@ -72,12 +88,15 @@ def summary(pairs: Iterable[Pair], class_code: str, week: Optional[str], k: int,
         themes = Counter(lexicon.theme_key(e.cue_id) for _, r in d_items for e in r.rationale.evidence
                          if e.cue_id and lexicon.cues_by_id()[e.cue_id].domain == d)
         comp = Counter(r.competence_id for _, r in d_items)
+        dcount = count_cell(by_dom.get(d, 0), k, nc)
         domains[d] = {
-            "count": count_cell(by_dom.get(d, 0), k, nc),
-            "decision_mix": {x: count_cell(dec.get(x, 0), k, len(d_items)) for x in DECISIONS},
-            "competences": {c["id"]: count_cell(comp.get(c["id"], 0), k, len(d_items)) for c in framework.competences_of(d)},
-            "top_themes": [{"theme": t, "label_de": lexicon.THEMES.get(t, (t, t))[0], "label_en": lexicon.THEMES.get(t, (t, t))[1],
-                            **count_cell(m, k)} for t, m in themes.most_common(6) if m >= k],
+            "count": dcount,
+            "decision_mix": _inherit(dcount, {x: count_cell(dec.get(x, 0), k, len(d_items)) for x in DECISIONS}),
+            "competences": _inherit(dcount, {c["id"]: count_cell(comp.get(c["id"], 0), k, len(d_items))
+                                             for c in framework.competences_of(d)}),
+            "top_themes": _inherit(dcount, [{"theme": t, "label_de": lexicon.THEMES.get(t, (t, t))[0],
+                                             "label_en": lexicon.THEMES.get(t, (t, t))[1], **count_cell(m, k)}
+                                            for t, m in themes.most_common(6) if m >= k]),
         }
 
     comp_all = Counter(r.competence_id for _, r in classified)
@@ -88,13 +107,15 @@ def summary(pairs: Iterable[Pair], class_code: str, week: Optional[str], k: int,
     conf_matrix = {}
     for lvl, (lo, hi) in CONF_LEVELS.items():
         row = Counter(lg["decision"] for lg, _ in sel if lo <= lg["self_confidence"] <= hi)
-        conf_matrix[lvl] = {x: count_cell(row.get(x, 0), k) for x in DECISIONS}
+        conf_matrix[lvl] = {x: count_cell(row.get(x, 0), k, n) for x in DECISIONS}
 
-    return {
+    n_cell = count_cell(n, k)
+    n_abst = count_cell(len(abstained), k, n)
+    out = {
         "class_code": class_code, "week": week, "k_min_group": k,
-        "n_logs": count_cell(n, k),
+        "n_logs": n_cell,
         "n_classified": count_cell(nc, k, n),
-        "n_abstained": count_cell(len(abstained), k, n),
+        "n_abstained": n_abst,
         "pii_rejections": count_cell(pii_rejections, k),
         "domains": domains,
         "competence_strip": [{"competence_id": c["id"], "domain": c["domain"], **count_cell(comp_all.get(c["id"], 0), k, nc)}
@@ -102,11 +123,14 @@ def summary(pairs: Iterable[Pair], class_code: str, week: Optional[str], k: int,
         "blind_acceptance_rate": rate_cell(blind, n, k),
         "overconfident_reject_rate": rate_cell(overconf, n, k),
         "abstention_rate": rate_cell(len(abstained), n, k),
-        "abstention_by_reason": {a: count_cell(reasons.get(a, 0), k, len(abstained)) for a in ABSTAIN_REASONS},
+        "abstention_by_reason": _inherit(n_abst, {a: count_cell(reasons.get(a, 0), k, len(abstained)) for a in ABSTAIN_REASONS}),
         "verification_mix": {a: count_cell(verif.get(a, 0), k, n) for a in VERIFS},
         "self_confidence_vs_decision": conf_matrix,
-        "weeks": weeks_of(pairs, class_code),
     }
+    out = {key: (_inherit(n_cell, v) if key not in ("class_code", "week", "k_min_group", "n_logs", "pii_rejections") else v)
+           for key, v in out.items()}  # a hidden class-week total hides everything below it
+    out["weeks"] = weeks_of(pairs, class_code)
+    return out
 
 
 def tip_metrics(pairs: Iterable[Pair], class_code: str, week: Optional[str], k: int) -> dict[str, dict]:

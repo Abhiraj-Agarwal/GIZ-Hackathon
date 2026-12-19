@@ -64,3 +64,17 @@ PASS  GET / (frontend or hint)
 ALL PASS
 $ pytest -q  -> 115 passed
 ```
+
+## Gate 4 — frontend (2026-12-19)
+```
+$ cd frontend && npm run build        -> tsc -b && vite build: ✓ built, 0 errors (strict TS, noUnusedLocals)
+$ npx playwright test e2e/smoke.spec.ts (Chrome channel, FastAPI serving frontend/dist on :8010)
+  ok overview loads, domain card opens drawer, suppression is visible
+  ok language toggle and every page renders  (all 6 pages, EN)
+  ok teacher validation updates kappa
+  ok upload rejects the two PII rows
+  4 passed
+$ SCREENSHOTS=1 npx playwright test e2e/screenshots.spec.ts -> docs/figures/ui_*.png (10 screenshots, DE + EN + mobile 390px)
+Contrast (WCAG AA): ink-500 5.81:1, ink-400 4.86:1 on white, banner 7.48:1; domain hues = validated categorical slots 1-4,
+always paired with a text label; keyboard: skip link, visible focus ring, drawer focus + Esc, validation keys 1-5.
+```

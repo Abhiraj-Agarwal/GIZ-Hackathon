@@ -122,17 +122,28 @@ def transparency_system(format: str = Query("json", pattern="^(json|md)$"), lang
 
 @router.get("/transparency/example", response_model=ExampleOut)
 def transparency_example(kind: str = Query("classified", pattern="^(classified|abstained|ambiguous|blind)$")) -> ExampleOut:
-    """One synthetic demo log + its full classification, to show a grounded rationale."""
-    for lg, r in STORE.pairs():
-        hit = (kind == "classified" and r.status == "classified" and r.confidence >= 0.8 and len(r.rationale.evidence) >= 3) or \
-              (kind == "abstained" and r.status == "abstained" and "LOW_CONFIDENCE" in r.abstain_reasons and lg["reason"]) or \
-              (kind == "ambiguous" and "AMBIGUOUS_MULTI_DOMAIN" in r.flags) or \
-              (kind == "blind" and "BLIND_ACCEPTANCE" in r.flags)
-        if hit:
-            shown = {k: lg[k] for k in ("reason", "decision", "ai_tool_type", "task_type", "verification_actions",
-                                         "decision_time_bucket", "self_confidence", "edit_ratio", "lang")}
-            return ExampleOut(kind=kind, log=shown, result=r)
-    raise HTTPException(404, "no example of that kind in the current data")
+    """One synthetic demo log + its full classification, to show a grounded rationale.
+    Picks the most informative case deterministically (most reason evidence, then longest reason, then log id)."""
+    def n_reason_ev(r):
+        return sum(e.field == "reason" for e in r.rationale.evidence)
+
+    def ok(lg, r) -> bool:
+        if kind == "classified":
+            return r.status == "classified" and r.confidence >= 0.8
+        if kind == "ambiguous":
+            return "AMBIGUOUS_MULTI_DOMAIN" in r.flags
+        if kind == "blind":
+            return "BLIND_ACCEPTANCE" in r.flags
+        return (r.status == "abstained" and n_reason_ev(r) >= 1 and len(lg["reason"].split()) >= 6
+                and not {"INSUFFICIENT_EVIDENCE", "OUT_OF_SCOPE"} & {a.value for a in r.abstain_reasons})
+
+    cands = [(lg, r) for lg, r in STORE.pairs() if ok(lg, r)]
+    if not cands:
+        raise HTTPException(404, "no example of that kind in the current data")
+    lg, r = sorted(cands, key=lambda p: (-n_reason_ev(p[1]), -len(p[0]["reason"]), p[0]["log_id"]))[0]
+    shown = {k: lg[k] for k in ("reason", "decision", "ai_tool_type", "task_type", "verification_actions",
+                                 "decision_time_bucket", "self_confidence", "edit_ratio", "lang")}
+    return ExampleOut(kind=kind, log=shown, result=r)
 
 
 @router.get("/metrics")

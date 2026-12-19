@@ -105,3 +105,19 @@ Every non-obvious choice and the reason for it. Newest sections are appended at 
   the Uncertainty page) and `POST /api/classes/{code}/tips/{tip_id}/feedback` (class-level 👍/👎 counter).
 - **D3.7 Tip threshold.** `no_verification_rate` threshold raised 0.55 → 0.65 after seeing it fire in every class;
   this is a pedagogical tuning of a tip, not of the model, and touches no reported metric.
+
+## Phase 4 — frontend
+- **D4.1 Visual direction.** Chrome in neutral slate ink; colour only on data. Domain hues are the validated
+  categorical slots 1–4 (blue, orange, aqua, yellow) in fixed order and always carry a text label (two slots are
+  < 3:1 on white → relief rule). Decisions (accept/change/reject) use a neutral ink ramp so they never compete with
+  domain colour. One typeface (Atkinson Hyperlegible, bundled via @fontsource → works offline). Signature element:
+  hidden cells use a squared exercise-book ("kariert") texture — the privacy rule is the visual identity.
+- **D4.2 Complementary + inherited suppression (found via UI review).** In a 4-log week the dashboard showed
+  "< 5" for ENG and 0 for the other domains, revealing where the 4 logs were. Now (a) a group whose total is 1..k−1
+  hides all its cells including zeros, and (b) nested cells inherit their parent's suppression (domain → decision
+  mix/competences/themes; class-week total → everything). Tests updated to assert both.
+- **D4.3 Generic reasons are no evidence.** "sieht gut aus" was labelled OUT_OF_SCOPE and the rationale quoted
+  "sieht"/"aus". Generic reasons now count as INSUFFICIENT_EVIDENCE, abstained rationales quote lexicon cues only, and
+  LR-term evidence skips stopwords. Golden metrics unchanged (90.3 % @ 77.5 %).
+- **D4.4 No dark mode.** Light theme only, to keep the build inside the time box; documented as a limitation.
+- **D4.5 E2E uses the installed Chrome** (`channel: chrome`) instead of downloading Playwright browsers.

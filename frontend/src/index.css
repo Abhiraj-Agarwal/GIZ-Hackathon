@@ -1,0 +1,43 @@
+@import "@fontsource/atkinson-hyperlegible/400.css";
+@import "@fontsource/atkinson-hyperlegible/700.css";
+@import "@fontsource/atkinson-hyperlegible/400-italic.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --page: #f4f6f9;
+  --surface: #ffffff;
+  --ink: #18212f;
+  --ink-2: #5b6678;
+  --rule: #d5dae1;
+  --focus: #1d4ed8;
+  color-scheme: light;
+}
+html { background: var(--page); }
+body { background: var(--page); color: var(--ink); font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+       font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+
+/* Squared exercise-book paper ("kariert"): the suppression texture. */
+.kariert {
+  background-color: #f7f8fa;
+  background-image:
+    linear-gradient(#d5dae1 1px, transparent 1px),
+    linear-gradient(90deg, #d5dae1 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+.hatch {
+  background-image: repeating-linear-gradient(135deg, #c3c9d2 0 1.5px, transparent 1.5px 6px);
+  background-color: #f4f6f9;
+}
+
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; }
+.num { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+.drawer-in { animation: drawer 220ms cubic-bezier(.2,.8,.2,1); }
+@keyframes drawer { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }

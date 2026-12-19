@@ -20,6 +20,10 @@ from . import framework, lexicon
 from .features import FeatureBuilder
 
 DOMAINS = list(framework.DOMAINS)
+# Function words never shown as "evidence" even if the LR leans on them.
+STOPWORDS = set("""a an and are as at be but by for from had has have i if in is it its me my no not of on or so that the
+this to was we were with you your ok also aus auch auf bei bin das dass dem den der des die du ein eine einen er es
+hat habe ich ihr im in ist ja mit mir nicht noch nur oder sie sieht so und von war wie wir zu gut good fine""".split())
 
 
 def _make_pipeline(C: float) -> Pipeline:
@@ -131,6 +135,8 @@ class CompetenceModel:
         for c, term in contrib:
             if c <= 0 or len(out) >= k:
                 break
+            if all(w in STOPWORDS or len(w) < 3 for w in term.split()):
+                continue
             m = re.search(r"\b" + r"\s+".join(re.escape(t) for t in term.split()) + r"\b", reason, re.I)
             if m:
                 out.append((reason[m.start():m.end()], m.start(), m.end(), round(c, 4)))

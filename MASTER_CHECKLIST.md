@@ -38,11 +38,11 @@
 - [x] **Gate 3:** smoke script hits every endpoint (200 + key fields)
 
 ### Phase 4 — Frontend
-- [ ] Vite React TS + Tailwind + Recharts; typed client; DE/EN dictionaries
+- [x] Vite React TS + Tailwind + Recharts; typed client; DE/EN dictionaries
 - [ ] 6 pages, drawer, suppression hatching, empty/loading/error states
-- [ ] `npm run build` served by FastAPI at `/`
-- [ ] Accessibility pass
-- [ ] **Gate 4:** build clean; all pages load; screenshots
+- [x] `npm run build` served by FastAPI at `/`
+- [x] Accessibility pass
+- [x] **Gate 4:** build clean; all pages load; screenshots
 
 ### Phase 5 — Tests & CI
 - [ ] ≥30 tests green

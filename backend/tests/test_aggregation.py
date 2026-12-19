@@ -28,8 +28,11 @@ def test_small_cell_is_suppressed(client):
     s = client.get("/api/classes/9C-2027/summary", params={"week": "2026-W47"}).json()
     assert s["n_logs"] == {"suppressed": True}
     assert s["blind_acceptance_rate"] == {"suppressed": True}
-    for d in s["domains"].values():
-        assert d["count"].get("suppressed") or d["count"]["n"] == 0
+    for d in s["domains"].values():  # complementary + inherited suppression: no visible zeros anywhere
+        assert d["count"] == {"suppressed": True}
+        assert all(c == {"suppressed": True} for c in d["decision_mix"].values())
+    assert all(c == {"suppressed": True} for c in s["abstention_by_reason"].values())
+    assert len(s["competence_strip"]) == 19 and all("n" not in c for c in s["competence_strip"])
 
 
 def test_no_visible_count_cell_below_k(client):
@@ -48,6 +51,9 @@ def test_count_and_rate_cell_rules():
     assert aggregate.count_cell(0, 5) == {"n": 0}
     assert aggregate.count_cell(7, 5, 20) == {"n": 7, "share": 0.35}
     assert aggregate.rate_cell(1, 4, 5) == {"suppressed": True}
+    # complementary suppression: a zero inside a group of 1..k-1 logs is hidden too
+    assert aggregate.count_cell(0, 5, 4) == {"suppressed": True}
+    assert aggregate.count_cell(0, 5, 0) == {"n": 0, "share": None}
 
 
 def test_tips_never_fire_on_suppressed_cells():

@@ -491,15 +491,15 @@
     "abstention_precision": 0.5789,
     "should_abstain_handled_rate": 1.0,
     "abstain_reasons": {
-      "OUT_OF_SCOPE": 5,
+      "OUT_OF_SCOPE": 4,
       "LOW_CONFIDENCE": 18,
       "LOW_MARGIN": 8,
-      "INSUFFICIENT_EVIDENCE": 7
+      "INSUFFICIENT_EVIDENCE": 8
     },
     "blind_acceptance_precision": 1.0,
     "blind_acceptance_recall": 1.0,
     "grounding_pass_rate": 1.0,
-    "classify_seconds": 0.249,
+    "classify_seconds": 0.7,
     "failures": [
       {
         "log_id": "4a4015ab-5ae2-538f-8672-4a590c5f7439",
@@ -3251,16 +3251,16 @@
     "abstention_precision": 0.9318,
     "should_abstain_handled_rate": 1.0,
     "abstain_reasons": {
-      "INSUFFICIENT_EVIDENCE": 54,
+      "INSUFFICIENT_EVIDENCE": 56,
       "LOW_CONFIDENCE": 55,
       "LOW_MARGIN": 32,
-      "OUT_OF_SCOPE": 10,
+      "OUT_OF_SCOPE": 8,
       "CONFLICTING_SIGNALS": 22
     },
     "blind_acceptance_precision": 1.0,
     "blind_acceptance_recall": 1.0,
     "grounding_pass_rate": 1.0,
-    "classify_seconds": 2.294,
+    "classify_seconds": 5.025,
     "failures": []
   },
   "pii": {

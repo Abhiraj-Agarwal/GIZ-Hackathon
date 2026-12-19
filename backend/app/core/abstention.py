@@ -35,7 +35,8 @@ def decide(log: dict, p: dict[str, float], p_lr: dict[str, float], p_rules: dict
     reason = log.get("reason") or ""
     n_tok = len(tokens(reason))
 
-    if n_tok < thr.min_reason_tokens and not has_verification(log):
+    from .flags import is_generic  # local import: flags and abstention share thresholds, not state
+    if (n_tok < thr.min_reason_tokens or is_generic(reason, thr)) and not has_verification(log):
         d.reasons.append(AbstainReason.INSUFFICIENT_EVIDENCE)
     elif n_tok >= thr.min_reason_tokens and not hits and not lexicon.in_scope(reason):
         d.reasons.append(AbstainReason.OUT_OF_SCOPE)

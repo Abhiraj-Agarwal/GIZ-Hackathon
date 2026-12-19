@@ -20,13 +20,13 @@ Model `ailit-lrcal-2026-12-19-29ef0f78` · data hash `29ef0f78d8f5` · threshold
 | should-abstain items abstained or flagged | 100.0% | 100.0% | 100% |
 | blind-acceptance precision / recall | 100.0% / 100.0% | 100.0% / 100.0% | |
 | grounding pass rate | 100.0% | 100.0% | 100% — met |
-| classification time | 0.249 s | 2.294 s | ≤ 2 s for 160 logs |
+| classification time | 0.7 s | 5.025 s | ≤ 2 s for 160 logs |
 | PII recall / false-positive rate (22 attacks, 10 look-alikes) | 100.0% / 0.0% | | 100% / 0% |
 | LLM paraphrase fallback rate | offline (no LLM) | | |
 
 Golden 95% bootstrap intervals (1000 resamples): selective accuracy [0.7931, 1.0], coverage [0.65, 0.9], ECE [0.0892, 0.2408].
 
-Golden abstain reasons: {'OUT_OF_SCOPE': 5, 'LOW_CONFIDENCE': 18, 'LOW_MARGIN': 8, 'INSUFFICIENT_EVIDENCE': 7}
+Golden abstain reasons: {'OUT_OF_SCOPE': 4, 'LOW_CONFIDENCE': 18, 'LOW_MARGIN': 8, 'INSUFFICIENT_EVIDENCE': 8}
 
 Golden confusion matrix (rows = gold, cols = argmax prediction; alt-domain hits count as correct):
 
