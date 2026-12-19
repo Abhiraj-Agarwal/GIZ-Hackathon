@@ -1,0 +1,64 @@
+# MASTER CHECKLIST — GIZ 2027 Ch I · AI Competence Navigator
+
+`[x]` only with evidence in EVIDENCE.md.
+
+### Phase 0 — Scaffold
+- [ ] Repo structure, `git init`, `.gitignore`
+- [ ] `CLAUDE.md`
+- [ ] `Makefile` targets (setup data train eval test build demo package) → `tasks.py`
+- [ ] Reference repos in `_reference/`; 10 pattern notes in DECISIONS.md
+- [ ] 19 competences verified; `ailit_competences.json` (paraphrased, source_url + accessed)
+- [ ] `.env.example`
+- [ ] **Gate 0:** `make setup`; framework loads 19
+
+### Phase 1 — Data & schema
+- [ ] `schema.py` (extra="forbid", validators)
+- [ ] `pii_guard.py` + tests
+- [ ] `generate_synthetic.py` (seeded) ≥160 logs, distribution table
+- [ ] Every generated log passes schema + PII guard
+- [ ] `golden_fixtures.jsonl` (40), `pii_attack_fixtures.jsonl` (20 + 10 look-alikes)
+- [ ] `DATA_CARD.md`
+- [ ] **Gate 1:** identical SHA-256 twice; schema/pii/synthetic tests green; PII recall 100 %, FP 0 %
+
+### Phase 2 — Classifier
+- [ ] `lexicon.py` (~150 cues DE+EN, offsets)
+- [ ] `features.py`, `classifier.py`, `train.py` (+ model_card.json)
+- [ ] `abstention.py`, `flags.py`, `grounding.py`, `rationale.py`, `transparency.py`
+- [ ] `evaluate.py` → `reports/metrics/{metrics.json, summary.md}`
+- [ ] `make_figures.py` → reliability, risk-coverage, confusion PNGs
+- [ ] tau/delta/alpha tuned on dev only, logged
+- [ ] **Gate 2:** train+eval < 2 min offline; grounding 100 %; abstained ⇒ ≥1 reason; classified ⇒ ≥1 evidence
+
+### Phase 3 — API & aggregation
+- [ ] All §2.4 endpoints with Pydantic response models
+- [ ] `aggregate.py` k-anonymity on every cell
+- [ ] `tips.py` + `tips.yaml` (≥8 rules, DE+EN)
+- [ ] `validation.py` + own Cohen's κ (tested vs sklearn)
+- [ ] Startup loads + classifies synthetic logs
+- [ ] **Gate 3:** smoke script hits every endpoint (200 + key fields)
+
+### Phase 4 — Frontend
+- [ ] Vite React TS + Tailwind + Recharts; typed client; DE/EN dictionaries
+- [ ] 6 pages, drawer, suppression hatching, empty/loading/error states
+- [ ] `npm run build` served by FastAPI at `/`
+- [ ] Accessibility pass
+- [ ] **Gate 4:** build clean; all pages load; screenshots
+
+### Phase 5 — Tests & CI
+- [ ] ≥30 tests green
+- [ ] `.github/workflows/ci.yml`
+- [ ] coverage report; core ≥80 %
+- [ ] **Gate 5:** `make test` green, count in EVIDENCE.md
+
+### Phase 6 — Report, slides, demo
+- [ ] report.pdf (3–4 pages, numbers from metrics.json)
+- [ ] deck.pptx (6 slides) + slides_outline.md
+- [ ] DEMO_SCRIPT.md + fallback plan
+- [ ] **Gate 6:** page count check; slide count; check_numbers.py passes
+
+### Phase 7 — Package & clean-room
+- [ ] `package_zip` → `GIZ2027_Abhiraj_Agarwal_ChI.zip` (excludes .env, _reference, node_modules, venvs, .git)
+- [ ] Clean-room unzip + fresh venv + setup/data/train/test/demo
+- [ ] Listing saved; secret grep empty
+- [ ] Final README
+- [ ] **Gate 7:** clean-room log; ZIP size

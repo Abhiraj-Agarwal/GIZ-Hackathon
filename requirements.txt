@@ -1,0 +1,11 @@
+# Runtime (pinned for reproducibility)
+fastapi==0.135.3
+uvicorn==0.44.0
+pydantic==2.14.4
+scikit-learn==1.8.0
+numpy==2.0.2
+scipy
+joblib==1.5.3
+PyYAML==6.0.4
+SQLAlchemy==2.0.50
+python-multipart==0.0.26

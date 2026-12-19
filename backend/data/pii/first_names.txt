@@ -1,0 +1,23 @@
+# ~300 common German + international first names (used only with a name context, capitalised).
+# Deliberately excluded because they are common words, AI products or maths terms:
+# Mark, Will, Rose, Hope, Grace, Faith, Joy, May, June, April, Summer, Claude, Alexa, Siri, Taylor, Can, Gemini
+Emma Mia Hannah Hanna Emilia Sofia Sophia Sophie Lina Mila Ella Clara Klara Lea Leonie Marie Lena Anna Luisa Louisa
+Frieda Ida Lia Greta Amelie Charlotte Johanna Emily Nele Paula Laura Lara Sarah Sara Julia Lisa Maja Mathilda Matilda
+Helena Pia Carla Elena Isabella Zoe Alina Jana Jule Katharina Antonia Melina Nora Ronja Theresa Viktoria Franziska
+Selina Vanessa Jasmin Celina Annika Finja Merle Malia Romy Elisa Josephine Luise Mira Nina Rosa Stella Tilda Ava Liv
+Svenja Jessica Michelle Celine Chiara Aylin Elif Zeynep Defne Ayse Fatma Emine Meryem Leyla Layla Amira Yasmin Aisha
+Fatima Mariam Noor Rania Dana Olivia Amelia Isla Lily Freya Ivy Chloe Madison Hailey Abigail Natalie Ashley Priya
+Ananya Mei Yuki Sakura Valentina Camila Lucia Giulia Camille Manon Nathalie Olga Anastasia Katarzyna Zofia Agnieszka
+Amara Ngozi Jennifer Melanie Sabine Petra Monika Claudia Susanne Andrea Nicole Stefanie Kerstin Birgit Heike Anja
+Noah Ben Matteo Finn Leon Paul Elias Felix Henry Luca Emil Louis Theo Jonas Anton Liam Max Oskar Jakob Moritz Julian
+David Leo Luis Niklas Philipp Tim Lukas Lucas Jan Tom Fabian Florian Simon Tobias Sebastian Alexander Maximilian
+Benjamin Samuel Erik Hannes Johannes Konstantin Vincent Valentin Mats Milan Ole Lennard Lennart Mika Nico Raphael
+Rafael Jannik Jonathan Kilian Marlon Malte Till Timo Daniel Dominik Kevin Marcel Dennis Patrick Pascal Robin Sven Kai
+Lars Jens Uwe Jürgen Stefan Thomas Michael Andreas Markus Christian Matthias Peter Klaus Wolfgang Ahmed Mohammed
+Mohammad Mehmet Mustafa Ali Yusuf Emre Deniz Burak Hamza Omar Ibrahim Karim Elijah Oliver Jack Harry George Charlie
+Jacob Oscar James William Mason Ethan Logan Aiden Jackson Ryan Tyler Dylan Nathan Aaron Adam Brandon Josh Joshua
+Matthew Andrew Sam Alex Chris Jordan Aarav Arjun Rohan Vivek Sanjay Wei Hiro Kenji Diego Mateo Santiago Pablo Carlos
+Javier Francesco Lorenzo Alessandro Pierre Camille Jules Hugo Ivan Dmitri Piotr Jakub Kofi Chidi Abdul Hassan Hussein
+Lukas Joel Jona Levi Linus Fynn Bastian Benedikt Carl Karl Friedrich Gustav Ludwig Otto Arthur Leopold Elia Ilias
+Yannick Jannis Luka Marco Mario Enes Eren Kerem Arda Mert Furkan Can Selin Ece Melis Lea Ella Clara Romina Larissa
+Marlene Magdalena Rebecca Miriam Tamara Jacqueline Kimberly Kim Eva Emely Lotta Thea Toni Lou Juna Fiona Leni

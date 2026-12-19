@@ -1,0 +1,8 @@
+-r requirements.txt
+pytest==8.2.2
+pytest-cov
+httpx==0.28.1
+matplotlib==3.9.2
+python-pptx
+reportlab
+pypdf

@@ -1,0 +1,55 @@
+# Abstention / flag thresholds. Tuned on the synthetic DEV split only (never on golden).
+# See DECISIONS.md for the tuning log. Changing a value here changes runtime behaviour
+# (tested in tests/test_abstention.py::test_config_is_wired).
+version: "thr-2026.12.1"
+
+tau: 0.55               # confidence < tau -> LOW_CONFIDENCE
+delta: 0.15             # margin (top1 - top2) < delta -> LOW_MARGIN
+ambiguous_min_prob: 0.30  # both top-2 domains above this + low margin -> AMBIGUOUS_MULTI_DOMAIN
+min_reason_tokens: 3    # fewer tokens and no verification action -> INSUFFICIENT_EVIDENCE
+conflict_min_strength: 0.45  # rules-top != LR-top, both at least this strong -> CONFLICTING_SIGNALS
+alpha: 0.6              # ensemble weight: p = alpha * p_LR + (1 - alpha) * p_rules
+
+confidence_bands:
+  high: 0.75            # >= high -> "high"; >= tau -> "medium"; else "low"
+
+k_min_group: 5          # k-anonymity suppression for every aggregate cell
+
+blind_acceptance:
+  decision: accept
+  time_bucket: "<10s"
+  strong_if_confidence_at_least: 4
+  generic_reasons:
+    - ""
+    - "ok"
+    - "okay"
+    - "ok."
+    - "passt"
+    - "passt schon"
+    - "sieht gut aus"
+    - "sieht gut aus."
+    - "looks good"
+    - "looks fine"
+    - "fine"
+    - "keine ahnung"
+    - "no idea"
+    - "egal"
+    - "whatever"
+    - "ja"
+    - "yes"
+    - "gut"
+    - "good"
+    - "stimmt"
+    - "stimmt schon"
+    - "klingt richtig"
+    - "sounds right"
+    - "seems right"
+    - "idk"
+    - "k"
+    - "alles gut"
+    - "is fine"
+    - "ist gut"
+
+overconfident_reject:
+  decision: reject
+  min_self_confidence: 5

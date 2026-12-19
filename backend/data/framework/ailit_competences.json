@@ -1,0 +1,33 @@
+{
+  "framework": "Empowering Learners for the Age of AI — AI Literacy Framework (AILit), OECD & European Commission, final version 2026",
+  "source_url": "https://ailiteracyframework.org/frameworks/",
+  "accessed": "2026-12-19",
+  "note": "Competence statements are short paraphrases written for this project, not verbatim copies. Checked against the interactive framework page (4 domains, 19 competences) on the access date.",
+  "domains": [
+    {"code": "ENG", "name_en": "Engage with AI", "name_de": "Mit KI interagieren", "aliases": ["engage", "engaging_with_ai"]},
+    {"code": "CRE", "name_en": "Create with AI", "name_de": "Mit KI gestalten", "aliases": ["create", "creating_with_ai"]},
+    {"code": "MAN", "name_en": "Manage AI", "name_de": "KI steuern", "aliases": ["manage", "managing_ai"]},
+    {"code": "SHA", "name_en": "Shape AI", "name_de": "KI mitgestalten", "aliases": ["shape", "designing_ai", "design_ai"]}
+  ],
+  "competences": [
+    {"id": "ENG-1", "domain": "ENG", "short_en": "AI in context", "short_de": "KI im Kontext", "text_en": "Recognise AI's role and influence in different contexts.", "text_de": "Rolle und Einfluss von KI in verschiedenen Kontexten erkennen."},
+    {"id": "ENG-2", "domain": "ENG", "short_en": "How AI works", "short_de": "Wie KI arbeitet", "text_en": "Describe how AI performs tasks without misconceptions or anthropomorphism.", "text_de": "Beschreiben, wie KI Aufgaben erledigt – ohne Fehlvorstellungen oder Vermenschlichung."},
+    {"id": "ENG-3", "domain": "ENG", "short_en": "Accept, revise or reject", "short_de": "Annehmen, ändern, ablehnen", "text_en": "Judge whether AI outputs should be accepted, revised or rejected.", "text_de": "Beurteilen, ob KI-Ausgaben angenommen, überarbeitet oder abgelehnt werden sollten."},
+    {"id": "ENG-4", "domain": "ENG", "short_en": "Recommendations & perspective", "short_de": "Empfehlungen & Perspektive", "text_en": "Examine how predictive recommendations can inform or narrow perspectives.", "text_de": "Untersuchen, wie vorhersagende Empfehlungen Perspektiven erweitern oder einengen."},
+    {"id": "ENG-5", "domain": "ENG", "short_en": "Energy & resources", "short_de": "Energie & Ressourcen", "text_en": "Compare the energy and natural-resource use of AI systems.", "text_de": "Energie- und Ressourcenverbrauch von KI-Systemen vergleichen."},
+    {"id": "ENG-6", "domain": "ENG", "short_en": "Bias amplification", "short_de": "Verstärkung von Vorurteilen", "text_en": "Explain how AI can amplify societal bias.", "text_de": "Erklären, wie KI gesellschaftliche Vorurteile verstärken kann."},
+    {"id": "ENG-7", "domain": "ENG", "short_en": "Ethics & values", "short_de": "Ethik & Werte", "text_en": "Analyse AI use against ethical principles and human values.", "text_de": "KI-Nutzung an ethischen Prinzipien und menschlichen Werten messen."},
+    {"id": "CRE-1", "domain": "CRE", "short_en": "Build on own ideas", "short_de": "Eigene Ideen erweitern", "text_en": "Use AI to explore new perspectives that build on one's own original ideas.", "text_de": "KI nutzen, um neue Perspektiven zu erkunden, die auf eigenen Ideen aufbauen."},
+    {"id": "CRE-2", "domain": "CRE", "short_en": "Prototype & combine", "short_de": "Prototypen & Kombinieren", "text_en": "Visualise, prototype and combine ideas with different AI systems.", "text_de": "Ideen mit verschiedenen KI-Systemen visualisieren, prototypisch umsetzen und kombinieren."},
+    {"id": "CRE-3", "domain": "CRE", "short_en": "Direct & refine", "short_de": "Anleiten & Verfeinern", "text_en": "Direct generative AI to get feedback, refine results and support reflection.", "text_de": "Generative KI anleiten, um Feedback zu erhalten, Ergebnisse zu verfeinern und Reflexion zu unterstützen."},
+    {"id": "CRE-4", "domain": "CRE", "short_en": "Authenticity & IP", "short_de": "Authentizität & Urheberrecht", "text_en": "Analyse how AI can protect or violate authenticity and intellectual property.", "text_de": "Analysieren, wie KI Authentizität und geistiges Eigentum schützen oder verletzen kann."},
+    {"id": "MAN-1", "domain": "MAN", "short_en": "Use AI or not?", "short_de": "KI nutzen oder nicht?", "text_en": "Decide whether to use AI based on the nature of the task.", "text_de": "Anhand der Art der Aufgabe entscheiden, ob KI genutzt werden sollte."},
+    {"id": "MAN-2", "domain": "MAN", "short_en": "Choose the right tool", "short_de": "Passendes Werkzeug wählen", "text_en": "Choose an appropriate AI approach by comparing how systems operate.", "text_de": "Durch Vergleich der Funktionsweise einen passenden KI-Ansatz wählen."},
+    {"id": "MAN-3", "domain": "MAN", "short_en": "Automate or augment", "short_de": "Automatisieren oder unterstützen", "text_en": "Decompose a problem to decide when AI should automate or augment.", "text_de": "Ein Problem zerlegen, um zu entscheiden, wann KI automatisieren oder unterstützen soll."},
+    {"id": "MAN-4", "domain": "MAN", "short_en": "Monitor AI use", "short_de": "KI-Nutzung überwachen", "text_en": "Monitor and evaluate AI use throughout problem-solving.", "text_de": "KI-Nutzung während des gesamten Problemlöseprozesses beobachten und bewerten."},
+    {"id": "SHA-1", "domain": "SHA", "short_en": "Purpose & limits", "short_de": "Zweck & Grenzen", "text_en": "Investigate how a system is meant to work, who it is for, and its limits.", "text_de": "Untersuchen, wie ein System funktionieren soll, für wen es gedacht ist und wo seine Grenzen liegen."},
+    {"id": "SHA-2", "domain": "SHA", "short_en": "Test & evaluate", "short_de": "Testen & Bewerten", "text_en": "Evaluate AI systems with criteria, expected outcomes, test cases and feedback.", "text_de": "KI-Systeme mit Kriterien, erwarteten Ergebnissen, Testfällen und Feedback bewerten."},
+    {"id": "SHA-3", "domain": "SHA", "short_en": "Data shapes behaviour", "short_de": "Daten prägen Verhalten", "text_en": "Design with attention to how data sources and selection shape behaviour.", "text_de": "Gestalten mit Blick darauf, wie Datenquellen und -auswahl das Verhalten prägen."},
+    {"id": "SHA-4", "domain": "SHA", "short_en": "Improve for well-being", "short_de": "Für das Gemeinwohl verbessern", "text_en": "Improve AI systems for human well-being and societal benefit.", "text_de": "KI-Systeme für menschliches Wohlergehen und gesellschaftlichen Nutzen verbessern."}
+  ]
+}

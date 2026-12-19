@@ -1,0 +1,30 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Node
+node_modules/
+frontend/node_modules/
+
+# Secrets
+.env
+
+# Reference repos (read-only, never shipped)
+_reference/
+
+# Runtime state
+backend/var/
+*.sqlite3
+
+# Build outputs
+*.zip
+/dist/
+_cleanroom/
+test-results/
+playwright-report/
