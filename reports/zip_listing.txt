@@ -3,9 +3,9 @@
        835  GIZ2027_Abhiraj_Agarwal_ChI/.github/workflows/ci.yml
        321  GIZ2027_Abhiraj_Agarwal_ChI/.gitignore
       2692  GIZ2027_Abhiraj_Agarwal_ChI/CLAUDE.md
-     13014  GIZ2027_Abhiraj_Agarwal_ChI/DECISIONS.md
-      6921  GIZ2027_Abhiraj_Agarwal_ChI/EVIDENCE.md
-      2916  GIZ2027_Abhiraj_Agarwal_ChI/MASTER_CHECKLIST.md
+     15899  GIZ2027_Abhiraj_Agarwal_ChI/DECISIONS.md
+      9366  GIZ2027_Abhiraj_Agarwal_ChI/EVIDENCE.md
+      3866  GIZ2027_Abhiraj_Agarwal_ChI/MASTER_CHECKLIST.md
        734  GIZ2027_Abhiraj_Agarwal_ChI/Makefile
       9156  GIZ2027_Abhiraj_Agarwal_ChI/README.md
         22  GIZ2027_Abhiraj_Agarwal_ChI/backend/app/__init__.py
@@ -543,11 +543,11 @@
        391  GIZ2027_Abhiraj_Agarwal_ChI/frontend/tsconfig.json
        412  GIZ2027_Abhiraj_Agarwal_ChI/frontend/tsconfig.tsbuildinfo
       2349  GIZ2027_Abhiraj_Agarwal_ChI/frontend/vite.config.ts
-      3720  GIZ2027_Abhiraj_Agarwal_ChI/reports/cleanroom_log.txt
+      3625  GIZ2027_Abhiraj_Agarwal_ChI/reports/cleanroom_log.txt
       2163  GIZ2027_Abhiraj_Agarwal_ChI/reports/coverage.txt
      69219  GIZ2027_Abhiraj_Agarwal_ChI/reports/metrics/metrics.json
       2282  GIZ2027_Abhiraj_Agarwal_ChI/reports/metrics/summary.md
-     11441  GIZ2027_Abhiraj_Agarwal_ChI/reports/zip_listing.txt
+     45535  GIZ2027_Abhiraj_Agarwal_ChI/reports/zip_listing.txt
        105  GIZ2027_Abhiraj_Agarwal_ChI/requirements-dev.txt
        200  GIZ2027_Abhiraj_Agarwal_ChI/requirements.txt
      22572  GIZ2027_Abhiraj_Agarwal_ChI/scripts/build_report.py
