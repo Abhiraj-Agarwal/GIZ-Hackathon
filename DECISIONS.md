@@ -59,3 +59,31 @@ Every non-obvious choice and the reason for it. Newest sections are appended at 
   ("Frau Schneider": a teacher name is also personal data) were added beyond the spec list.
 - **D1.7 `--llm-augment` not implemented.** Optional in the spec; deliberately left out to keep the dataset
   fully deterministic and offline. The provider switch exists for rationale paraphrase only.
+
+## Phase 2 — classifier
+- **D2.0 Lexicon leakage removed.** A first lexicon draft scored 97.5 % rules-only on golden because it was written
+  with the golden texts in view (cues like "goes nowhere", "roast", "album cover", "jahreszahl angepasst").
+  ~55 golden-derived alternatives were deleted before any model was trained; rules-only golden accuracy dropped
+  to an honest 70 % (8/40 golden logs match no cue). The lexicon (135 cues) has not been changed since the first
+  golden evaluation.
+- **D2.1 Template-grouped dev split.** `template_id` was added to `LabeledLog` (synthetic only) so the dev split
+  (25 %, GroupShuffleSplit, seed 2027) holds out whole templates. Dev still saturates (≈98–100 % accuracy) because
+  the lexicon covers template phrasing — documented as a limitation.
+- **D2.2 Tuning rules (dev only).** alpha = argmin dev log loss (accuracy is saturated, log loss is not) → 0.8.
+  tau/delta = max dev coverage subject to dev selective accuracy ≥ 0.90, with the spec's starting values
+  (tau 0.55, delta 0.15) as floors: synthetic dev has no synthetic→real gap, so it may only make thresholds
+  stricter. Result: tau 0.60, delta 0.25 (written to config/thresholds.yaml by train.py).
+- **D2.3 Calibration.** Sigmoid (min class < 100 ⇒ isotonic not justified). Template-grouped vs random calibration
+  folds were compared on dev ECE (0.170 vs 0.160) → random folds kept.
+- **D2.4 ECE target missed, reported as is.** Golden ECE of the final ensemble is 0.125 (bootstrap 95 % CI
+  0.097–0.260, n = 40). The error is underconfidence in the lowest bins (cautious direction). Calibration fitted on
+  synthetic data *increases* golden ECE of the LR (0.119 → 0.157): a concrete symptom of the synthetic-to-real gap.
+  No post-hoc sharpening was fitted, because the only legal tuning data (dev) is saturated and would push golden
+  towards overconfidence.
+- **D2.5 Abstained items keep candidates only when ambiguous.** `primary_domain` is null for abstained results
+  except AMBIGUOUS_MULTI_DOMAIN, where primary + secondary are shown as a candidate pair. Abstained items are never
+  counted in domain distributions.
+- **D2.6 Evidence weights.** Off-domain cue hits stay in the evidence list (transparency) with 0.25× weight so the
+  rationale quotes the cues that support the predicted domain.
+- **D2.7 Test change.** `test_rejected_logs_never_reach_classifier` monkeypatched `_classify_valid(log)`; the
+  signature became `_classify_valid(row, pred)` with batching. The stub now accepts `*args` — same assertion.

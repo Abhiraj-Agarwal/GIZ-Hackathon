@@ -3,31 +3,31 @@
 `[x]` only with evidence in EVIDENCE.md.
 
 ### Phase 0 — Scaffold
-- [ ] Repo structure, `git init`, `.gitignore`
-- [ ] `CLAUDE.md`
-- [ ] `Makefile` targets (setup data train eval test build demo package) → `tasks.py`
-- [ ] Reference repos in `_reference/`; 10 pattern notes in DECISIONS.md
-- [ ] 19 competences verified; `ailit_competences.json` (paraphrased, source_url + accessed)
-- [ ] `.env.example`
-- [ ] **Gate 0:** `make setup`; framework loads 19
+- [x] Repo structure, `git init`, `.gitignore`
+- [x] `CLAUDE.md`
+- [x] `Makefile` targets (setup data train eval test build demo package) → `tasks.py`
+- [x] Reference repos in `_reference/`; 10 pattern notes in DECISIONS.md
+- [x] 19 competences verified; `ailit_competences.json` (paraphrased, source_url + accessed)
+- [x] `.env.example`
+- [x] **Gate 0:** `make setup`; framework loads 19
 
 ### Phase 1 — Data & schema
-- [ ] `schema.py` (extra="forbid", validators)
-- [ ] `pii_guard.py` + tests
-- [ ] `generate_synthetic.py` (seeded) ≥160 logs, distribution table
-- [ ] Every generated log passes schema + PII guard
-- [ ] `golden_fixtures.jsonl` (40), `pii_attack_fixtures.jsonl` (20 + 10 look-alikes)
-- [ ] `DATA_CARD.md`
-- [ ] **Gate 1:** identical SHA-256 twice; schema/pii/synthetic tests green; PII recall 100 %, FP 0 %
+- [x] `schema.py` (extra="forbid", validators)
+- [x] `pii_guard.py` + tests
+- [x] `generate_synthetic.py` (seeded) ≥160 logs, distribution table
+- [x] Every generated log passes schema + PII guard
+- [x] `golden_fixtures.jsonl` (40), `pii_attack_fixtures.jsonl` (20 + 10 look-alikes)
+- [x] `DATA_CARD.md`
+- [x] **Gate 1:** identical SHA-256 twice; schema/pii/synthetic tests green; PII recall 100 %, FP 0 %
 
 ### Phase 2 — Classifier
-- [ ] `lexicon.py` (~150 cues DE+EN, offsets)
-- [ ] `features.py`, `classifier.py`, `train.py` (+ model_card.json)
-- [ ] `abstention.py`, `flags.py`, `grounding.py`, `rationale.py`, `transparency.py`
-- [ ] `evaluate.py` → `reports/metrics/{metrics.json, summary.md}`
-- [ ] `make_figures.py` → reliability, risk-coverage, confusion PNGs
-- [ ] tau/delta/alpha tuned on dev only, logged
-- [ ] **Gate 2:** train+eval < 2 min offline; grounding 100 %; abstained ⇒ ≥1 reason; classified ⇒ ≥1 evidence
+- [x] `lexicon.py` (~150 cues DE+EN, offsets)
+- [x] `features.py`, `classifier.py`, `train.py` (+ model_card.json)
+- [x] `abstention.py`, `flags.py`, `grounding.py`, `rationale.py`, `transparency.py`
+- [x] `evaluate.py` → `reports/metrics/{metrics.json, summary.md}`
+- [x] `make_figures.py` → reliability, risk-coverage, confusion PNGs
+- [x] tau/delta/alpha tuned on dev only, logged
+- [x] **Gate 2:** train+eval < 2 min offline; grounding 100 %; abstained ⇒ ≥1 reason; classified ⇒ ≥1 evidence
 
 ### Phase 3 — API & aggregation
 - [ ] All §2.4 endpoints with Pydantic response models

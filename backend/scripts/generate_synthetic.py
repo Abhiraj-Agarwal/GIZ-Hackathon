@@ -456,8 +456,8 @@ def build(seed: int, n: int) -> list[dict]:
     def clear_log(comp: str, idx: int) -> dict:
         templates = T[comp]
         weights = [2.6 if t[0] == "accept" else 1.0 for t in templates]
-        dec, verifs, tools, tasks, en, de = g.rng.choices(templates, weights=weights, k=1)[0] if idx >= len(templates) \
-            else templates[idx]
+        t_idx = g.rng.choices(range(len(templates)), weights=weights, k=1)[0] if idx >= len(templates) else idx
+        dec, verifs, tools, tasks, en, de = templates[t_idx]
         lang = langs[len(recs) % 2] if g.rng.random() < 0.8 else g.pick(langs)
         tool, task = g.pick(tools), g.pick(tasks)
         r = g.base(lang, tool, task)
@@ -466,7 +466,7 @@ def build(seed: int, n: int) -> list[dict]:
                  edit_ratio=round(g.rng.uniform(0.15, 0.8), 2) if dec == "change" else None,
                  verification_actions=list(g.pick(verifs)),
                  gold_domain=comp[:3], gold_competence=comp, gold_alt_domains=[], edge_case=None,
-                 should_abstain=False, should_flag=[])
+                 should_abstain=False, should_flag=[], template_id=f"{comp}#{t_idx}")
         return r
 
     # 1) clear examples: >=28 per domain, every competence >=3; extra examples round-robin
@@ -495,7 +495,8 @@ def build(seed: int, n: int) -> list[dict]:
                  self_confidence=g.pick([2, 3, 4]), decision_time_bucket=g.pick(["10-60s", "1-5min"]),
                  edit_ratio=round(g.rng.uniform(0.2, 0.7), 2) if dec == "change" else None,
                  verification_actions=list(g.pick(verifs)), gold_domain=comp[:3], gold_competence=comp,
-                 gold_alt_domains=alts, edge_case="ambiguous", should_abstain=False, should_flag=[])
+                 gold_alt_domains=alts, edge_case="ambiguous", should_abstain=False, should_flag=[],
+                 template_id=f"AMB#{i % len(AMBIG)}")
         recs.append(r)
 
     # 3) blind acceptance (15)
@@ -507,7 +508,7 @@ def build(seed: int, n: int) -> list[dict]:
         r.update(decision="accept", reason=g.pick(BLIND_REASONS[lang]), self_confidence=g.pick([4, 5, 5]),
                  decision_time_bucket="<10s", edit_ratio=None, verification_actions=g.pick([[], ["none"]]),
                  gold_domain=None, gold_competence=None, gold_alt_domains=[], edge_case="blind_acceptance",
-                 should_abstain=True, should_flag=["BLIND_ACCEPTANCE"])
+                 should_abstain=True, should_flag=["BLIND_ACCEPTANCE"], template_id="BLIND")
         recs.append(r)
 
     # 4) overconfident reject (5)
@@ -518,7 +519,7 @@ def build(seed: int, n: int) -> list[dict]:
         r.update(decision="reject", reason="", self_confidence=5, decision_time_bucket=g.pick(["<10s", "10-60s"]),
                  edit_ratio=None, verification_actions=g.pick([[], ["none"]]), gold_domain=None, gold_competence=None,
                  gold_alt_domains=[], edge_case="overconfident_reject", should_abstain=True,
-                 should_flag=["OVERCONFIDENT_REJECT"])
+                 should_flag=["OVERCONFIDENT_REJECT"], template_id="OVERCONF")
         recs.append(r)
 
     # 5) empty / too short (5)
@@ -529,7 +530,7 @@ def build(seed: int, n: int) -> list[dict]:
         r.update(decision=dec, reason=SHORT_REASONS[lang][i], self_confidence=g.pick([2, 3]),
                  decision_time_bucket="10-60s", edit_ratio=round(g.rng.uniform(0.1, 0.4), 2) if dec == "change" else None,
                  verification_actions=[], gold_domain=None, gold_competence=None, gold_alt_domains=[],
-                 edge_case="empty_reason", should_abstain=True, should_flag=[])
+                 edge_case="empty_reason", should_abstain=True, should_flag=[], template_id="EMPTY")
         recs.append(r)
 
     # 6) off-topic (5)
@@ -539,7 +540,7 @@ def build(seed: int, n: int) -> list[dict]:
         r.update(decision=g.pick(["accept", "reject"]), reason=OFFTOPIC[lang][i % 4], self_confidence=g.pick([2, 3, 4]),
                  decision_time_bucket=g.pick(["10-60s", "1-5min"]), edit_ratio=None, verification_actions=[],
                  gold_domain=None, gold_competence=None, gold_alt_domains=[], edge_case="off_topic",
-                 should_abstain=True, should_flag=[])
+                 should_abstain=True, should_flag=[], template_id="OFFTOPIC")
         recs.append(r)
 
     # shuffle deterministically, then assign classes/weeks (with one sparse cell)
@@ -572,7 +573,7 @@ def build(seed: int, n: int) -> list[dict]:
     order = ["log_id", "class_code", "grade_band", "subject", "task_type", "ai_tool_type", "ai_output_excerpt",
              "decision", "reason", "self_confidence", "decision_time_bucket", "edit_ratio", "verification_actions",
              "iso_week", "lang", "gold_domain", "gold_competence", "gold_alt_domains", "edge_case", "should_abstain",
-             "should_flag"]
+             "should_flag", "template_id"]
     return [{k: r[k] for k in order} for r in recs]
 
 

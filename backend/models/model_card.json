@@ -1,0 +1,112 @@
+{
+  "model_version": "ailit-lrcal-2026-12-19-e51d9a1f",
+  "data_hash": "e51d9a1f65bc",
+  "data_file": "decision_logs.jsonl",
+  "n_train": 210,
+  "n_logs_total": 240,
+  "sklearn_version": "1.8.0",
+  "python": "3.12.10",
+  "calibration": "sigmoid",
+  "calibration_folds": "StratifiedKFold(5)",
+  "calibration_variant_search": {
+    "grouped": {
+      "alpha": 0.8,
+      "dev_accuracy": 0.9836,
+      "dev_log_loss": 0.4211,
+      "dev_ece": 0.1699
+    },
+    "random": {
+      "alpha": 0.8,
+      "dev_accuracy": 0.9836,
+      "dev_log_loss": 0.4044,
+      "dev_ece": 0.1601
+    }
+  },
+  "C": 4.0,
+  "alpha": 0.8,
+  "thresholds_version": "thr-2026.12.1",
+  "tuned": {
+    "tau": 0.6,
+    "delta": 0.25,
+    "alpha": 0.8,
+    "rule": "max dev coverage s.t. dev selective accuracy >= 0.9",
+    "grid_choice": {
+      "tau": 0.6,
+      "delta": 0.25,
+      "dev_selective_accuracy": 1.0,
+      "dev_coverage": 0.9836
+    },
+    "tau_floor": 0.55,
+    "delta_floor": 0.15,
+    "alpha_rule": "min dev log loss (accuracy saturated)"
+  },
+  "dev_split": {
+    "grouped_by": "template_id",
+    "n_train": 149,
+    "n_dev": 61,
+    "n_dev_edge_cases": 15,
+    "n_dev_templates": 20
+  },
+  "alpha_search": [
+    {
+      "alpha": 0.0,
+      "dev_accuracy": 1.0,
+      "dev_log_loss": 0.5339,
+      "dev_ece": 0.3405
+    },
+    {
+      "alpha": 0.2,
+      "dev_accuracy": 0.9836,
+      "dev_log_loss": 0.4886,
+      "dev_ece": 0.2942
+    },
+    {
+      "alpha": 0.3,
+      "dev_accuracy": 0.9836,
+      "dev_log_loss": 0.4686,
+      "dev_ece": 0.2718
+    },
+    {
+      "alpha": 0.4,
+      "dev_accuracy": 0.9836,
+      "dev_log_loss": 0.4505,
+      "dev_ece": 0.2495
+    },
+    {
+      "alpha": 0.5,
+      "dev_accuracy": 0.9836,
+      "dev_log_loss": 0.4345,
+      "dev_ece": 0.2271
+    },
+    {
+      "alpha": 0.6,
+      "dev_accuracy": 0.9836,
+      "dev_log_loss": 0.4209,
+      "dev_ece": 0.2048
+    },
+    {
+      "alpha": 0.7,
+      "dev_accuracy": 0.9836,
+      "dev_log_loss": 0.4105,
+      "dev_ece": 0.1824
+    },
+    {
+      "alpha": 0.8,
+      "dev_accuracy": 0.9836,
+      "dev_log_loss": 0.4044,
+      "dev_ece": 0.1601
+    },
+    {
+      "alpha": 1.0,
+      "dev_accuracy": 0.9836,
+      "dev_log_loss": 0.4319,
+      "dev_ece": 0.1154
+    }
+  ],
+  "framework": {
+    "framework": "Empowering Learners for the Age of AI — AI Literacy Framework (AILit), OECD & European Commission, final version 2026",
+    "source_url": "https://ailiteracyframework.org/frameworks/",
+    "accessed": "2026-12-19"
+  },
+  "golden_used_for_training": false
+}

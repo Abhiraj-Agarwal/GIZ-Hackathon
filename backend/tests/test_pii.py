@@ -53,7 +53,7 @@ def test_rejected_logs_never_reach_classifier(monkeypatch):
 
     calls = []
     engine = pipeline.get_engine()
-    monkeypatch.setattr(engine, "_classify_valid", lambda log: calls.append(log) or None)
+    monkeypatch.setattr(engine, "_classify_valid", lambda *a, **k: calls.append(a) or None)
     attack = ATTACKS[0]["log"]
     out = pipeline.classify_records([attack])
     assert out.results[0].status == "rejected_pii"

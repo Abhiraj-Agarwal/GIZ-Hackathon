@@ -3,12 +3,12 @@
 # (tested in tests/test_abstention.py::test_config_is_wired).
 version: "thr-2026.12.1"
 
-tau: 0.55               # confidence < tau -> LOW_CONFIDENCE
-delta: 0.15             # margin (top1 - top2) < delta -> LOW_MARGIN
+tau: 0.6               # confidence < tau -> LOW_CONFIDENCE
+delta: 0.25             # margin (top1 - top2) < delta -> LOW_MARGIN
 ambiguous_min_prob: 0.30  # both top-2 domains above this + low margin -> AMBIGUOUS_MULTI_DOMAIN
 min_reason_tokens: 3    # fewer tokens and no verification action -> INSUFFICIENT_EVIDENCE
 conflict_min_strength: 0.45  # rules-top != LR-top, both at least this strong -> CONFLICTING_SIGNALS
-alpha: 0.6              # ensemble weight: p = alpha * p_LR + (1 - alpha) * p_rules
+alpha: 0.8              # ensemble weight: p = alpha * p_LR + (1 - alpha) * p_rules
 
 confidence_bands:
   high: 0.75            # >= high -> "high"; >= tau -> "medium"; else "low"

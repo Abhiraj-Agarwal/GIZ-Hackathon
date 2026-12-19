@@ -137,6 +137,7 @@ class LabeledLog(DecisionLog):
     edge_case: Optional[Literal["ambiguous", "blind_acceptance", "overconfident_reject", "empty_reason", "off_topic"]] = None
     should_abstain: bool = False
     should_flag: list[Flag] = Field(default_factory=list)
+    template_id: Optional[str] = None  # synthetic only: enables a template-grouped dev split
 
     def to_log(self) -> DecisionLog:
         data = self.model_dump(include=set(DecisionLog.model_fields))
