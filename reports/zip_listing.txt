@@ -145,7 +145,7 @@
       2163  GIZ2027_Abhiraj_Agarwal_ChI/reports/coverage.txt
      69218  GIZ2027_Abhiraj_Agarwal_ChI/reports/metrics/metrics.json
       2281  GIZ2027_Abhiraj_Agarwal_ChI/reports/metrics/summary.md
-     11311  GIZ2027_Abhiraj_Agarwal_ChI/reports/zip_listing.txt
+     11441  GIZ2027_Abhiraj_Agarwal_ChI/reports/zip_listing.txt
        105  GIZ2027_Abhiraj_Agarwal_ChI/requirements-dev.txt
        200  GIZ2027_Abhiraj_Agarwal_ChI/requirements.txt
      22572  GIZ2027_Abhiraj_Agarwal_ChI/scripts/build_report.py
