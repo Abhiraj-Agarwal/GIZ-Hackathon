@@ -49,7 +49,7 @@ PASS  GET /api/classes  classes=['5A-2027', '7B-2027', '8A-2027', '9C-2027', 'Q1
 PASS  GET /api/framework  19 competences
 PASS  GET /api/classes/7B-2027/summary  n_logs={'n': 144} blind={'value': 0.0972, 'n': 144}
 PASS  GET summary sparse week (k-anonymity)  n_logs={'suppressed': True}
-PASS  GET /api/classes/8A-2027/tips  Fast acceptances without reason or check: 18% of logs (n=120).; No verification action in 74% of logs (n=120).; On essays the �AI or not?� question is rare: 11% (n=19).
+PASS  GET /api/classes/8A-2027/tips  Fast acceptances without reason or check: 18% of logs (n=120).; No verification action in 74% of logs (n=120).; On essays the “AI or not?” question is rare: 11% (n=19).
 PASS  POST tip feedback  {"tip_id": "blind_acceptance_three_sources", "useful": 1, "not_useful": 0}
 PASS  GET /api/transparency/system  tl-1.0
 PASS  GET /api/transparency/system?format=md  2530 chars
@@ -117,3 +117,45 @@ demo            -> cold start to healthy 4.2 s; /api/health offline=true, logs_l
 CLEAN-ROOM: ALL STEPS PASSED
 ```
 Note: Gate 1 above records the earlier 240-log hash; the final dataset is 480 logs (DECISIONS D3.1) with the hash shown here.
+
+## Gate 8 — UI refactor (2026-12-19)
+```
+# product site (frontend/site), taste-skill 2.5.1
+$ node <skill>/scripts/gate.mjs index.html
+GATE: OPEN 2 (rounds used up)     # edge-right on nav actions at 390; #privacy sparse at 390 -> both fixed after
+$ node <skill>/scripts/consistency.mjs index.html --quick --widths 1440,390 ...
+1440x900  10 screens  0 FAIL  16 WARN
+390x844   10 screens  0 FAIL  9 WARN
+first screen at 1280, 1152, 1024, 896, 768  0 FAIL  0 WARN
+$ node <skill>/assets/layout/check.mjs --sizes 1440x900,1024x768,820x1180,768x1024,390x844
+no findings
+waivers.json: []
+
+# dashboard palette on the new panel surface
+$ node dataviz/scripts/validate_palette.js "#257de0,#f47230,#00b894,#f2a600" --mode light --surface "#f7fbfd"
+[PASS] Lightness band · [PASS] Chroma floor · [PASS] CVD separation (worst ΔE 11.8) · [PASS] Normal-vision floor (23.8)
+[WARN] Contrast vs surface -> relieved: every mark has its count printed next to it
+
+$ cd frontend && npm run build
+dist/app/index.html … ✓ built   (site copied to dist/: index.html, privacy.html, assets/, favicon.svg, share.jpg)
+$ npx playwright test e2e/smoke.spec.ts
+5 passed (17.3s)                 # 4 existing tests on /app/*, 1 new: site hero -> /app/, /tips -> /app/tips
+$ SCREENSHOTS=1 npx playwright test e2e/screenshots.spec.ts
+1 passed                          # docs/figures/ui_*.png re-captured
+$ cd backend && ../.venv/Scripts/python -m pytest -q
+121 passed, 1 warning
+$ python scripts/smoke_api.py http://127.0.0.1:8011
+... PASS  GET / (product site or hint) · PASS  GET /app/ (dashboard) · ALL PASS
+route probe: / 200 · /app/ 200 · /app/tips 200 · /tips 308 -> /app/tips · /privacy.html 200 · /nope 404 · /api/nope 404 · /../.env 404
+$ python tasks.py docs
+report.pdf: 4 pages · deck.pptx: 6 slides · checked 150 numbers · all numbers trace to metrics.json
+Self-test: injecting "accuracy 93.7% and ECE 0.042" into the site -> both UNTRACEABLE, exit 1;
+           the same text inside a data-example element -> skipped, exit 0; page restored byte for byte.
+$ python tasks.py package
+GIZ2027_Abhiraj_Agarwal_ChI.zip: 561 files, 6.85 MB; secret scan clean
+$ python scripts/cleanroom.py
+tasks.py test -> 121 passed · cold start to healthy 6.2s
+/ -> 200, product site served: True · /app/ -> 200, dashboard served: True
+CLEAN-ROOM: ALL STEPS PASSED
+```
+Encoding fix: two cp1252 quote bytes in the Gate 4 tips line were re-encoded as UTF-8 quotes.
