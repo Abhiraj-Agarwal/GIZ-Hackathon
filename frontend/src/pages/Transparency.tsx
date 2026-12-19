@@ -23,23 +23,22 @@ export default function Transparency() {
   return (
     <>
       <PageHeader title={t("tr.title")} lead={t("tr.lead")}>
-        <div className="flex gap-2">
-          <button onClick={download} disabled={!label.data} className="inline-flex items-center gap-2 rounded-lg bg-ink-900 px-4 py-2 font-bold text-white hover:bg-ink-700 disabled:opacity-50">
+        <div className="flex flex-wrap gap-2">
+          <button onClick={download} disabled={!label.data} className="btn btn-primary">
             <Download className="h-4 w-4" aria-hidden /> {t("tr.json")}
           </button>
-          <a href={api.systemLabelMarkdownUrl(lang)} download={`transparency_label_${lang}.md`}
-            className="inline-flex items-center gap-2 rounded-lg border border-ink-300 bg-white px-4 py-2 font-bold text-ink-900 hover:bg-ink-50">
+          <a href={api.systemLabelMarkdownUrl(lang)} download={`transparency_label_${lang}.md`} className="btn btn-secondary">
             <FileText className="h-4 w-4" aria-hidden /> {t("tr.md")}
           </a>
         </div>
       </PageHeader>
-      <div className="grid gap-6 xl:grid-cols-[3fr_2fr]">
-        <div>
+      <div className="grid items-start gap-6 xl:grid-cols-[3fr_2fr]">
+        <div className="shadow-[var(--shadow)]">
           {label.loading && <Loading />}
           {label.error && <ErrorBlock error={label.error} onRetry={label.retry} />}
           {label.data && <TransparencyCard label={label.data} />}
         </div>
-        <section className="panel h-fit p-5" aria-labelledby="exp">
+        <section className="panel p-6 xl:sticky xl:top-16" aria-labelledby="exp">
           <SectionTitle id="exp" hint={t("tr.exampleHint")}>{t("tr.example")}</SectionTitle>
           {ex.loading && <Loading />}
           {ex.error && <ErrorBlock error={ex.error} onRetry={ex.retry} />}

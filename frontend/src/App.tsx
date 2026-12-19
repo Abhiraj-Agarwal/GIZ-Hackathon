@@ -12,7 +12,7 @@ const Upload = lazy(() => import("./pages/Upload"));
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename="/app">
       <Shell>
         <Suspense fallback={<Loading />}>
           <Routes>

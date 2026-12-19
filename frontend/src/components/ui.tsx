@@ -36,11 +36,11 @@ export function ErrorBlock({ error, onRetry }: { error: Error; onRetry?: () => v
   const { t } = useI18n();
   const msg = error instanceof ApiError && error.status === 0 ? t("common.network") : t("common.error", { msg: error.message });
   return (
-    <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
+    <div role="alert" className="flex flex-wrap items-center gap-3 rounded-md border border-[#e7b9b4] bg-[#fbefed] px-4 py-3 text-sm text-[#5c1512]">
       <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden />
       <span>{msg}</span>
       {onRetry && (
-        <button onClick={onRetry} className="inline-flex items-center gap-1 rounded-md border border-red-300 bg-white px-2 py-1 font-bold hover:bg-red-100">
+        <button onClick={onRetry} className="btn btn-secondary btn-sm ml-auto">
           <RotateCcw className="h-3.5 w-3.5" aria-hidden /> {t("common.retry")}
         </button>
       )}
@@ -49,7 +49,7 @@ export function ErrorBlock({ error, onRetry }: { error: Error; onRetry?: () => v
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <div className="kariert rounded-lg border border-dashed border-ink-200 px-4 py-8 text-center text-ink-500">{children}</div>;
+  return <div className="kariert rounded-md border border-dashed border-ink-300 px-4 py-10 text-center text-ink-500">{children}</div>;
 }
 
 /** Hidden-for-privacy marker: hatched, with a tooltip that also works on keyboard focus. */
@@ -60,11 +60,18 @@ export function SuppressedMark({ className = "", label }: { className?: string; 
   const tip = t("common.suppressedTip", { k });
   return (
     <span tabIndex={0} title={tip} aria-label={tip}
-      className={`group/tip relative inline-flex items-center whitespace-nowrap rounded-[4px] hatch px-1.5 text-xs font-bold text-ink-700 ${className}`}>
+      className={`group/tip relative inline-flex items-center whitespace-nowrap rounded-[5px] hatch px-1.5 py-px text-xs font-semibold text-ink-700 ${className}`}>
       <span aria-hidden>{label ?? `< ${k}`}</span>
-      <span role="tooltip" className="pointer-events-none absolute whitespace-normal text-left font-normal bottom-full left-1/2 z-30 mb-1.5 hidden w-56 -translate-x-1/2 rounded-md bg-ink-900 px-2.5 py-1.5 text-xs leading-snug text-white shadow-lg group-hover/tip:block group-focus/tip:block">
-        {tip}
-      </span>
+      <Tip>{tip}</Tip>
+    </span>
+  );
+}
+
+/** Dark tooltip bubble, shown on hover and on keyboard focus of the parent `.group/tip`. */
+export function Tip({ children, w = "w-56" }: { children: ReactNode; w?: string }) {
+  return (
+    <span role="tooltip" className={`pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 hidden -translate-x-1/2 whitespace-normal rounded-sm bg-ink-900 px-2.5 py-1.5 text-left text-xs font-normal leading-snug text-ground shadow-lg group-hover/tip:block group-focus/tip:block ${w}`}>
+      {children}
     </span>
   );
 }
@@ -82,23 +89,56 @@ export function RateValue({ cell, className = "" }: { cell: RateCell | undefined
   return <span className={`num ${className}`}>{new Intl.NumberFormat(lang === "de" ? "de-DE" : "en-GB", { style: "percent", maximumFractionDigits: 0 }).format(cell.value)}</span>;
 }
 
-export function SectionTitle({ children, hint, id }: { children: ReactNode; hint?: ReactNode; id?: string }) {
+export function SectionTitle({ children, hint, id, action }: { children: ReactNode; hint?: ReactNode; id?: string; action?: ReactNode }) {
   return (
-    <div className="mb-3">
-      <h2 id={id} className="text-lg font-bold text-ink-900">{children}</h2>
-      {hint && <p className="mt-0.5 max-w-prose text-sm text-ink-500">{hint}</p>}
+    <div className="mb-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+      <div className="min-w-0">
+        <h2 id={id} className="text-[19px] font-semibold leading-snug tracking-[-0.015em] text-ink-900">{children}</h2>
+        {hint && <p className="mt-1 max-w-prose text-sm leading-relaxed text-ink-500">{hint}</p>}
+      </div>
+      {action}
     </div>
   );
 }
 
 export function PageHeader({ title, lead, children }: { title: string; lead?: ReactNode; children?: ReactNode }) {
   return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 className="text-[1.75rem] font-bold leading-tight tracking-[-0.01em] text-ink-900">{title}</h1>
-        {lead && <p className="mt-1 max-w-prose text-ink-500">{lead}</p>}
+    <header className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+      <div className="min-w-0">
+        <h1 className="display text-[2.25rem] text-ink-900 sm:text-[2.75rem]">{title}</h1>
+        {lead && <p className="mt-3 max-w-[62ch] text-[17px] leading-relaxed text-ink-700">{lead}</p>}
       </div>
       {children}
     </header>
+  );
+}
+
+/** A big tabular number with its label underneath — the one stat treatment used across pages. */
+export function Stat({ label, children, foot, className = "" }: { label: ReactNode; children: ReactNode; foot?: ReactNode; className?: string }) {
+  return (
+    <div className={`bg-paper px-5 py-4 ${className}`}>
+      <div className="display num text-[2.25rem] text-ink-900">{children}</div>
+      <div className="mt-1.5 text-sm leading-snug text-ink-500">{label}</div>
+      {foot && <div className="mt-2">{foot}</div>}
+    </div>
+  );
+}
+
+/** Horizontal count bars: neutral ink, hatched when hidden, value printed at the end. */
+export function HBars({ rows, labelW = "10.5rem" }: { rows: { key: string; label: string; cell: CountCell }[]; labelW?: string }) {
+  const max = Math.max(1, ...rows.map((r) => (isSuppressed(r.cell) ? 0 : r.cell.n)));
+  return (
+    <ul className="space-y-2.5">
+      {rows.map((r) => (
+        <li key={r.key} className="grid items-center gap-3 text-sm" style={{ gridTemplateColumns: `${labelW} 1fr 2.75rem` }}>
+          <span className="text-ink-700">{r.label}</span>
+          <span className="h-2.5 rounded-[4px] bg-ink-100">
+            {!isSuppressed(r.cell) && <span className="block h-2.5 rounded-[4px] bg-ink-700" style={{ width: `${(r.cell.n / max) * 100}%` }} />}
+            {isSuppressed(r.cell) && <span className="hatch block h-2.5 w-full rounded-[4px]" />}
+          </span>
+          <CountValue cell={r.cell} className="text-right font-semibold text-ink-900" />
+        </li>
+      ))}
+    </ul>
   );
 }

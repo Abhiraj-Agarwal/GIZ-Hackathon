@@ -6,7 +6,7 @@ test.skip(!process.env.SCREENSHOTS, "set SCREENSHOTS=1 to capture UI screenshots
 const out = (n: string) => `../docs/figures/ui_${n}.png`;
 
 test("capture", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/app/");
   await page.getByRole("heading", { name: "Klassenübersicht" }).waitFor();
   await page.waitForTimeout(400);
   await page.screenshot({ path: out("1_overview_de"), fullPage: true });
@@ -19,13 +19,13 @@ test("capture", async ({ page }) => {
   await page.waitForTimeout(500);
   await page.screenshot({ path: out("1c_suppressed_de"), fullPage: true });
   await page.getByLabel("Klasse").selectOption("8A-2027");
-  await page.goto("/tips");
+  await page.goto("/app/tips");
   await page.waitForTimeout(700);
   await page.screenshot({ path: out("2_tips_de"), fullPage: true });
-  await page.goto("/uncertainty");
+  await page.goto("/app/uncertainty");
   await page.waitForTimeout(1200);
   await page.screenshot({ path: out("3_uncertainty_de"), fullPage: true });
-  await page.goto("/validation");
+  await page.goto("/app/validation");
   await page.getByRole("button", { name: /Warteschlange mit 10/ }).click();
   await page.waitForTimeout(400);
   for (const [i, k] of ["1", "2", "1"].entries()) {
@@ -34,15 +34,15 @@ test("capture", async ({ page }) => {
   }
   await page.waitForTimeout(500);
   await page.screenshot({ path: out("4_validation_de"), fullPage: true });
-  await page.goto("/transparency");
+  await page.goto("/app/transparency");
   await page.waitForTimeout(700);
   await page.screenshot({ path: out("5_transparency_de"), fullPage: true });
-  await page.goto("/upload");
+  await page.goto("/app/upload");
   await page.setInputFiles('input[type="file"]', "../docs/demo/demo_upload.csv");
   await page.getByText("wegen personenbezogener Daten verworfen").waitFor();
   await page.screenshot({ path: out("6_upload_de"), fullPage: true });
   await page.getByRole("button", { name: "Switch language to English" }).click();
-  await page.goto("/");
+  await page.goto("/app/");
   await page.waitForTimeout(700);
   await page.screenshot({ path: out("7_overview_en"), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });

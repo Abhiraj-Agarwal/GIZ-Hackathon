@@ -1,15 +1,505 @@
 <!doctype html>
-<html lang="de">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Klassenbezogene KI-Kompetenz-Einblicke ohne personenbezogene Daten" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>KI-Kompetenz-Navigator</title>
-    <script type="module" crossorigin src="/assets/index-BIna5pcl.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-BqK-7ZsB.css">
-  </head>
-  <body>
-    <div id="root"></div>
-  </body>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sand" data-buttons="solid" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Competence Navigator: AI literacy dashboard for teachers</title>
+<meta name="description" content="Pupils log why they accept, change or reject an AI answer; the Navigator sorts each reason into the four AILit domains and shows the class total.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AI Competence Navigator: AI literacy dashboard for teachers">
+<meta property="og:description" content="Class totals of pupils' AI decisions, sorted into the four AILit domains, with a tip for the next lesson.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#c3d7e5">
+<!-- <link rel="canonical" href="https://[the client's domain]/"> : the client's domain is still to come -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<!-- fonts are self-hosted (the product must run offline); same families start.mjs dealt (Urbanist + DM Mono) -->
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #c3d7e5; --p-surface: #d0e0eb; --p-ink: #141414; --p-muted: #4a5068;
+  --p-accent: #0f5257; --p-accent-ink: #ffffff; --p-action: #0f5257; --p-action-ink: #ffffff;
+  --p-inv-bg: #141414; --p-inv-surface: #1e1f20; --p-inv-ink: #c3d7e5; --p-inv-muted: #808b94;
+  --p-inv-accent: #c3d7e5; --p-inv-accent-ink: #141414; --p-inv-action: #c3d7e5; --p-inv-action-ink: #141414;
+  --font-display: "Urbanist", system-ui, sans-serif;
+  --font-text: "Urbanist", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/window/fragment.css">
+<link rel="stylesheet" href="assets/ui/doc/fragment.css">
+<link rel="stylesheet" href="assets/ui/stat/fragment.css">
+<link rel="stylesheet" href="assets/ui/notify/fragment.css">
+<link rel="stylesheet" href="assets/ui/checklist/fragment.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/letters-assemble/moment.js">
+<style>
+  /* the hero window: a dark product window on the painted frame (copied from the centred hero's demo) */
+  .hero__window { background: linear-gradient(#a3b0b6, #c7b79f 70%, #d9ccb7); }
+  .d-win { background: #17191c; color: #eceef0; border-radius: 12px; overflow: hidden; font: 400 14px/1.4 var(--font-text);
+           box-shadow: 0 0 0 1px rgb(255 255 255 / .08), 0 30px 70px -30px rgb(0 0 0 / .8); text-align: left; }
+  .d-win__bar { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-bottom: 1px solid rgb(255 255 255 / .07); font-size: 13px; color: #9aa0a6; }
+  .d-win__bar b { color: #eceef0; font-weight: 500; } .d-win__bar .sp { flex: 1; }
+  .d-win__dots { display: flex; gap: 6px; } .d-win__dots i { width: 10px; height: 10px; border-radius: 50%; background: #3a3e43; }
+  .d-win__body { display: grid; grid-template-columns: 250px 1fr; min-height: 420px; }
+  .inbox { border-right: 1px solid rgb(255 255 255 / .07); padding: 10px; display: grid; align-content: start; gap: 2px; }
+  .inbox .q { height: 34px; margin-bottom: 6px; border-radius: 9px; background: rgb(255 255 255 / .06); display: flex; align-items: center; padding: 0 10px; color: #9aa0a6; font-size: 13px; }
+  .inbox .t { display: grid; grid-template-columns: 30px 1fr auto; gap: 1px 10px; padding: 9px 8px; border-radius: 9px; font-size: 13px; }
+  .inbox .t.is-on { background: rgb(255 255 255 / .07); }
+  .inbox .t i { grid-row: 1 / span 2; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font: 500 12px/1 var(--font-mono); font-style: normal; color: #0c0d0f; }
+  .inbox .t b { font-weight: 500; color: #eceef0; } .inbox .t time { color: #9aa0a6; font-size: 13px; }
+  .inbox .t span { grid-column: 2 / -1; color: #a3a9ae; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .convo { display: grid; min-width: 0; align-content: start; }
+  .d-chat { display: grid; gap: 8px; align-content: start; padding: 14px 18px; font-size: 14px; }
+  .d-msg { max-width: 86%; padding: 10px 14px; border-radius: 16px; line-height: 1.45; }
+  .d-msg--me { justify-self: end; background: #f2f2f0; color: #121314; border-bottom-right-radius: 6px; max-width: 78%; }
+  .d-msg--bot { background: #22262b; color: #e9ecee; border-bottom-left-radius: 6px; }
+  .d-msg small { display: inline; margin-left: 8px; font-size: 13px; opacity: .7; white-space: nowrap; }
+  .d-msg--me small { display: none; }
+  .d-msg q { quotes: "\201C" "\201D"; color: #f3d7a6; }
+  .d-tool { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #a3a9ae; }
+  .d-tool::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; }
+  .acts { display: flex; gap: 8px; } .acts span { height: 30px; padding: 0 12px; border-radius: 99px; display: inline-flex; align-items: center; font-size: 13px; font-weight: 500; background: #f2f2f0; color: #0c0d0f; }
+  .acts span + span { background: rgb(255 255 255 / .08); color: #e9ecee; }
+  .hero h1 .mark { width: .78em; height: .78em; vertical-align: -.04em; margin-right: .12em; }
+  @media (max-width: 639px) {
+    .d-win__body { grid-template-columns: 1fr; } .inbox { display: none; }
+    .d-chat { font-size: 13px; padding: 12px 14px; }
+    .d-msg--bot small, .d-tool, .d-win__bar .sp ~ span { display: none; }
+  }
+
+  /* app-frame recipe (sections-library.md), verbatim */
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  .app > .app__pane--open > .ui-doc { margin: var(--s-6); }
+  @media (min-width: 1024px) { .app > .app__pane--open > .ui-doc { width: min(calc(100% - 48px), 680px); padding-right: 224px; } }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 252px; }
+    .app > .app__pane--list::after { display: none; }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-rows: minmax(0, 1fr); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+    .app > .app__pane--open > .ui-doc { padding: var(--s-4); }
+  }
+
+  #features .panel { --p-h: 300px; }
+  @media (max-width: 639px) { #features .panel { --p-h: 126px; } }
+
+  /* the abstention card inside the results frame */
+  .abst { width: 100%; padding: 18px 20px; font-size: 13px; }
+  .abst__head { display: flex; align-items: center; gap: 8px; color: var(--u-muted); }
+  .abst__head b { color: var(--u-ink); font-weight: 500; }
+  .abst__text { margin: 12px 0 16px; font-size: 14px; line-height: 1.5; color: var(--u-ink); }
+  .abst__text mark { background: none; color: inherit; box-shadow: inset 0 -2px 0 var(--accent); }
+  .abst__bars { display: grid; gap: 8px; margin: 0; }
+  .abst__bars div { display: grid; grid-template-columns: 112px minmax(0, 1fr) 40px; align-items: center; gap: 10px; }
+  .abst__bars dt { color: var(--u-ink); }
+  .abst__bars dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; color: var(--u-ink); }
+  .abst__bar { height: 6px; border-radius: 99px; background: var(--u-line); overflow: hidden; }
+  .abst__bar > i { display: block; height: 100%; width: var(--v); border-radius: inherit; background: var(--u-ink); opacity: .55; }
+  .abst__bar--top > i { opacity: 1; }
+  .abst__verdict { display: flex; align-items: center; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--u-line); color: var(--u-ink); }
+  .abst__verdict::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .facts-list { display: grid; gap: var(--s-3); margin: var(--s-6) 0 0; padding: 0; list-style: none; }
+  .facts-list li { padding-top: var(--s-3); border-top: 1px solid var(--line); }
+  .facts-list b { font-weight: 500; font-variant-numeric: tabular-nums; }
+
+  /* page fixes: body text in the ink (7:1), the close word's top kept, the window's inbox only from 1024 */
+  .hero--centred .hero__lead, #dashboard p.muted, .mo-la__sub, #questions p.muted { color: var(--ink); }
+  .close__word { line-height: 1.2; }
+  #privacy .mo-la__sub { color: var(--ink); }
+  .hero__window .loop-pause:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 4px #fff; }
+  .acts span, .acts span + span { height: auto; padding: 0; background: none; border-radius: 0; color: #e9ecee; text-decoration: underline; text-underline-offset: 3px; }
+  .hero__window button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .hero__window > .fx-grain { inset: 0; }
+  @media (max-width: 1023px) { .d-win__body { grid-template-columns: 1fr; } .inbox { display: none; } }
+
+  .label-card { margin-top: var(--s-6); padding: 16px 20px 8px; font-size: 13px; max-width: 460px; }
+  .label-card__head { display: flex; align-items: center; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--u-line); color: var(--u-ink); }
+  .label-card__head .mark { width: 16px; height: 16px; }
+  .label-card__head b { font-weight: 500; } .label-card__head span:last-child { margin-left: auto; color: var(--u-muted); }
+  .label-card__rows { margin: 0; }
+  .label-card__rows div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--u-line); }
+  .label-card__rows div:last-child { border-bottom: 0; }
+  .label-card__rows dt { color: var(--u-muted); } .label-card__rows dd { margin: 0; color: var(--u-ink); font-family: var(--font-mono); font-size: 12.5px; }
+  @media (min-width: 1024px) { #results .frame--split { aspect-ratio: auto; height: min(620px, calc(100svh - 216px)); } }
+  @media (max-width: 639px) {
+    #results .frame--split { aspect-ratio: auto; height: 318px; } #results .t-lead { font-size: 16px; line-height: 1.5; } #results .facts-list { gap: var(--s-2); margin-top: var(--s-5); }
+    #questions .faq__item:nth-child(n+3) { display: none; } .label-card__rows div:nth-child(n+3) { display: none; }
+    .close__word { font-size: 52px; } #contact .footer__col:last-child { display: none; }
+    .footer__lede, #contact .t-lead { display: none; }
+  }
+
+  @media (min-width: 640px) and (max-width: 1023px) {
+    #questions .faq__item:nth-child(n+4) { display: none; }
+    main > section#features.g2 { --h: 1; } main > section#features.g2 > .wrap { display: block; }
+    #features .group + .grid { margin-top: var(--s-5); } #features .panel { --p-h: 160px; }
+    #results .frame--split { aspect-ratio: auto; height: max(300px, calc(100svh - 560px)); }
+    #contact .closing__links .grid > .span-6 { grid-column: 1 / -1; }
+    #contact .closing__links .grid > .footer__col { grid-column: span 4; }
+  }
+
+  .upl { width: 100%; padding: 16px 20px; font-size: 13px; }
+  .upl__head { display: flex; gap: 8px; align-items: baseline; padding-bottom: 12px; border-bottom: 1px solid var(--u-line); color: var(--u-muted); }
+  .upl__head b { color: var(--u-ink); font: 500 13px/1.3 var(--font-mono); }
+  .upl__rows { list-style: none; margin: 0; padding: 0; }
+  .upl__rows li { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--u-line); color: var(--u-ink); }
+  .upl__rows b { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .upl__rows li.is-out span::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: var(--accent); vertical-align: 1px; }
+  .upl__note { margin: 10px 0 0; color: var(--u-muted); }
+
+  @media (min-width: 640px) and (max-width: 1023px) and (min-height: 1100px) { #questions .faq__item:nth-child(4) { display: block; } }
+
+  @media (max-width: 639px) { #privacy .mo-la__type { font-size: 96px; line-height: 1; } #privacy .mo-la__sub { font-size: 20px; line-height: 1.5; } }
+  @media (max-width: 360px) { header.nav .nav__bar > .nav__actions { display: none; } }
+</style>
+</head>
+<body>
+<!-- type: software
+     deal: hero centred, nav nav-centre, close close-word, footer footer-dark, rhythm space, buttons solid, mark arc,
+           palette swap-pastels (a cool blue-grey ground with a deep teal accent), type urbanist (Urbanist + DM Mono; mona failed hero-lines),
+           lit ground sand, effect painterly-landscape in the hero window, card ground grain-gradient (features, still)
+     moments: letters-assemble in #privacy (its own statement section) -->
+
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>Navigator</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#dashboard">Dashboard</a></div>
+      <div class="nav__item"><a class="nav__link" href="#features">Features</a></div>
+      <div class="nav__item"><a class="nav__link" href="#privacy">Privacy</a></div>
+      <div class="nav__item"><a class="nav__link" href="#questions">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="/app/">Open the dashboard</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__c">
+        <h1 id="hero-h">AI literacy dashboard for teachers</h1>
+        <p class="hero__lead">Pupils note why they accept, change or reject an AI answer. The Navigator sorts each note into the four AILit domains and their 19 competences, and shows you the class, never one pupil.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="/app/">Open the dashboard</a><a class="btn btn--secondary" href="#results">See the test results</a></div>
+      </div>
+      <div class="hero__window" data-fx="painterly-landscape" data-fx-seed="7" data-fx-palette='{"bg":"#a3b0b6","accent":"#c49a6c"}' data-fx-params='{"blur":1,"brush":0.35,"slope":0,"hillY":0.3,"horizon":0.62}' role="img" aria-label="The Navigator sorting a pupil's rejected AI answer into Engage with AI, competence ENG-3, with the quoted evidence">
+        <div class="ly-piece d-win" aria-hidden="true" data-example>
+          <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span><b>Class 8A</b> · Week 49</span><span class="sp"></span><span>Offline · no API key</span></div>
+          <div class="d-win__body">
+            <div class="inbox">
+              <div class="q">Search logs</div>
+              <div class="t is-on"><i style="background:#9fc3dd">3e7a</i><b>Rejected</b><time>W49</time><span>Search summary</span></div>
+              <div class="t"><i style="background:#f3c98b">91b4</i><b>Changed</b><time>W49</time><span>Chatbot, coding</span></div>
+              <div class="t"><i style="background:#9fd3b5">c08d</i><b>Accepted</b><time>W49</time><span>Recommender</span></div>
+            </div>
+            <div class="convo">
+              <div class="d-chat" data-ly-steps="900">
+                <div class="d-msg d-msg--me">I checked a second source and the date was wrong, so I rejected the answer.<small>Rejected</small></div>
+                <div class="d-tool" data-step>No names found · matching cues in the reason</div>
+                <div class="d-msg d-msg--bot" data-step>Engage with AI, ENG-3 Accept, revise or reject. Evidence: <q>checked</q> and <q>was wrong</q>.<small>confidence 0.95</small></div>
+                <div class="acts" data-step><span>Keep label</span><span>Send to teacher</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="dashboard" aria-labelledby="dashboard-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5"><h2 id="dashboard-h">Every log in the Navigator, sorted by domain</h2></div>
+        <div class="span-6 start-7 stack-4">
+          <p class="muted">Open a log from the week's list. The marked words are the evidence the Navigator quotes, and it may only quote words the pupil wrote.</p>
+          <p><a class="link" href="#results">See the test results</a></p>
+        </div>
+      </div>
+      <div class="ui app fill" role="img" aria-label="The log list for class 8A beside one open log, with the words that decided its domain marked" data-ui-pause-host data-example>
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window" data-open="New" data-work="Sorting" data-done="Sorted">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb">Class 8A <i>/</i> <b>Week 49</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Search</span><span class="ui-kbd">/</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9h3l1 1.5h3l1-1.5h3"/><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg>All logs<em>30</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>For you<em>9</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Sorted</span>
+                <span class="ui-win__label">Domains</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Engage</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Create</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Manage</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Shape</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>Log</span><span>Decision</span><span>Status</span><span>Week</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">7f</span><span class="ui-win__who">Log 7f2c</span><span class="ui-win__sub">Rejected · translator</span><span class="ui-win__st" data-st>New</span><span class="ui-win__age">W47</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">a1</span><span class="ui-win__who">Log a19e</span><span class="ui-win__sub">Rejected · code assistant</span><span class="ui-win__st" data-st>New</span><span class="ui-win__age">W49</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">5c</span><span class="ui-win__who">Log 5c03</span><span class="ui-win__sub">Changed · chatbot</span><span class="ui-win__st" data-st>New</span><span class="ui-win__age">W49</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">e4</span><span class="ui-win__who">Log e48b</span><span class="ui-win__sub">Rejected · translator</span><span class="ui-win__st is-you" data-st>For you</span><span class="ui-win__age">W47</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">0d</span><span class="ui-win__who">Log 0d71</span><span class="ui-win__sub">Accepted · image tool</span><span class="ui-win__st is-done" data-st>Sorted</span><span class="ui-win__age">W50</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">b6</span><span class="ui-win__who">Log b6f0</span><span class="ui-win__sub">Changed · translator</span><span class="ui-win__st is-done" data-st>Sorted</span><span class="ui-win__age">W50</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">29</span><span class="ui-win__who">Log 29aa</span><span class="ui-win__sub">Accepted · recommender</span><span class="ui-win__st is-done" data-st>Sorted</span><span class="ui-win__age">W50</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">d3</span><span class="ui-win__who">Log d35e</span><span class="ui-win__sub">Rejected · image tool</span><span class="ui-win__st is-done" data-st>Sorted</span><span class="ui-win__age">W50</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">61</span><span class="ui-win__who">Log 61c9</span><span class="ui-win__sub">Accepted · search summary</span><span class="ui-win__st is-you" data-st>For you</span><span class="ui-win__age">W47</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">8e</span><span class="ui-win__who">Log 8e14</span><span class="ui-win__sub">Changed · code assistant</span><span class="ui-win__st is-done" data-st>Sorted</span><span class="ui-win__age">W47</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open" data-ui-loop>
+          <div class="ui ui-doc" data-ui="doc">
+            <article class="ui-doc__page">
+              <div class="ui-doc__label">Log 7f2c · class 8A · week 47 · translator</div>
+              <div class="ui-doc__title">Rejected, pupil confidence 4 of 5</div>
+              <div class="ui-doc__text">The translator <mark class="ui-doc__mark is-on">made the doctor male</mark> and the nurse female, that is a <mark class="ui-doc__mark" data-kind="Cue" data-msg="A word the lexicon links to bias in AI output." data-where="Lexicon cue, Engage with AI">stereotype</mark> it learned and repeats.</div>
+              <div class="ui-doc__text">The domain comes from the rules and the trained model together. A language model may reword this rationale, but it never picks the domain.</div>
+              <div class="ui-doc__text">Next lesson, for the class: Test lab, an image generator with 10 prompts.</div>
+            </article>
+            <aside class="ui-doc__note ui-panel is-on" aria-live="polite">
+              <div class="ui-doc__kind"><span class="ui-doc__dot"></span><span data-doc-kind>Engage with AI · ENG-6</span></div>
+              <div class="ui-doc__msg" data-doc-msg>Bias amplification, confidence 0.92.</div>
+              <div class="ui-doc__where" data-doc-where>Quoted from the pupil's reason</div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2" id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="features-h">What the Navigator shows each week. <span class="muted">Totals for the class and a plan for the next lesson.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6 m-nolift">
+            <h3>Class totals from the classifier</h3>
+            <p>Class 8A: 32 logs in Engage, 20 in Create, 16 in Manage and 17 in Shape over four weeks.</p>
+            <div class="panel" data-fx="grain-gradient" data-fx-seed="21" data-fx-palette='{"bg":"#c6d3df","surface":"#d6e0e9","ink":"#25303a","accent":"#3f6a92"}' data-fx-params='{"grainMotion":0,"speed":0}'>
+              <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:48px;--ay-sm:16px" data-ui-loop>
+                <div class="ui ui-panel ui-stat" data-ui="stat" data-values="32,20,16,17" data-prev="32,20,16,17" data-ui-opts='{"fill":true}' data-example>
+                  <div class="ui-stat__head">
+                    <div class="ui-stat__top">
+                      <span class="ui-stat__label">Sorted logs, class 8A</span>
+                      <span class="ui-stat__range">W47 to W50<svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></svg></span>
+                    </div>
+                    <div class="ui-stat__line">
+                      <span class="ui-stat__num" data-stat-num>85</span>
+                      <span class="ui-stat__sub">of 120 logs; the rest went to the teacher</span>
+                    </div>
+                  </div>
+                  <div class="ui-stat__chart">
+                    <svg class="ui-stat__svg" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+                      <path class="ui-stat__grid" d="M0 30.5H400M0 60.5H400M0 90.5H400"/>
+                      <path class="ui-stat__cover" fill-rule="evenodd" d=""/>
+                      <g class="ui-stat__bars"><rect rx="3" x="0" y="0" width="88" height="120"/><rect rx="3" x="104" y="45" width="88" height="75"/><rect rx="3" x="208" y="60" width="88" height="60"/><rect rx="3" x="312" y="56" width="88" height="64"/></g>
+                    </svg>
+                    <div class="ui-stat__axis" aria-hidden="true"><span>Engage</span><span>Create</span><span>Manage</span><span>Shape</span></div>
+                  </div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+          <article class="card card--row card--open span-6 m-nolift">
+            <h3>Lesson tips from the Navigator</h3>
+            <p>Each tip names the pattern behind it, a 20-minute activity and the version for younger or older classes.</p>
+            <div class="panel" data-fx="grain-gradient" data-fx-seed="34" data-fx-palette='{"bg":"#cdd6c6","surface":"#dce3d6","ink":"#262d24","accent":"#6c8e63"}' data-fx-params='{"grainMotion":0,"speed":0}'>
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:calc(100% - 180px);--ay-sm:calc(100% - 180px)">
+                <div class="ui ui-notify" data-ui="notify" data-example>
+                  <ul class="ui-notify__list" data-notify-list>
+                    <li class="ui-note"><span class="ui-agent ui-note__av" aria-hidden="true"></span><span class="ui-note__text"><span class="ui-note__title">Three-source check<time>ENG-3</time></span><span class="ui-note__body">No reason, no check</span></span><span class="ui-btn ui-btn--sm ui-note__btn">Plan</span></li>
+                    <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 13.5h10M5 11V6.5M8 11V3.5M11 11V8"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Test lab: 10 prompts<time>SHA-2</time></span><span class="ui-note__body">Shape AI is rare in this class</span></span></li>
+                    <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3.5 4.5h9v6h-5l-3 2v-2h-1z"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Explain your reject<time>MAN-4</time></span><span class="ui-note__body">Rejections without a reason</span></span></li>
+                  </ul>
+                </div>
+              </div></div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-6 m-nolift">
+          <h3>Name filter before the classifier</h3>
+          <p>A log that holds a name, email, phone number or birth date is dropped and never stored.</p>
+          <div class="panel" data-fx="grain-gradient" data-fx-seed="47" data-fx-palette='{"bg":"#d9ccb7","surface":"#e9e0d2","ink":"#2a2622","accent":"#a8794a"}' data-fx-params='{"grainMotion":0,"speed":0}'>
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:48px;--ay-sm:16px">
+              <div class="ui ui-panel upl" role="img" aria-label="An upload of 18 logs: 16 sorted, 2 dropped because they held an email address or a name" data-example>
+                <div class="upl__head"><b>demo_upload.csv</b><span>class 7B · week 51</span></div>
+                <ul class="upl__rows">
+                  <li><span>Rows read</span><b>18</b></li>
+                  <li><span>Sorted or sent to you</span><b>16</b></li>
+                  <li class="is-out"><span>Dropped, email address found</span><b>1</b></li>
+                  <li class="is-out"><span>Dropped, name found</span><b>1</b></li>
+                </ul>
+                <p class="upl__note">Dropped rows are counted, never stored.</p>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-6 m-nolift">
+          <h3>Teacher check of the classifier</h3>
+          <p>Label ten logs with keys 1 to 4. Cohen's kappa between you and the model updates after each one.</p>
+          <div class="panel" data-fx="grain-gradient" data-fx-seed="58" data-fx-palette='{"bg":"#c6d3df","surface":"#d6e0e9","ink":"#25303a","accent":"#3f6a92"}' data-fx-params='{"grainMotion":0,"speed":0}'>
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:48px;--ay-sm:16px">
+              <div class="ui ui-panel ui-checks" data-ui="checklist" data-example>
+                <div class="ui-checks__head">
+                  <div class="ui-title">Teacher check, week 49</div>
+                  <span class="ui-spacer"></span>
+                  <div class="ui-meta" data-checks-count>2 of 5</div>
+                </div>
+                <div class="ui-checks__bar"><i data-checks-bar style="--k:0.4"></i></div>
+                <ul class="ui-checks__list">
+                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Log 3e7a: agree, Engage</span></li>
+                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Log e48b: change to Shape</span></li>
+                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Log a19e: Shape, SHA-2</span></li>
+                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Log 0d71: Create, CRE-4</span></li>
+                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Log b6f0: Manage, MAN-2</span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="privacy" data-moment="letters-assemble" aria-labelledby="privacy-h">
+    <div class="wrap">
+      <h2 class="mo-la__type" id="privacy-h">No grades for pupils</h2>
+      <p class="mo-la__sub">The Navigator shows class totals only. A cell with fewer than five logs is hidden, and no page, export or API shows what one pupil wrote.</p>
+    </div>
+  </section>
+
+  <section class="section" id="results" aria-labelledby="results-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5">
+          <h2 id="results-h">The classifier leaves unsure calls to you</h2>
+          <p class="t-lead" style="margin-top: var(--s-5)">Under 0.55 confidence, or with two domains within 0.15, the Navigator abstains and puts the log in your queue. We tested it on 50 hand-written logs it never trained on.</p>
+          <ul class="facts-list">
+            <li><b>77.5%</b> of the test logs sorted</li>
+            <li><b>90.3%</b> of the sorted ones right</li>
+            <li>Calibration error <b>0.105</b>, just over our 0.10 target</li>
+          </ul>
+        </div>
+        <div class="frame frame--split frame--lit span-6 start-7">
+          <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:460px;--ax:max(40px, 50% - 230px);--ay:56px;--ay-sm:24px">
+            <div class="ui ui-panel abst" role="img" aria-label="An abstained log: the rules and the model disagree, so it goes to the teacher" data-example>
+              <div class="abst__head"><b>Log e48b</b><span>class 8A · week 47 · rejected</span></div>
+              <p class="abst__text">It turned every engineer into a man, probably because the data it <mark>learned from</mark> is <mark>unbalanced</mark>.</p>
+              <dl class="abst__bars">
+                <div><dt>Engage</dt><dd class="abst__bar abst__bar--top"><i style="--v:72%"></i></dd><dd>0.72</dd></div>
+                <div><dt>Shape</dt><dd class="abst__bar"><i style="--v:24%"></i></dd><dd>0.24</dd></div>
+                <div><dt>Manage</dt><dd class="abst__bar"><i style="--v:2%"></i></dd><dd>0.02</dd></div>
+                <div><dt>Create</dt><dd class="abst__bar"><i style="--v:2%"></i></dd><dd>0.02</dd></div>
+              </dl>
+              <p class="abst__verdict">Rules and model disagree. Sent to the teacher.</p>
+            </div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="questions" aria-labelledby="questions-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5 stack-4">
+          <h2 id="questions-h">Questions</h2>
+          <p class="muted">What schools ask before they try it.</p>
+          <p><a class="link" href="mailto:hello@navigator.example">Email the team</a></p>
+          <div class="ui ui-panel label-card" role="img" aria-label="The Navigator's transparency label: model version, how it decides, no language model, cells under five hidden" data-example>
+            <div class="label-card__head"><span class="mark" data-mark="arc" aria-hidden="true"></span><b>Transparency label</b><span>EU AI Act Art. 50</span></div>
+            <dl class="label-card__rows">
+              <div><dt>Model</dt><dd>ailit-lrcal-2026-12-19</dd></div>
+              <div><dt>Decides with</dt><dd>Lexicon rules and logistic regression</dd></div>
+              <div><dt>Language model</dt><dd>None, offline</dd></div>
+              <div><dt>Hidden below</dt><dd>5 logs a cell</dd></div>
+              <div><dt>Tested on</dt><dd>50 hand-written logs</dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>Does the Navigator need the internet?</h3><p>No, and it needs no API key. It runs on one laptop with no network. An optional language model may reword a rationale, but it never picks the domain.</p></div>
+          <div class="faq__item"><h3>What does a Navigator log contain?</h3><p>The decision, the reason, the pupil's confidence from 1 to 5, the tool, the class code and the week. No name field exists.</p></div>
+          <div class="faq__item"><h3>Has the Navigator been tried in a school?</h3><p>Not yet. It learned from 480 synthetic logs, and its 50 test logs were written by hand, so treat the numbers as a first check.</p></div>
+          <div class="faq__item"><h3>Which AI literacy framework does it use?</h3><p>The 2026 AILit framework of the OECD and the European Commission: four domains and 19 competences.</p></div>
+          <div class="faq__item"><h3>Which languages does the Navigator read?</h3><p>German and English, in the logs and in the dashboard.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">See your class in the dashboard</h2><p class="t-lead">The demo opens on class 8A: 120 synthetic logs over four weeks.</p></div>
+        <a class="btn btn--primary" href="/app/">Open the dashboard<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">Navigator</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-6 stack-4">
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>Navigator</a>
+          <p class="footer__lede">Sorts pupils' AI decisions into the AILit domains.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="#dashboard">Dashboard</a></li><li><a href="#features">Features</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Trust</h3><ul><li><a href="#privacy">Privacy</a></li><li><a href="#results">See the test results</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Help</h3><ul><li><a href="#questions">Questions</a></li><li><a href="mailto:hello@navigator.example">Email the team</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 AI Competence Navigator &nbsp; <a href="privacy.html">Privacy policy</a></span>
+        <div class="socials"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+</body>
 </html>

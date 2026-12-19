@@ -168,5 +168,10 @@
   "up.invalidHint": "Zeile {r}: {e}",
   "up.go": "Klassenübersicht öffnen",
   "up.demo": "Probieren Sie docs/demo/demo_upload.csv – sie enthält zwei Zeilen mit personenbezogenen Daten.",
-  "up.privacy": "Verworfene Zeilen werden durch [ENTFERNT] ersetzt. Gespeichert wird nur ein Zähler auf Klassenebene."
+  "up.privacy": "Verworfene Zeilen werden durch [ENTFERNT] ersetzt. Gespeichert wird nur ein Zähler auf Klassenebene.",
+  "app.short": "Navigator",
+  "nav.site": "Produktseite",
+  "common.skip": "Zum Inhalt springen",
+  "common.menu": "Menü öffnen",
+  "ov.kpis": "Kennzahlen"
 }

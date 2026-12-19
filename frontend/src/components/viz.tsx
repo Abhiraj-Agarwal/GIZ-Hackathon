@@ -3,9 +3,10 @@ import { X } from "lucide-react";
 import { pct, useI18n } from "../i18n";
 import { DOMAIN_COLOR, DOMAIN_TINT, useAppState, useDomainName } from "../state";
 import { isSuppressed, type ClassSummary, type CountCell, type Domain, type DomainAgg, type TransparencyLabel } from "../types";
-import { CountValue, SuppressedMark } from "./ui";
+import { CountValue, SuppressedMark, Tip } from "./ui";
 
-const DECISION_SHADE = { accept: "#334155", change: "#7c8696", reject: "#c3c9d2" } as const;
+/** Decision is not a domain, so it gets a neutral ink ramp, never a domain hue. */
+const DECISION_SHADE = { accept: "#2e3343", change: "#7d879b", reject: "#b9c4d0" } as const;
 type Dec = keyof typeof DECISION_SHADE;
 
 export function weekLabel(w: string, lang: "de" | "en") {
@@ -13,7 +14,11 @@ export function weekLabel(w: string, lang: "de" | "en") {
   return lang === "de" ? `KW ${Number(n)} · ${y}` : `Week ${Number(n)} · ${y}`;
 }
 
-/** Stacked decision-mix bar: neutral ink ramp (decision is not a domain), 2px surface gaps, labelled. */
+export function Swatch({ d, size = "h-2.5 w-2.5" }: { d: Domain; size?: string }) {
+  return <span className={`inline-block shrink-0 rounded-[3px] ${size}`} style={{ background: DOMAIN_COLOR[d] }} aria-hidden />;
+}
+
+/** Stacked decision-mix bar: 2px surface gaps between segments, every count printed in the legend. */
 export function DecisionBar({ mix, compact = false }: { mix: Record<Dec, CountCell>; compact?: boolean }) {
   const { t } = useI18n();
   const decs: Dec[] = ["accept", "change", "reject"];
@@ -31,11 +36,11 @@ export function DecisionBar({ mix, compact = false }: { mix: Record<Dec, CountCe
         {total === 0 && hidden.length > 0 && <div className="hatch h-full w-full" />}
       </div>
       {!compact && (
-        <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-500">
+        <ul className="mt-2.5 flex flex-wrap gap-x-3.5 gap-y-1 text-xs text-ink-500">
           {decs.map((d) => (
             <li key={d} className="flex items-center gap-1.5">
               <span className="inline-block h-2 w-2 rounded-[2px]" style={{ background: DECISION_SHADE[d] }} aria-hidden />
-              {t(`decision.${d}`)} <CountValue cell={mix[d]} className="font-bold text-ink-700" />
+              {t(`decision.${d}`)} <CountValue cell={mix[d]} className="font-semibold text-ink-900" />
             </li>
           ))}
         </ul>
@@ -51,21 +56,21 @@ export function DomainCard({ code, agg, onOpen, active }: { code: Domain; agg: D
   const share = !isSuppressed(count) ? count.share : null;
   return (
     <button onClick={onOpen} aria-label={t("ov.openDomain", { d: name })} aria-expanded={active}
-      className={`panel group flex h-full flex-col p-4 text-left transition-[border-color,box-shadow] hover:border-ink-400 ${active ? "border-ink-900 shadow-[0_0_0_1px_#18212f]" : ""}`}>
+      className={`panel lift group flex h-full flex-col p-5 text-left ${active ? "border-ink-900 ring-1 ring-ink-900" : "hover:border-ink-300"}`}>
       <div className="flex items-center gap-2">
-        <span className="h-3 w-3 rounded-[3px]" style={{ background: DOMAIN_COLOR[code] }} aria-hidden />
-        <span className="font-bold text-ink-900">{name}</span>
-        <span className="ml-auto text-xs text-ink-400">{code}</span>
+        <Swatch d={code} size="h-3 w-3" />
+        <span className="font-semibold text-ink-900">{name}</span>
+        <span className="ml-auto font-mono text-xs text-ink-500">{code}</span>
       </div>
-      <div className="mt-4 flex items-baseline gap-2">
+      <div className="mt-5 flex items-baseline gap-2">
         {isSuppressed(count) ? <SuppressedMark className="text-sm" /> :
-          <span className="num text-[2rem] font-bold leading-none text-ink-900">{count.n}</span>}
+          <span className="display num text-[2.75rem] text-ink-900">{count.n}</span>}
         <span className="text-sm text-ink-500">{share != null ? t("common.of", { share: pct(share, lang) }) : ""}</span>
       </div>
-      <div className="mt-2 h-1.5 w-full rounded-full bg-ink-100" aria-hidden>
-        <div className="h-1.5 rounded-full" style={{ width: `${(share ?? 0) * 100}%`, background: DOMAIN_COLOR[code] }} />
+      <div className="mt-3 h-1.5 w-full rounded-full bg-ink-100" aria-hidden>
+        <div className="h-1.5 rounded-full transition-[width] duration-500" style={{ width: `${(share ?? 0) * 100}%`, background: DOMAIN_COLOR[code] }} />
       </div>
-      <div className="mt-4"><DecisionBar mix={agg.decision_mix} /></div>
+      <div className="mt-5 border-t border-[color:var(--rule)] pt-4"><DecisionBar mix={agg.decision_mix} /></div>
     </button>
   );
 }
@@ -73,39 +78,38 @@ export function DomainCard({ code, agg, onOpen, active }: { code: Domain; agg: D
 /** The 19-cell competence strip: one row grouped by domain; hidden cells use the squared-paper texture. */
 export function CompetenceStrip({ strip, selected }: { strip: ClassSummary["competence_strip"]; selected?: Domain | null }) {
   const { t, lang } = useI18n();
-  const { competences } = useAppState();
+  const { competences, health } = useAppState();
+  const k = health?.k_min_group ?? 5;
   const max = Math.max(1, ...strip.map((c) => ("n" in c ? c.n : 0)));
   const groups: Domain[] = ["ENG", "CRE", "MAN", "SHA"];
   const dn = useDomainName();
   return (
-    <div className="overflow-x-auto pb-1">
-      <div className="flex min-w-[720px] gap-3">
+    <div className="-mx-1 overflow-x-auto px-1 pb-1 pt-1">
+      <div className="flex min-w-[720px] gap-4">
         {groups.map((g) => (
-          <div key={g} className={`flex flex-col transition-opacity ${selected && selected !== g ? "opacity-40" : ""}`}
+          <div key={g} className={`flex flex-col transition-opacity duration-200 ${selected && selected !== g ? "opacity-35" : ""}`}
             style={{ flex: strip.filter((c) => c.domain === g).length }}>
-            <div className="mb-1.5 flex items-center gap-1.5 text-xs text-ink-500">
-              <span className="h-2 w-2 rounded-[2px]" style={{ background: DOMAIN_COLOR[g] }} aria-hidden />{dn(g, lang)}
+            <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-ink-700">
+              <Swatch d={g} size="h-2 w-2" />{dn(g, lang)}
             </div>
-            <div className="flex gap-[2px]">
+            <div className="flex gap-[3px]">
               {strip.filter((c) => c.domain === g).map((c) => {
                 const comp = competences.find((x) => x.id === c.competence_id);
                 const label = comp ? (lang === "de" ? comp.short_de : comp.short_en) : c.competence_id;
                 const hidden = "suppressed" in c;
                 const n = "n" in c ? c.n : 0;
-                const tip = hidden ? t("common.suppressedTip", { k: 5 }) : `${c.competence_id} · ${label}: ${n}`;
+                const tip = t("common.suppressedTip", { k });
                 return (
                   <div key={c.competence_id} tabIndex={0} title={`${c.competence_id} ${label}`} aria-label={`${c.competence_id} ${label}: ${hidden ? t("common.suppressed") : n}`}
-                    className="group/tip relative flex-1">
-                    <div className={`flex h-14 items-end overflow-hidden rounded-[4px] border border-ink-200 ${hidden ? "kariert" : "bg-white"}`}>
+                    className="group/tip relative flex-1 rounded-[5px]">
+                    <div className={`flex h-16 items-end overflow-hidden rounded-[5px] border border-[color:var(--rule)] transition-colors group-hover/tip:border-ink-300 ${hidden ? "kariert" : "bg-white"}`}>
                       {!hidden && n > 0 && (
                         <div className="w-full rounded-t-[3px]" style={{ height: `${Math.max(10, (n / max) * 100)}%`, background: DOMAIN_COLOR[g] }} />
                       )}
                     </div>
-                    <div className="mt-1 text-center text-[11px] leading-tight text-ink-500">{c.competence_id.split("-")[1]}</div>
-                    <div className="num text-center text-xs font-bold text-ink-700">{hidden ? "·" : n}</div>
-                    <span role="tooltip" className="pointer-events-none absolute whitespace-normal text-left font-normal bottom-full left-1/2 z-30 mb-1 hidden w-52 -translate-x-1/2 rounded-md bg-ink-900 px-2.5 py-1.5 text-xs leading-snug text-white group-hover/tip:block group-focus/tip:block">
-                      <strong>{c.competence_id}</strong> {label}<br />{hidden ? tip : `${n} ${lang === "de" ? "Einträge" : "logs"}`}
-                    </span>
+                    <div className="mt-1.5 text-center font-mono text-[11px] leading-tight text-ink-500">{c.competence_id.split("-")[1]}</div>
+                    <div className="num text-center text-xs font-semibold text-ink-900">{hidden ? "·" : n}</div>
+                    <Tip w="w-52"><strong className="font-semibold">{c.competence_id}</strong> {label}<br />{hidden ? tip : `${n} ${lang === "de" ? "Einträge" : "logs"}`}</Tip>
                   </div>
                 );
               })}
@@ -117,7 +121,7 @@ export function CompetenceStrip({ strip, selected }: { strip: ClassSummary["comp
   );
 }
 
-export function Drawer({ open, onClose, title, children, accent }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode; accent?: string }) {
+export function Drawer({ open, onClose, title, children, domain }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode; domain?: Domain | null }) {
   const { t } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -131,15 +135,16 @@ export function Drawer({ open, onClose, title, children, accent }: { open: boole
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="absolute inset-0 bg-ink-900/30" onClick={onClose} />
-      <div ref={ref} tabIndex={-1} className="drawer-in absolute right-0 top-0 flex h-full w-full max-w-[520px] flex-col bg-white shadow-2xl outline-none">
-        <div className="flex items-center gap-3 border-b border-ink-200 px-6 py-4" style={{ borderTop: `4px solid ${accent ?? "#18212f"}` }}>
-          <h2 className="text-xl font-bold text-ink-900">{title}</h2>
-          <button onClick={onClose} className="ml-auto rounded-md p-1.5 hover:bg-ink-100" aria-label={t("common.close")}>
-            <X className="h-5 w-5" aria-hidden />
+      <div className="scrim-in absolute inset-0 bg-ink-900/30" onClick={onClose} />
+      <div ref={ref} tabIndex={-1} className="drawer-in absolute right-0 top-0 flex h-full w-full max-w-[540px] flex-col bg-paper shadow-2xl outline-none sm:rounded-l-lg">
+        <div className="flex items-center gap-3 border-b border-[color:var(--rule)] px-6 py-5">
+          {domain && <Swatch d={domain} size="h-3.5 w-3.5" />}
+          <h2 className="text-[21px] font-semibold tracking-[-0.02em] text-ink-900">{title}</h2>
+          <button onClick={onClose} className="btn btn-secondary btn-sm ml-auto w-9 px-0" aria-label={t("common.close")}>
+            <X className="h-[18px] w-[18px]" aria-hidden />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
+        <div className="flex-1 overflow-y-auto px-6 py-6">{children}</div>
       </div>
     </div>
   );
@@ -152,21 +157,21 @@ export function DomainDetails({ code, agg, label }: { code: Domain; agg: DomainA
   const comps = competences.filter((c) => c.domain === code);
   const max = Math.max(1, ...Object.values(agg.competences).map((c) => (isSuppressed(c) ? 0 : c.n)));
   return (
-    <div className="space-y-7">
+    <div className="space-y-8">
       <section>
-        <h3 className="mb-2 font-bold text-ink-900">{t("dr.competences")}</h3>
-        <ul className="space-y-2.5">
+        <h3 className="mb-3 font-semibold text-ink-900">{t("dr.competences")}</h3>
+        <ul className="space-y-3">
           {comps.map((c) => {
             const cell = agg.competences[c.id];
             const n = cell && !isSuppressed(cell) ? cell.n : 0;
             return (
               <li key={c.id}>
                 <div className="flex items-baseline gap-2 text-sm">
-                  <span className="w-12 shrink-0 text-ink-400">{c.id}</span>
+                  <span className="w-12 shrink-0 font-mono text-xs text-ink-500">{c.id}</span>
                   <span className="flex-1 text-ink-900">{lang === "de" ? c.text_de : c.text_en}</span>
-                  <CountValue cell={cell} className="font-bold" />
+                  <CountValue cell={cell} className="font-semibold" />
                 </div>
-                <div className="ml-14 mt-1 h-1.5 rounded-full bg-ink-100" aria-hidden>
+                <div className="ml-14 mt-1.5 h-1.5 rounded-full bg-ink-100" aria-hidden>
                   <div className="h-1.5 rounded-full" style={{ width: `${(n / max) * 100}%`, background: DOMAIN_COLOR[code] }} />
                 </div>
               </li>
@@ -175,76 +180,77 @@ export function DomainDetails({ code, agg, label }: { code: Domain; agg: DomainA
         </ul>
       </section>
       <section>
-        <h3 className="mb-2 font-bold text-ink-900">{t("dr.decisions")}</h3>
+        <h3 className="mb-3 font-semibold text-ink-900">{t("dr.decisions")}</h3>
         <DecisionBar mix={agg.decision_mix} />
       </section>
       <section>
-        <h3 className="font-bold text-ink-900">{t("dr.themes")}</h3>
-        <p className="mb-2 text-xs text-ink-500">{t("dr.themesHint")}</p>
+        <h3 className="font-semibold text-ink-900">{t("dr.themes")}</h3>
+        <p className="mb-3 mt-0.5 text-xs text-ink-500">{t("dr.themesHint")}</p>
         {agg.top_themes.length === 0 ? <p className="text-sm text-ink-500">{t("dr.noThemes", { k })}</p> : (
           <ul className="flex flex-wrap gap-2">
             {agg.top_themes.map((th) => (
-              <li key={th.theme} className="rounded-full px-3 py-1 text-sm text-ink-900" style={{ background: DOMAIN_TINT[code] }}>
-                {lang === "de" ? th.label_de : th.label_en} <span className="num font-bold">{th.n}</span>
+              <li key={th.theme} className="chip h-8 px-3 text-sm" style={{ background: DOMAIN_TINT[code] }}>
+                {lang === "de" ? th.label_de : th.label_en} <span className="num font-semibold">{th.n}</span>
               </li>
             ))}
           </ul>
         )}
       </section>
       <section>
-        <h3 className="mb-2 font-bold text-ink-900">{t("dr.label")}</h3>
+        <h3 className="mb-3 font-semibold text-ink-900">{t("dr.label")}</h3>
         <TransparencyCard label={label} compact />
       </section>
     </div>
   );
 }
 
+/** The transparency label, laid out like a packaging label: heavy rules, plain rows, nothing hidden. */
 export function TransparencyCard({ label, compact = false }: { label: TransparencyLabel; compact?: boolean }) {
   const { t, lang, pick } = useI18n();
   const rows: [string, React.ReactNode][] = [
     [t("tr.automated"), t("tr.yes")],
     [t("tr.method"), pick(label.method_summary)],
     [t("tr.intended"), pick(label.intended_use)],
-    [t("tr.prohibited"), <strong key="p" className="text-red-800">{pick(label.prohibited_uses)}</strong>],
+    [t("tr.prohibited"), <strong key="p" className="font-semibold text-bad">{pick(label.prohibited_uses)}</strong>],
     [t("tr.oversight"), pick(label.human_oversight)],
     [t("tr.notUsed"), pick(label.inputs_not_used)],
   ];
   if (!compact) {
     rows.push(
-      [t("tr.model"), <span key="m" className="num break-all">{label.model_version}</span>],
+      [t("tr.model"), <span key="m" className="break-all font-mono text-[13px]">{label.model_version}</span>],
       [t("tr.training"), pick(label.training_data)],
-      [t("tr.inputs"), label.inputs_used.join(", ")],
-      [t("tr.status"), label.output_status],
-      [t("tr.band"), label.confidence_band],
-      [t("tr.framework"), <a key="f" className="underline decoration-ink-300 underline-offset-2" href={label.framework_ref.url}>{label.framework_ref.name}</a>],
+      [t("tr.inputs"), <span key="i" className="font-mono text-[13px]">{label.inputs_used.join(", ")}</span>],
+      [t("tr.status"), <span key="s" className="font-mono text-[13px]">{label.output_status}</span>],
+      [t("tr.band"), <span key="b" className="font-mono text-[13px]">{label.confidence_band}</span>],
+      [t("tr.framework"), <a key="f" className="underline decoration-ink-300 underline-offset-[3px] hover:decoration-ink-900" href={label.framework_ref.url}>{label.framework_ref.name}</a>],
     );
   }
   return (
-    <div className="overflow-hidden rounded-[10px] border-2 border-ink-900 bg-white">
-      <div className="flex items-baseline justify-between gap-3 border-b-4 border-ink-900 px-4 py-2.5">
-        <span className="text-lg font-bold leading-tight text-ink-900">{label.system_name.split(" / ")[lang === "de" ? 0 : 1] ?? label.system_name}</span>
-        <span className="text-xs text-ink-500">{label.label_version}</span>
+    <div className="overflow-hidden rounded-md border-[1.5px] border-ink-900 bg-white">
+      <div className="flex items-baseline justify-between gap-3 border-b-[6px] border-ink-900 px-5 py-3">
+        <span className="text-[19px] font-semibold leading-tight tracking-[-0.015em] text-ink-900">{label.system_name.split(" / ")[lang === "de" ? 0 : 1] ?? label.system_name}</span>
+        <span className="font-mono text-xs text-ink-500">{label.label_version}</span>
       </div>
       <dl className="divide-y divide-ink-200 text-sm">
         {rows.map(([k, v]) => (
-          <div key={k} className="grid grid-cols-[9.5rem_1fr] gap-3 px-4 py-2">
-            <dt className="font-bold text-ink-700">{k}</dt><dd className="text-ink-900">{v}</dd>
+          <div key={k} className="grid gap-1 px-5 py-2.5 sm:grid-cols-[10rem_1fr] sm:gap-4">
+            <dt className="font-semibold text-ink-700">{k}</dt><dd className="leading-relaxed text-ink-900">{v}</dd>
           </div>
         ))}
       </dl>
       {!compact && (
-        <div className="grid gap-5 border-t-4 border-ink-900 px-4 py-4 text-sm md:grid-cols-2">
+        <div className="grid gap-6 border-t-[6px] border-ink-900 px-5 py-5 text-sm md:grid-cols-2">
           <div>
-            <h4 className="mb-1.5 font-bold">{t("tr.limits")}</h4>
-            <ul className="list-disc space-y-1 pl-5 text-ink-700">{label.known_limitations[lang].map((x) => <li key={x}>{x}</li>)}</ul>
+            <h4 className="mb-2 font-semibold">{t("tr.limits")}</h4>
+            <ul className="list-disc space-y-1.5 pl-5 leading-relaxed text-ink-700 marker:text-ink-300">{label.known_limitations[lang].map((x) => <li key={x}>{x}</li>)}</ul>
           </div>
           <div>
-            <h4 className="mb-1.5 font-bold">{t("tr.regulatory")}</h4>
-            <ul className="list-disc space-y-1 pl-5 text-ink-700">{label.regulatory_notes[lang].map((x) => <li key={x}>{x}</li>)}</ul>
+            <h4 className="mb-2 font-semibold">{t("tr.regulatory")}</h4>
+            <ul className="list-disc space-y-1.5 pl-5 leading-relaxed text-ink-700 marker:text-ink-300">{label.regulatory_notes[lang].map((x) => <li key={x}>{x}</li>)}</ul>
           </div>
         </div>
       )}
-      <div className="border-t border-ink-200 px-4 py-1.5 text-xs text-ink-400">{t("tr.generated")}: {label.generated_at}</div>
+      <div className="border-t border-ink-200 px-5 py-2 text-xs text-ink-500">{t("tr.generated")}: <span className="font-mono">{label.generated_at}</span></div>
     </div>
   );
 }

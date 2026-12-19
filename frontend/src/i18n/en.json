@@ -168,5 +168,10 @@
   "up.invalidHint": "Row {r}: {e}",
   "up.go": "Open class overview",
   "up.demo": "Try docs/demo/demo_upload.csv – it contains two rows with personal data.",
-  "up.privacy": "Rejected rows are replaced by [ENTFERNT]. Only a class-level counter is kept."
+  "up.privacy": "Rejected rows are replaced by [ENTFERNT]. Only a class-level counter is kept.",
+  "app.short": "Navigator",
+  "nav.site": "Product site",
+  "common.skip": "Skip to content",
+  "common.menu": "Open menu",
+  "ov.kpis": "Key figures"
 }
