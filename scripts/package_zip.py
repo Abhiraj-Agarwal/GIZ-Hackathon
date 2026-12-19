@@ -27,7 +27,7 @@ def tracked() -> list[str]:
 def main() -> None:
     files = [f for f in tracked() if not EXCLUDE.search(f) and (ROOT / f).is_file()]
     required = ["README.md", "Makefile", "tasks.py", ".env.example", "requirements.txt", "backend/models/classifier.joblib",
-                "frontend/dist/index.html", "docs/report/report.pdf", "docs/slides/deck.pptx", "docs/demo/DEMO_SCRIPT.md",
+                "frontend/dist/index.html", "frontend/dist/app/index.html", "docs/report/report.pdf", "docs/slides/deck.pptx", "docs/demo/DEMO_SCRIPT.md",
                 "backend/data/synthetic/decision_logs.jsonl", "reports/metrics/metrics.json"]
     missing = [r for r in required if r not in files]
     if missing:

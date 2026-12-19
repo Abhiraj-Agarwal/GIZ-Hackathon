@@ -75,7 +75,10 @@ def main() -> None:
         log(f"    /api/health -> {health}")
         with urllib.request.urlopen("http://127.0.0.1:8077/", timeout=5) as r:
             html = r.read().decode()
-        log(f"    / -> {r.status}, frontend served: {'<div id=\"root\">' in html}")
+        log(f"    / -> {r.status}, product site served: {'href=\"/app/\"' in html}")
+        with urllib.request.urlopen("http://127.0.0.1:8077/app/", timeout=5) as r:
+            html = r.read().decode()
+        log(f"    /app/ -> {r.status}, dashboard served: {'<div id=\"root\">' in html}")
     finally:
         srv.terminate()
         srv.wait(timeout=10)

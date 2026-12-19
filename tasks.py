@@ -51,8 +51,8 @@ def setup() -> None:
     py = venv_python()
     run([py, "-m", "pip", "install", "-q", "--upgrade", "pip"])
     run([py, "-m", "pip", "install", "-q", "-r", "requirements-dev.txt"])
-    # the built UI ships in frontend/dist; only build it when it is missing (needs Node 20+)
-    if not (FRONTEND / "dist" / "index.html").exists():
+    # the built UI ships in frontend/dist (site at /, dashboard in dist/app); build only when missing (needs Node 20+)
+    if not (FRONTEND / "dist" / "app" / "index.html").exists():
         build()
     run([py, "-c", "import app.core.framework as f; assert len(f.load())==19; print('framework OK: 19 competences')"], cwd=BACKEND)
 

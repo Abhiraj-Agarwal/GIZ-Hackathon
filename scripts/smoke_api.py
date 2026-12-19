@@ -67,6 +67,9 @@ body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filenam
 st, up = call("POST", "/api/classify?store=false", raw=body, ctype=f"multipart/form-data; boundary={boundary}")
 check("POST /api/classify (CSV upload)", st == 200 and up["summary"]["n_rejected_pii"] == 2, json.dumps({k: up["summary"][k] for k in ("n_total", "n_classified", "n_abstained", "n_rejected_pii", "n_invalid")}))
 st, root = call("GET", "/")
-check("GET / (frontend or hint)", st == 200, "")
+check("GET / (product site or hint)", st == 200, "")
+if (ROOT / "frontend" / "dist" / "app" / "index.html").exists():
+    st, _ = call("GET", "/app/")
+    check("GET /app/ (dashboard)", st == 200, "")
 print("\nALL PASS" if ok_all else "\nSOME CHECKS FAILED")
 sys.exit(0 if ok_all else 1)
