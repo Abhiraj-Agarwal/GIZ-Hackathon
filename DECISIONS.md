@@ -74,7 +74,8 @@ Every non-obvious choice and the reason for it. Newest sections are appended at 
   (tau 0.55, delta 0.15) as floors: synthetic dev has no synthetic→real gap, so it may only make thresholds
   stricter. Result: tau 0.60, delta 0.25 (written to config/thresholds.yaml by train.py).
 - **D2.3 Calibration.** Sigmoid (min class < 100 ⇒ isotonic not justified). Template-grouped vs random calibration
-  folds were compared on dev ECE (0.170 vs 0.160) → random folds kept.
+  folds are compared on dev ECE by train.py each run. On the 240-log set random folds won (0.160 vs 0.170); on the
+  final 480-log set grouped folds win (0.143 vs 0.153) and are used (see models/model_card.json).
 - **D2.4 ECE target missed, reported as is.** Golden ECE of the final ensemble is 0.125 (bootstrap 95 % CI
   0.097–0.260, n = 40). The error is underconfidence in the lowest bins (cautious direction). Calibration fitted on
   synthetic data *increases* golden ECE of the LR (0.119 → 0.157): a concrete symptom of the synthetic-to-real gap.

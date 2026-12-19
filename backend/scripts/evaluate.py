@@ -95,6 +95,15 @@ def evaluate_set(name: str, rows: list[dict], engine) -> dict:
         has_reason = c.status != "abstained" or len(c.abstain_reasons) >= 1
         g_ok += rep.ok and rt.ok and has_ev and has_reason
     n_lab = len(lab)
+    # rules-only baseline (lexicon alone, no statistical model) - shows what the LR adds
+    from app.core import lexicon
+    rules_ok = 0
+    for r in lab:
+        hits = lexicon.match(r["reason"])
+        if hits:
+            rp = lexicon.rule_probs(hits)
+            rules_ok += ok(max(sorted(rp), key=lambda d: rp[d]), r)
+    rules_no_hit = sum(1 for r in lab if not lexicon.match(r["reason"]))
     # 95% bootstrap intervals (seeded) — the golden set is small, so point estimates are noisy
     rng = np.random.default_rng(2027)
     cls_mask = np.array([res[r["log_id"]].status == "classified" for r in lab])
@@ -114,6 +123,8 @@ def evaluate_set(name: str, rows: list[dict], engine) -> dict:
         "set": name, "n_logs": len(rows), "n_domain_labelled": n_lab,
         "n_classified": n_classified, "n_abstained": len(abst),
         "accuracy_all": round(float(corr.mean()), 4),
+        "rules_only_accuracy": round(rules_ok / n_lab, 4) if n_lab else None,
+        "rules_only_no_cue_hit": rules_no_hit,
         "macro_f1_all": round(float(f1_score(y_true, y_all, labels=D, average="macro", zero_division=0)), 4),
         "macro_f1_non_abstained": round(float(f1_score(y_cls_true, y_cls, labels=D, average="macro", zero_division=0)), 4) if y_cls else None,
         "selective_accuracy": round(n_correct_cls / n_classified, 4) if n_classified else None,

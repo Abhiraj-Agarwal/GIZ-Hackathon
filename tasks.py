@@ -51,9 +51,9 @@ def setup() -> None:
     py = venv_python()
     run([py, "-m", "pip", "install", "-q", "--upgrade", "pip"])
     run([py, "-m", "pip", "install", "-q", "-r", "requirements-dev.txt"])
-    if (FRONTEND / "package.json").exists() and (shutil.which("npm") or shutil.which("npm.cmd")):
-        if not (FRONTEND / "dist" / "index.html").exists() or not (FRONTEND / "node_modules").exists():
-            run([npm(), "ci", "--no-audit", "--no-fund"], cwd=FRONTEND)
+    # the built UI ships in frontend/dist; only build it when it is missing (needs Node 20+)
+    if not (FRONTEND / "dist" / "index.html").exists():
+        build()
     run([py, "-c", "import app.core.framework as f; assert len(f.load())==19; print('framework OK: 19 competences')"], cwd=BACKEND)
 
 

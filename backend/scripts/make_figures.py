@@ -76,12 +76,37 @@ def confusion(m: dict, out: Path) -> None:
     fig.tight_layout(); fig.savefig(out); plt.close(fig)
 
 
+def pipeline_diagram(out: Path) -> None:
+    from matplotlib.patches import FancyBboxPatch
+    steps = [("PII guard", "regex + name context\nreject & redact"), ("Schema", "extra=forbid\nno identity fields"),
+             ("Cue lexicon", "135 DE/EN cues\nspans + offsets"), ("Calibrated LR", "TF-IDF + structure\nsigmoid calibration"),
+             ("Ensemble", "α·LR + (1−α)·rules"), ("Abstain / flags", "τ, δ, evidence,\nscope, conflict"),
+             ("Grounding", "spans = log text\nquotes ⊆ evidence"), ("Rationale + label", "DE/EN template\n(LLM only rephrases)"),
+             ("k-anonymous\naggregates", "k = 5, complementary\nsuppression"), ("Next-lesson tips", "rule table\ncites metric + n")]
+    fig, ax = plt.subplots(figsize=(10, 2.6), dpi=200)
+    ax.set_xlim(0, 5); ax.set_ylim(0, 2); ax.axis("off")
+    for i, (title, sub) in enumerate(steps):
+        row, col = divmod(i, 5)
+        x, y = col + 0.06, 1.08 - row * 1.02
+        colr = "#18212f" if i in (3, 5) else "#ffffff"
+        fg = "#ffffff" if i in (3, 5) else INK
+        ax.add_patch(FancyBboxPatch((x, y), 0.86, 0.8, boxstyle="round,pad=0.02,rounding_size=0.06", fc=colr, ec=INK, lw=1))
+        ax.text(x + 0.43, y + 0.56, title, ha="center", va="center", fontsize=8.5, weight="bold", color=fg)
+        ax.text(x + 0.43, y + 0.24, sub, ha="center", va="center", fontsize=6.6, color=fg if i in (3, 5) else MUTED)
+        if col < 4:
+            ax.annotate("", (x + 0.98, y + 0.4), (x + 0.88, y + 0.4), arrowprops={"arrowstyle": "-|>", "color": INK, "lw": 1})
+    ax.annotate("", (0.49, 0.9), (4.49, 1.08), arrowprops={"arrowstyle": "-|>", "color": MUTED, "lw": 0.8,
+                                                               "connectionstyle": "arc3,rad=0.0", "linestyle": "--"})
+    fig.tight_layout(pad=0.2); fig.savefig(out); plt.close(fig)
+
+
 def main() -> None:
     m = json.loads((REPORTS_DIR / "metrics.json").read_text(encoding="utf-8"))
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     reliability(m, FIGURES_DIR / "reliability_diagram.png")
     risk_coverage(m, FIGURES_DIR / "risk_coverage.png")
     confusion(m, FIGURES_DIR / "confusion_matrix.png")
+    pipeline_diagram(FIGURES_DIR / "pipeline.png")
     print(f"figures -> {FIGURES_DIR}")
 
 

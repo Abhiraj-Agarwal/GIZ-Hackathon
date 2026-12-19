@@ -51,10 +51,10 @@
 - [x] **Gate 5:** `make test` green, count in EVIDENCE.md
 
 ### Phase 6 — Report, slides, demo
-- [ ] report.pdf (3–4 pages, numbers from metrics.json)
-- [ ] deck.pptx (6 slides) + slides_outline.md
-- [ ] DEMO_SCRIPT.md + fallback plan
-- [ ] **Gate 6:** page count check; slide count; check_numbers.py passes
+- [x] report.pdf (3–4 pages, numbers from metrics.json)
+- [x] deck.pptx (6 slides) + slides_outline.md
+- [x] DEMO_SCRIPT.md + fallback plan
+- [x] **Gate 6:** page count check; slide count; check_numbers.py passes
 
 ### Phase 7 — Package & clean-room
 - [ ] `package_zip` → `GIZ2027_Abhiraj_Agarwal_ChI.zip` (excludes .env, _reference, node_modules, venvs, .git)

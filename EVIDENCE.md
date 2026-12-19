@@ -90,3 +90,14 @@ Test cases: 121 (58 test functions + parametrised cases) covering schema, PII, s
 abstention, flags, golden regression, transparency, aggregation/privacy, validation/kappa, API, model.
 CI: .github/workflows/ci.yml — Python 3.11: make data train test + data reproducibility diff; Node 20: npm ci && npm run build.
 ```
+
+## Gate 6 — report, slides, demo (2026-12-19)
+```
+$ python tasks.py docs
+report.pdf: 4 pages (A4, 11 pt)          (checked programmatically with pypdf; build fails outside 3-4)
+deck.pptx: 6 slides                      (python-pptx; rendered via PowerPoint export and reviewed)
+checked 144 numbers
+all numbers trace to reports/metrics/metrics.json or documented protocol constants
+Self-test: appending "accuracy 93.7% and ECE 0.042" to slides_outline.md -> both flagged UNTRACEABLE, exit 1.
+docs/demo/DEMO_SCRIPT.md rendered from DEMO_SCRIPT.template.md with metrics + collected test count.
+```
