@@ -1,5 +1,8 @@
-"""Every percentage / decimal metric in the README, report, slides and demo script must match a value in
-reports/metrics/metrics.json (or a documented protocol constant). Exit 1 on any unknown number.
+"""Every percentage / decimal metric in the README, report, slides, demo script and product site must match a
+value in reports/metrics/metrics.json (or a documented protocol constant). Exit 1 on any unknown number.
+
+On the product site (frontend/site/index.html) elements marked `data-example` are illustrative UI mocks that
+show one classifier output (e.g. a single log's confidence) and are skipped; every claim outside them is checked.
 
     python scripts/check_numbers.py
 """
@@ -8,6 +11,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -46,11 +50,52 @@ PCT = re.compile(r"(?<![\w.])(\d{1,3}(?:[.,]\d)?)\s?%")
 DEC = re.compile(r"(?<![\w.\d-])(0\.\d{1,4})(?![\d%])")
 
 
+VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+
+
+class SiteText(HTMLParser):
+    """Visible text of a page, without <script>/<style> and without any subtree marked data-example."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.out: list[str] = []
+        self.skip_depth = 0  # >0 while inside a skipped subtree
+        self.depth = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in VOID:
+            return
+        self.depth += 1
+        if self.skip_depth == 0 and (tag in ("script", "style", "template") or any(k == "data-example" for k, _ in attrs)):
+            self.skip_depth = self.depth
+
+    def handle_endtag(self, tag):
+        if tag in VOID:
+            return
+        if self.skip_depth and self.depth == self.skip_depth:
+            self.skip_depth = 0
+        self.depth -= 1
+
+    def handle_data(self, data):
+        if not self.skip_depth:
+            self.out.append(data)
+
+
+def site_text(path: Path) -> str:
+    p = SiteText()
+    p.feed(path.read_text(encoding="utf-8"))
+    return " ".join(" ".join(p.out).split())
+
+
 def texts():
     for rel in ("README.md", "docs/report/report.md", "docs/slides/slides_outline.md", "docs/demo/DEMO_SCRIPT.md"):
         p = ROOT / rel
         if p.exists():
             yield rel, p.read_text(encoding="utf-8")
+    for rel in ("frontend/site/index.html",):
+        p = ROOT / rel
+        if p.exists():
+            yield rel, site_text(p)
     deck = ROOT / "docs" / "slides" / "deck.pptx"
     if deck.exists():
         from pptx import Presentation
