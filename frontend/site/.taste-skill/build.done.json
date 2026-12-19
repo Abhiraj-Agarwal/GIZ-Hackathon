@@ -1,0 +1,11 @@
+{
+ "page": "index.html",
+ "url": null,
+ "root": null,
+ "kind": "software",
+ "category": "AI literacy classifier for schools",
+ "primary": "Open the class dashboard",
+ "rounds": 3,
+ "start": "2026-12-19T12:48:01.044Z",
+ "by": "gate.mjs --start"
+}

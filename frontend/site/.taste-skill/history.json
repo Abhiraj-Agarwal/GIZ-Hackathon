@@ -1,0 +1,22 @@
+{
+  "moments": [
+    {
+      "id": "letters-assemble",
+      "at": "2026-12-19T12:48:08.508Z",
+      "seed": "f1c6bf95"
+    }
+  ],
+  "palettes": [
+    "swap-pastels",
+    "swap-pastels"
+  ],
+  "types": [
+    "mona",
+    "urbanist"
+  ],
+  "dealt": [
+    "mona",
+    "urbanist",
+    "epilogue"
+  ]
+}
