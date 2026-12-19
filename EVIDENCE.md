@@ -78,3 +78,15 @@ $ SCREENSHOTS=1 npx playwright test e2e/screenshots.spec.ts -> docs/figures/ui_*
 Contrast (WCAG AA): ink-500 5.81:1, ink-400 4.86:1 on white, banner 7.48:1; domain hues = validated categorical slots 1-4,
 always paired with a text label; keyboard: skip link, visible focus ring, drawer focus + Esc, validation keys 1-5.
 ```
+
+## Gate 5 — tests & CI (2026-12-19)
+```
+$ mingw32-make test        (Makefile -> python tasks.py test -> pytest -q)
+121 passed
+$ pytest --cov=app  (full report: reports/coverage.txt)
+TOTAL 93 %; every app/core module >= 85 % (abstention 100, aggregate 99, classifier 99, features 100,
+pipeline 96, pii_guard 95, grounding 92, validation 89, tips 89, io 85)
+Test cases: 121 (58 test functions + parametrised cases) covering schema, PII, synthetic data, grounding,
+abstention, flags, golden regression, transparency, aggregation/privacy, validation/kappa, API, model.
+CI: .github/workflows/ci.yml — Python 3.11: make data train test + data reproducibility diff; Node 20: npm ci && npm run build.
+```

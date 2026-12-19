@@ -1,0 +1,39 @@
+........................................................................ [ 59%]
+.................................................                        [100%]
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.12.10-final-0 _______________
+
+Name                              Stmts   Miss  Cover
+-----------------------------------------------------
+app\__init__.py                       1      0   100%
+app\api\__init__.py                   0      0   100%
+app\api\models.py                    93      0   100%
+app\api\routes.py                   128     14    89%
+app\core\__init__.py                  0      0   100%
+app\core\abstention.py               51      0   100%
+app\core\aggregate.py               100      1    99%
+app\core\calibration_metrics.py      22      0   100%
+app\core\classifier.py              104      1    99%
+app\core\config.py                   42      5    88%
+app\core\db.py                       72      5    93%
+app\core\features.py                 49      0   100%
+app\core\flags.py                    26      1    96%
+app\core\framework.py                49      6    88%
+app\core\grounding.py                53      4    92%
+app\core\io.py                       46      7    85%
+app\core\lexicon.py                  76      4    95%
+app\core\paths.py                    20      0   100%
+app\core\pii_guard.py                99      5    95%
+app\core\pipeline.py                142      5    96%
+app\core\rationale.py                76      3    96%
+app\core\schema.py                  178      7    96%
+app\core\store.py                    38      0   100%
+app\core\tips.py                     45      5    89%
+app\core\transparency.py             19      0   100%
+app\core\validation.py               88     10    89%
+app\llm\__init__.py                   0      0   100%
+app\llm\provider.py                  38     22    42%
+app\main.py                          35      9    74%
+-----------------------------------------------------
+TOTAL                              1690    114    93%
+121 passed in 27.36s

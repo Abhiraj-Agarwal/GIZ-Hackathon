@@ -45,10 +45,10 @@
 - [x] **Gate 4:** build clean; all pages load; screenshots
 
 ### Phase 5 — Tests & CI
-- [ ] ≥30 tests green
-- [ ] `.github/workflows/ci.yml`
-- [ ] coverage report; core ≥80 %
-- [ ] **Gate 5:** `make test` green, count in EVIDENCE.md
+- [x] ≥30 tests green
+- [x] `.github/workflows/ci.yml`
+- [x] coverage report; core ≥80 %
+- [x] **Gate 5:** `make test` green, count in EVIDENCE.md
 
 ### Phase 6 — Report, slides, demo
 - [ ] report.pdf (3–4 pages, numbers from metrics.json)
