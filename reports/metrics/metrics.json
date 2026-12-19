@@ -501,7 +501,7 @@
     "blind_acceptance_precision": 1.0,
     "blind_acceptance_recall": 1.0,
     "grounding_pass_rate": 1.0,
-    "classify_seconds": 0.25,
+    "classify_seconds": 0.261,
     "failures": [
       {
         "log_id": "4a4015ab-5ae2-538f-8672-4a590c5f7439",
@@ -3264,7 +3264,7 @@
     "blind_acceptance_precision": 1.0,
     "blind_acceptance_recall": 1.0,
     "grounding_pass_rate": 1.0,
-    "classify_seconds": 2.775,
+    "classify_seconds": 1.906,
     "failures": []
   },
   "pii": {

@@ -12,7 +12,7 @@ GIZ AI Innovation Challenge 2027 · Challenge I · Abhiraj Agarwal
 ```bash
 make setup        # venv + Python deps (+ npm ci if the frontend needs building)
 make test         # 121 automated tests
-make demo         # → http://localhost:8000
+make demo         # → http://localhost:8000 (product site) · http://localhost:8000/app/ (dashboard)
 ```
 
 No GNU make (e.g. Windows)? Every target is also `python tasks.py <target>`: `python tasks.py setup test demo`.
@@ -25,7 +25,7 @@ To rebuild everything from scratch: `make data train eval build docs`.
 | `train` | trains the calibrated model, tunes α/τ/δ on a synthetic **dev** split, writes `config/thresholds.yaml` + model card |
 | `eval` | evaluates on the held-out golden set → `reports/metrics/{metrics.json,summary.md}` + figures |
 | `test` | pytest (schema, PII, grounding, abstention, flags, golden regression, k-anonymity, κ, API) |
-| `build` | `npm ci && npm run build` → `frontend/dist`, served by FastAPI at `/` |
+| `build` | `npm ci && npm run build` → `frontend/dist` (site at `/`, dashboard at `/app/`), served by FastAPI |
 | `smoke` | hits every endpoint of a running server (`scripts/smoke_api.py`) |
 | `docs` | report PDF, slide deck, demo script, README metrics block, then `check_numbers.py` |
 | `package` | builds `GIZ2027_Abhiraj_Agarwal_ChI.zip` |
@@ -76,8 +76,9 @@ flowchart LR
 ```
 
 - `backend/app/core/` — all logic, **framework-free** (no FastAPI imports; asserted by a test).
-- `backend/app/api/` — thin FastAPI routes; `backend/app/main.py` also serves `frontend/dist` (one process, one URL).
-- `frontend/` — Vite + React 18 + TypeScript + Tailwind + Recharts; all strings in `src/i18n/{de,en}.json`; German default.
+- `backend/app/api/` — thin FastAPI routes; `backend/app/main.py` also serves `frontend/dist`: the product site at `/` and the dashboard at `/app/` (one process, one URL; old `/tips`-style links redirect).
+- `frontend/` — Vite + React 18 + TypeScript + Tailwind + Recharts; all strings in `src/i18n/{de,en}.json`; German default. Urbanist + DM Mono are self-hosted (no font CDN).
+- `frontend/site/` — the static product site (English), built with the taste-skill kit and copied into `frontend/dist` by the Vite build; it shares the dashboard's palette, type and motion. Its metrics are checked by `check_numbers.py`.
 - `config/thresholds.yaml` — τ, δ, α, k, blind-acceptance rules; changing a value changes behaviour (tested).
 
 **The model decides, the LLM only phrases.** The domain comes from rules + a calibrated statistical model. If
