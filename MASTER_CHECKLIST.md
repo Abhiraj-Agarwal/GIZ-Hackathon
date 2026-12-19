@@ -40,7 +40,7 @@
 ### Phase 4 — Frontend
 - [x] Vite React TS + Tailwind + Recharts; typed client; DE/EN dictionaries
 - [x] 6 pages, drawer, suppression hatching, empty/loading/error states
-- [x] `npm run build` served by FastAPI at `/`
+- [x] `npm run build` served by FastAPI (dashboard at `/app/` since Phase 8; product site at `/`)
 - [x] Accessibility pass
 - [x] **Gate 4:** build clean; all pages load; screenshots
 
@@ -62,3 +62,13 @@
 - [x] Listing saved; secret grep empty
 - [x] Final README
 - [x] **Gate 7:** clean-room log; ZIP size
+
+### Phase 8 — UI refactor (product site + dashboard redesign)
+- [x] Product site at `/` (`frontend/site`, taste-skill 2.5.1 kit, self-hosted Urbanist + DM Mono, no CDN)
+- [x] taste-skill gate run; open FAILs fixed and re-checked (consistency 0 FAIL at 1440/390, layout check no findings)
+- [x] Dashboard moved to `/app/` and restyled with the site's tokens, type and motion; DE/EN key parity kept
+- [x] Domain palette re-validated on the new panel surface (dataviz validator)
+- [x] FastAPI serves both; legacy dashboard paths redirect; traversal blocked
+- [x] Playwright smoke on `/app/*` plus a site → dashboard test; screenshots re-captured
+- [x] `check_numbers.py` covers the site (mocks marked `data-example` skipped; self-test)
+- [x] **Gate 8:** pytest, e2e, smoke, docs, package and clean room green (EVIDENCE.md)

@@ -143,3 +143,30 @@ Every non-obvious choice and the reason for it. Newest sections are appended at 
   uses key-shaped patterns (`sk-` + 20 chars, `AIza` + 30, `gsk_` + 20, `sk-ant-`) over every packaged file.
 - **D7.3 Clean room outside the repo** (`%TEMP%/giz_cleanroom`), fresh venv from the ZIP's requirements, API keys
   stripped from the environment, server probed on port 8077; log in `reports/cleanroom_log.txt`.
+
+## Phase 8 — UI refactor
+- **D8.1 Two front ends, one origin.** The user found the dashboard generic and asked for a production-grade site using
+  the installed design skills. A static product site (`frontend/site`, built with the taste-skill kit and its finish
+  gate) now sits at `/`; the React dashboard moved to `/app/` (Vite `base: "/app/"`, `outDir: dist/app`, router
+  `basename="/app"`). A small Vite plugin copies the site into `dist/` after the build and serves it in `npm run dev`.
+  FastAPI serves `/` → site, `/app/*` → SPA fallback, and 308-redirects the old `/tips`-style paths so bookmarks keep
+  working; any other unknown path is a 404 (previously everything fell back to the SPA).
+- **D8.2 One design system.** Both use the dealt swap-pastels palette (ground #c3d7e5, ink #141414, muted #4a5068,
+  accent #0f5257), Urbanist + DM Mono (self-hosted via @fontsource, so the offline rule holds), soft radius and the
+  kit's motion rules (buttons step and press, linked cards lift 2px, reduced motion respected). Atkinson Hyperlegible
+  was removed. The site's first dealt pairing (Mona Sans) failed the kit's `hero-lines` check, so the next pairing
+  was taken as the skill prescribes.
+- **D8.3 Chart colours.** The four domain hues are unchanged (categorical identity, validated again on the new panel
+  surface #f7fbfd: all checks pass; the contrast WARN is relieved by printed counts on every mark). On the Uncertainty
+  page the final system is the one highlighted series (accent), everything it is compared with is grey, so series
+  colours no longer collide with domain colours.
+- **D8.4 Test changes (not weakened).** The Playwright smoke and screenshot specs navigate to `/app/...` instead of
+  `/...`; every assertion is unchanged. One test was added: the site's hero button opens the dashboard, and `/tips`
+  redirects to `/app/tips`. During the redesign one assertion failed because a new KPI region label ("Klassensummen")
+  also matched `getByLabel("Klasse")`; the label was renamed ("Kennzahlen"), the test was left as it was.
+- **D8.5 Numbers on the site.** `check_numbers.py` now also scans the site's visible text. Elements marked
+  `data-example` are illustrative UI mocks showing one real classifier output (e.g. a single log's confidence 0.95)
+  and are skipped; the site's metric claims (77.5 %, 90.3 %, 0.105, τ 0.55, δ 0.15) are checked like the report's.
+- **D8.6 Site content.** All mock data on the site was produced by running the real classifier on the synthetic 8A
+  logs and the demo upload (the upload mock's 1 e-mail + 1 name drop was verified with the PII guard). The contact
+  address is a stand-in on `.example`; the canonical domain is still to be set.
