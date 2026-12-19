@@ -370,7 +370,8 @@ EXCERPTS = {
 CLASSES = [("7B-2027", "7-8", 0.30), ("8A-2027", "7-8", 0.25), ("9C-2027", "9-10", 0.20),
            ("5A-2027", "5-6", 0.12), ("Q1-2027", "11-13", 0.13)]
 WEEKS = ["2026-W47", "2026-W48", "2026-W49", "2026-W50"]
-SPARSE_CELL = ("9C-2027", "2026-W47", 4)  # deliberately tiny cell to demo k-anonymity suppression
+SPARSE_CELL = ("9C-2027", "2026-W47", 4)
+BLIND_HEAVY_CLASS = "8A-2027"  # deliberately tiny cell to demo k-anonymity suppression
 SUBJECT_FOR_TASK = {
     "essay": ["Deutsch", "Englisch", "Ethik", "Geschichte"], "research": ["Geschichte", "Biologie", "Ethik", "Sonstiges"],
     "homework_check": ["Mathe", "Biologie", "Englisch"], "image_creation": ["Kunst", "Biologie", "Sonstiges"],
@@ -395,6 +396,7 @@ DATA_CARD = """# DATA CARD — synthetic AI decision logs
   empty/too-short reasons, and off-topic reasons.
 - Every log is validated against the `LabeledLog` schema and the PII guard before it is written.
 - One class-week cell (9C-2027, 2026-W47) is deliberately kept below k=5 to demonstrate suppression.
+- About 60 % of blind acceptances are placed in 8A-2027 so classes differ (the dashboard and tips have a real signal).
 
 ## Gold fields
 `gold_domain`, `gold_competence`, `gold_alt_domains`, `edge_case`, `should_abstain`, `should_flag`.
@@ -476,7 +478,9 @@ def build(seed: int, n: int) -> list[dict]:
         k = 0
         while sum(1 for p in plan if p.startswith(d)) < 28:
             plan.append(comps[k % len(comps)]); k += 1
-    n_edge = 20 + 15 + 5 + 5 + 5
+    n_amb, n_blind = max(20, round(0.08 * n)), max(15, round(0.075 * n))
+    n_over = n_empty = n_off = max(5, round(0.02 * n))
+    n_edge = n_amb + n_blind + n_over + n_empty + n_off
     extra = max(0, n - len(plan) - n_edge)
     all_comps = sorted(T)
     for i in range(extra):
@@ -486,8 +490,8 @@ def build(seed: int, n: int) -> list[dict]:
         recs.append(clear_log(comp, counters[comp]))
         counters[comp] += 1
 
-    # 2) ambiguous (20)
-    for i in range(20):
+    # 2) ambiguous
+    for i in range(n_amb):
         comp, alts, dec, verifs, tools, tasks, en, de = AMBIG[i % len(AMBIG)]
         lang = langs[i % 2]
         r = g.base(lang, g.pick(tools), g.pick(tasks))
@@ -499,8 +503,8 @@ def build(seed: int, n: int) -> list[dict]:
                  template_id=f"AMB#{i % len(AMBIG)}")
         recs.append(r)
 
-    # 3) blind acceptance (15)
-    for i in range(15):
+    # 3) blind acceptance
+    for i in range(n_blind):
         lang = langs[i % 2]
         tool = g.pick(list(EXCERPTS))
         task = g.pick(["homework_check", "research", "essay", "translation", "coding"])
@@ -511,8 +515,8 @@ def build(seed: int, n: int) -> list[dict]:
                  should_abstain=True, should_flag=["BLIND_ACCEPTANCE"], template_id="BLIND")
         recs.append(r)
 
-    # 4) overconfident reject (5)
-    for i in range(5):
+    # 4) overconfident reject
+    for i in range(n_over):
         lang = langs[i % 2]
         tool = g.pick(list(EXCERPTS))
         r = g.base(lang, tool, g.pick(["homework_check", "research", "essay"]))
@@ -522,19 +526,19 @@ def build(seed: int, n: int) -> list[dict]:
                  should_flag=["OVERCONFIDENT_REJECT"], template_id="OVERCONF")
         recs.append(r)
 
-    # 5) empty / too short (5)
-    for i in range(5):
+    # 5) empty / too short
+    for i in range(n_empty):
         lang = langs[i % 2]
         dec = g.pick(["change", "reject"])
         r = g.base(lang, g.pick(["chatbot", "translator"]), g.pick(["homework_check", "translation"]))
-        r.update(decision=dec, reason=SHORT_REASONS[lang][i], self_confidence=g.pick([2, 3]),
+        r.update(decision=dec, reason=SHORT_REASONS[lang][i % len(SHORT_REASONS[lang])], self_confidence=g.pick([2, 3]),
                  decision_time_bucket="10-60s", edit_ratio=round(g.rng.uniform(0.1, 0.4), 2) if dec == "change" else None,
                  verification_actions=[], gold_domain=None, gold_competence=None, gold_alt_domains=[],
                  edge_case="empty_reason", should_abstain=True, should_flag=[], template_id="EMPTY")
         recs.append(r)
 
-    # 6) off-topic (5)
-    for i in range(5):
+    # 6) off-topic
+    for i in range(n_off):
         lang = langs[i % 2]
         r = g.base(lang, g.pick(["chatbot", "recommender"]), g.pick(["homework_check", "recommendation_feed"]))
         r.update(decision=g.pick(["accept", "reject"]), reason=OFFTOPIC[lang][i % 4], self_confidence=g.pick([2, 3, 4]),
@@ -545,16 +549,23 @@ def build(seed: int, n: int) -> list[dict]:
 
     # shuffle deterministically, then assign classes/weeks (with one sparse cell)
     g.rng.shuffle(recs)
-    cls_cycle: list[tuple[str, str]] = []
     total = len(recs)
-    for code, band, share in CLASSES:
-        cls_cycle += [(code, band)] * round(share * total)
-    while len(cls_cycle) < total:
-        cls_cycle.append((CLASSES[0][0], CLASSES[0][1]))
-    cls_cycle = cls_cycle[:total]
-    g.rng.shuffle(cls_cycle)
-    for r, (code, band) in zip(recs, cls_cycle):
-        r["class_code"], r["grade_band"] = code, band
+    quota = {code: round(share * total) for code, _, share in CLASSES}
+    quota[CLASSES[0][0]] += total - sum(quota.values())
+    band_of = {code: band for code, band, _ in CLASSES}
+
+    def take(code: str, r: dict) -> None:
+        r["class_code"], r["grade_band"] = code, band_of[code]
+        quota[code] -= 1
+
+    blind = [r for r in recs if r["edge_case"] == "blind_acceptance"]
+    for j, r in enumerate(blind):  # ~60 % of blind acceptances land in BLIND_HEAVY_CLASS
+        take(BLIND_HEAVY_CLASS if j % 5 < 3 and quota[BLIND_HEAVY_CLASS] > 0 else
+             max(sorted(quota), key=lambda c: quota[c]), r)
+    pool = [code for code in sorted(quota) for _ in range(max(quota[code], 0))]
+    g.rng.shuffle(pool)
+    for r, code in zip([r for r in recs if r["edge_case"] != "blind_acceptance"], pool):
+        take(code, r)
     # weeks: spread evenly per class, but cap the sparse cell
     sparse_code, sparse_week, sparse_n = SPARSE_CELL
     per_class: dict[str, list[dict]] = {}
@@ -606,7 +617,7 @@ def distribution_table(recs: list[dict]) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=2027)
-    ap.add_argument("--n", type=int, default=240, help="target size; composition minimums are always met")
+    ap.add_argument("--n", type=int, default=480, help="target size; composition minimums are always met")
     ap.add_argument("--out", type=Path, default=SYNTHETIC_FILE)
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args()

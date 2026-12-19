@@ -1,40 +1,40 @@
 {
-  "model_version": "ailit-lrcal-2026-12-19-e51d9a1f",
-  "data_hash": "e51d9a1f65bc",
+  "model_version": "ailit-lrcal-2026-12-19-29ef0f78",
+  "data_hash": "29ef0f78d8f5",
   "data_file": "decision_logs.jsonl",
-  "n_train": 210,
-  "n_logs_total": 240,
+  "n_train": 414,
+  "n_logs_total": 480,
   "sklearn_version": "1.8.0",
   "python": "3.12.10",
   "calibration": "sigmoid",
-  "calibration_folds": "StratifiedKFold(5)",
+  "calibration_folds": "GroupKFold(5) by template",
   "calibration_variant_search": {
     "grouped": {
       "alpha": 0.8,
-      "dev_accuracy": 0.9836,
-      "dev_log_loss": 0.4211,
-      "dev_ece": 0.1699
+      "dev_accuracy": 1.0,
+      "dev_log_loss": 0.4188,
+      "dev_ece": 0.1434
     },
     "random": {
-      "alpha": 0.8,
-      "dev_accuracy": 0.9836,
-      "dev_log_loss": 0.4044,
-      "dev_ece": 0.1601
+      "alpha": 0.7,
+      "dev_accuracy": 0.9823,
+      "dev_log_loss": 0.419,
+      "dev_ece": 0.1525
     }
   },
   "C": 4.0,
   "alpha": 0.8,
   "thresholds_version": "thr-2026.12.1",
   "tuned": {
-    "tau": 0.6,
-    "delta": 0.25,
+    "tau": 0.55,
+    "delta": 0.15,
     "alpha": 0.8,
     "rule": "max dev coverage s.t. dev selective accuracy >= 0.9",
     "grid_choice": {
-      "tau": 0.6,
-      "delta": 0.25,
+      "tau": 0.45,
+      "delta": 0.0,
       "dev_selective_accuracy": 1.0,
-      "dev_coverage": 0.9836
+      "dev_coverage": 1.0
     },
     "tau_floor": 0.55,
     "delta_floor": 0.15,
@@ -42,65 +42,65 @@
   },
   "dev_split": {
     "grouped_by": "template_id",
-    "n_train": 149,
-    "n_dev": 61,
-    "n_dev_edge_cases": 15,
+    "n_train": 301,
+    "n_dev": 113,
+    "n_dev_edge_cases": 33,
     "n_dev_templates": 20
   },
   "alpha_search": [
     {
       "alpha": 0.0,
       "dev_accuracy": 1.0,
-      "dev_log_loss": 0.5339,
-      "dev_ece": 0.3405
+      "dev_log_loss": 0.5383,
+      "dev_ece": 0.3376
     },
     {
       "alpha": 0.2,
-      "dev_accuracy": 0.9836,
-      "dev_log_loss": 0.4886,
-      "dev_ece": 0.2942
+      "dev_accuracy": 1.0,
+      "dev_log_loss": 0.4914,
+      "dev_ece": 0.2891
     },
     {
       "alpha": 0.3,
-      "dev_accuracy": 0.9836,
-      "dev_log_loss": 0.4686,
-      "dev_ece": 0.2718
+      "dev_accuracy": 1.0,
+      "dev_log_loss": 0.4713,
+      "dev_ece": 0.2648
     },
     {
       "alpha": 0.4,
-      "dev_accuracy": 0.9836,
-      "dev_log_loss": 0.4505,
-      "dev_ece": 0.2495
+      "dev_accuracy": 1.0,
+      "dev_log_loss": 0.4537,
+      "dev_ece": 0.2405
     },
     {
       "alpha": 0.5,
-      "dev_accuracy": 0.9836,
-      "dev_log_loss": 0.4345,
-      "dev_ece": 0.2271
+      "dev_accuracy": 1.0,
+      "dev_log_loss": 0.4388,
+      "dev_ece": 0.2162
     },
     {
       "alpha": 0.6,
-      "dev_accuracy": 0.9836,
-      "dev_log_loss": 0.4209,
-      "dev_ece": 0.2048
+      "dev_accuracy": 1.0,
+      "dev_log_loss": 0.4271,
+      "dev_ece": 0.1919
     },
     {
       "alpha": 0.7,
-      "dev_accuracy": 0.9836,
-      "dev_log_loss": 0.4105,
-      "dev_ece": 0.1824
+      "dev_accuracy": 1.0,
+      "dev_log_loss": 0.4197,
+      "dev_ece": 0.1676
     },
     {
       "alpha": 0.8,
-      "dev_accuracy": 0.9836,
-      "dev_log_loss": 0.4044,
-      "dev_ece": 0.1601
+      "dev_accuracy": 1.0,
+      "dev_log_loss": 0.4188,
+      "dev_ece": 0.1434
     },
     {
       "alpha": 1.0,
-      "dev_accuracy": 0.9836,
-      "dev_log_loss": 0.4319,
-      "dev_ece": 0.1154
+      "dev_accuracy": 1.0,
+      "dev_log_loss": 0.5686,
+      "dev_ece": 0.0948
     }
   ],
   "framework": {

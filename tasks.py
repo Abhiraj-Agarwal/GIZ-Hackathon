@@ -58,7 +58,7 @@ def setup() -> None:
 
 
 def data() -> None:
-    run([venv_python(), "scripts/generate_synthetic.py", "--seed", "2027", "--n", "240"], cwd=BACKEND)
+    run([venv_python(), "scripts/generate_synthetic.py", "--seed", "2027", "--n", "480"], cwd=BACKEND)
 
 
 def train() -> None:
@@ -93,7 +93,7 @@ def demo() -> None:
 
 
 def smoke() -> None:
-    run([venv_python(), "../scripts/smoke_api.py"], cwd=BACKEND)
+    run([venv_python(), "scripts/smoke_api.py"])
 
 
 def docs() -> None:

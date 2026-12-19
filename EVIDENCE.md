@@ -39,3 +39,28 @@ classification time 240 logs                | 1.09 s
 $ pytest -q  -> 94 passed
 every abstained result has >=1 reason; every classified result has >=1 evidence entry (asserted in tests/test_grounding.py)
 ```
+
+## Gate 3 â€” API & aggregation (2026-12-19)
+```
+$ uvicorn app.main:app --port 8765   (cwd backend)
+$ python scripts/smoke_api.py http://127.0.0.1:8765
+PASS  GET /api/health  model=ailit-lrcal-2026-12-19-29ef0f78 offline=True logs=480
+PASS  GET /api/classes  classes=['5A-2027', '7B-2027', '8A-2027', '9C-2027', 'Q1-2027']
+PASS  GET /api/framework  19 competences
+PASS  GET /api/classes/7B-2027/summary  n_logs={'n': 144} blind={'value': 0.0972, 'n': 144}
+PASS  GET summary sparse week (k-anonymity)  n_logs={'suppressed': True}
+PASS  GET /api/classes/8A-2027/tips  Fast acceptances without reason or check: 18% of logs (n=120).; No verification action in 74% of logs (n=120).; On essays the “AI or not?” question is rare: 11% (n=19).
+PASS  POST tip feedback  {"tip_id": "blind_acceptance_three_sources", "useful": 1, "not_useful": 0}
+PASS  GET /api/transparency/system  tl-1.0
+PASS  GET /api/transparency/system?format=md  2530 chars
+PASS  GET /api/transparency/example  Assigned to Engage with AI (ENG-3: Accept, revise or reject), confidence 94%. Decision: ac
+PASS  GET /api/metrics  golden sel.acc=0.9032 cov=0.775
+PASS  POST /api/validation/7B-2027/sample  first item id=57bed68e-6c3a-4307-a6e1-f6f9bd0f755b
+PASS  POST /api/validation/items/{item_id} x5  
+PASS  GET /api/validation/7B-2027/agreement  kappa=1.0 status=ok
+PASS  POST /api/classify (CSV upload)  {"n_total": 18, "n_classified": 11, "n_abstained": 5, "n_rejected_pii": 2, "n_invalid": 0}
+PASS  GET / (frontend or hint)  
+
+ALL PASS
+$ pytest -q  -> 115 passed
+```

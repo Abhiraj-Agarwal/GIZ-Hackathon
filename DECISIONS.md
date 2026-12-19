@@ -87,3 +87,21 @@ Every non-obvious choice and the reason for it. Newest sections are appended at 
   rationale quotes the cues that support the predicted domain.
 - **D2.7 Test change.** `test_rejected_logs_never_reach_classifier` monkeypatched `_classify_valid(log)`; the
   signature became `_classify_valid(row, pred)` with batching. The stub now accepts `*args` — same assertion.
+
+## Phase 3 — API & aggregation
+- **D3.1 Synthetic set raised to 480 logs.** At 240 logs most of the 19 competence cells per class fell below k=5 and
+  the dashboard was mostly hatched. Edge cases now scale with n (≈8 % ambiguous, 7.5 % blind acceptance, 2 % each
+  other edge type). Golden headline after retraining: 90.3 % selective accuracy at 77.5 % coverage, ECE 0.105.
+- **D3.2 Between-class variation.** ~60 % of blind acceptances are placed in 8A-2027 so the ENG-3 tip has a real
+  signal in one class and not in others (design choice, stated in DATA_CARD).
+- **D3.3 Suppression rules.** Count cells with 1 ≤ n < k are suppressed; 0 is shown (reveals nothing). Rate cells are
+  suppressed when the denominator < k. Tip rules read the same cells and never fire on a suppressed one.
+- **D3.4 Validation storage.** The queue (reason text shown to the teacher) is in memory only and keyed by ephemeral
+  uuid4 item ids; SQLite stores only (item id, class code, model label, teacher label, ISO week). Teacher
+  disagreement ("agree": false) is stored as an override count. Model abstentions map to the label "unclear".
+- **D3.5 Ambiguity requires content.** AMBIGUOUS_MULTI_DOMAIN is only set when the reason has cue hits and is not
+  INSUFFICIENT_EVIDENCE / OUT_OF_SCOPE (an empty reason fits no domain, it is not "two domains").
+- **D3.6 Extra endpoints.** `/api/framework` (competence catalog for UI labels), `/api/metrics` (golden metrics for
+  the Uncertainty page) and `POST /api/classes/{code}/tips/{tip_id}/feedback` (class-level 👍/👎 counter).
+- **D3.7 Tip threshold.** `no_verification_rate` threshold raised 0.55 → 0.65 after seeing it fire in every class;
+  this is a pedagogical tuning of a tip, not of the model, and touches no reported metric.

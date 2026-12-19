@@ -30,12 +30,12 @@
 - [x] **Gate 2:** train+eval < 2 min offline; grounding 100 %; abstained ⇒ ≥1 reason; classified ⇒ ≥1 evidence
 
 ### Phase 3 — API & aggregation
-- [ ] All §2.4 endpoints with Pydantic response models
-- [ ] `aggregate.py` k-anonymity on every cell
-- [ ] `tips.py` + `tips.yaml` (≥8 rules, DE+EN)
-- [ ] `validation.py` + own Cohen's κ (tested vs sklearn)
-- [ ] Startup loads + classifies synthetic logs
-- [ ] **Gate 3:** smoke script hits every endpoint (200 + key fields)
+- [x] All §2.4 endpoints with Pydantic response models
+- [x] `aggregate.py` k-anonymity on every cell
+- [x] `tips.py` + `tips.yaml` (≥8 rules, DE+EN)
+- [x] `validation.py` + own Cohen's κ (tested vs sklearn)
+- [x] Startup loads + classifies synthetic logs
+- [x] **Gate 3:** smoke script hits every endpoint (200 + key fields)
 
 ### Phase 4 — Frontend
 - [ ] Vite React TS + Tailwind + Recharts; typed client; DE/EN dictionaries

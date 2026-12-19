@@ -44,8 +44,9 @@ def decide(log: dict, p: dict[str, float], p_lr: dict[str, float], p_rules: dict
         d.reasons.append(AbstainReason.LOW_CONFIDENCE)
     if d.margin < thr.delta:
         d.reasons.append(AbstainReason.LOW_MARGIN)
-        if p1 > thr.ambiguous_min_prob and p2 > thr.ambiguous_min_prob:
-            d.ambiguous = True
+        no_content = AbstainReason.INSUFFICIENT_EVIDENCE in d.reasons or AbstainReason.OUT_OF_SCOPE in d.reasons
+        if p1 > thr.ambiguous_min_prob and p2 > thr.ambiguous_min_prob and hits and not no_content:
+            d.ambiguous = True  # the reason genuinely fits two domains (an empty reason fits none)
 
     lr_top = max(sorted(p_lr), key=lambda k: p_lr[k])
     if hits:

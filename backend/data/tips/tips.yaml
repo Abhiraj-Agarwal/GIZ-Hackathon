@@ -1,0 +1,196 @@
+# Next-lesson tips. A rule fires when metric <op> threshold AND the metric's n >= min_n AND the cell
+# is not suppressed (k-anonymity). Ranked by severity x n; top 3 returned. {value} and {n} are filled
+# with the real class-level numbers. Activities: 10-20 minutes, no individual pupils named or ranked.
+version: tips-1.0
+rules:
+  - id: blind_acceptance_three_sources
+    metric: blind_acceptance_rate
+    op: ">"
+    threshold: 0.12
+    min_n: 10
+    severity: 3
+    competence_id: ENG-3
+    title: {de: "Drei-Quellen-Check", en: "Three-source check"}
+    activity:
+      de: "Zeigen Sie eine KI-Antwort mit zwei versteckten Fehlern. In Dreiergruppen prüft jede Person eine andere Quelle (Schulbuch, Lexikon, seriöse Website) und markiert, was übereinstimmt. Abschluss: Jede Gruppe entscheidet gemeinsam: annehmen, ändern oder ablehnen – mit einem Satz Begründung."
+      en: "Show one AI answer with two hidden errors. In groups of three, each person checks a different source (textbook, encyclopedia, reputable website) and marks what matches. Close: each group decides together—accept, change or reject—with a one-sentence reason."
+    adapt:
+      lower: {de: "Klasse 5–8: Fehler vorher farbig eingrenzen, Quellen bereitlegen.", en: "Grades 5–8: narrow the errors down to one paragraph and hand out the sources."}
+      upper: {de: "Klasse 9–13: Gruppen suchen die Quellen selbst und bewerten deren Seriosität.", en: "Grades 9–13: groups find the sources themselves and rate their reliability."}
+    materials: {de: "1 KI-Antwort (ausgedruckt), 3 Quellen, Ampelkarten", en: "1 printed AI answer, 3 sources, traffic-light cards"}
+    minutes: 15
+    why: {de: "Schnelle Annahmen ohne Begründung oder Prüfung: {value} der Protokolle (n={n}).", en: "Fast acceptances without reason or check: {value} of logs (n={n})."}
+
+  - id: no_verification_habit
+    metric: no_verification_rate
+    op: ">"
+    threshold: 0.65
+    min_n: 15
+    severity: 2
+    competence_id: ENG-3
+    title: {de: "Erst prüfen, dann entscheiden", en: "Check first, then decide"}
+    activity:
+      de: "Sammeln Sie an der Tafel vier schnelle Prüfwege (Quelle, zweites Tool, Mitschüler:in, Lehrkraft). Jede:r wählt für die nächste KI-Aufgabe einen Prüfweg und notiert ihn im Protokoll. In der Folgestunde: kurzer Austausch, welcher Weg am meisten gebracht hat."
+      en: "Collect four quick ways to check on the board (source, second tool, peer, teacher). Each pupil picks one for the next AI task and notes it in the log. Next lesson: quick exchange on which check helped most."
+    adapt:
+      lower: {de: "Klasse 5–8: Prüfwege als Bildkarten.", en: "Grades 5–8: use picture cards for the four checks."}
+      upper: {de: "Klasse 9–13: Prüfwege nach Aufwand und Verlässlichkeit ordnen.", en: "Grades 9–13: rank the checks by effort and reliability."}
+    materials: {de: "Tafel, Protokollvorlage", en: "board, log template"}
+    minutes: 10
+    why: {de: "Keine Prüfhandlung in {value} der Protokolle (n={n}).", en: "No verification action in {value} of logs (n={n})."}
+
+  - id: explain_your_reject
+    metric: reject_without_reason_rate
+    op: ">"
+    threshold: 0.20
+    min_n: 8
+    severity: 2
+    competence_id: MAN-4
+    title: {de: "Begründe dein Nein (Think-Pair-Share)", en: "Explain your reject (think-pair-share)"}
+    activity:
+      de: "Jede:r sucht eine KI-Ausgabe, die abgelehnt wurde, und schreibt allein einen Satz: Was genau war das Problem? Zu zweit vergleichen, dann im Plenum drei typische Ablehnungsgründe sammeln (falsch, unpassend, nicht meine Arbeit)."
+      en: "Everyone picks one AI output that was rejected and writes one sentence alone: what exactly was wrong? Compare in pairs, then collect three typical reasons for rejecting in plenary (wrong, unsuitable, not my own work)."
+    adapt:
+      lower: {de: "Klasse 5–8: Satzanfänge vorgeben („Ich lehne ab, weil …“).", en: "Grades 5–8: provide sentence starters (“I reject it because …”)."}
+      upper: {de: "Klasse 9–13: Gründe den AILit-Bereichen zuordnen.", en: "Grades 9–13: map the reasons to the AILit domains."}
+    materials: {de: "Protokolle der letzten Woche (ohne Namen)", en: "last week's logs (no names)"}
+    minutes: 15
+    why: {de: "Ablehnungen ohne Begründung: {value} der Ablehnungen (n={n}).", en: "Rejections without a reason: {value} of rejections (n={n})."}
+
+  - id: overconfident_reject
+    metric: overconfident_reject_rate
+    op: ">"
+    threshold: 0.06
+    min_n: 15
+    severity: 1
+    competence_id: ENG-3
+    title: {de: "Sicher – aber warum?", en: "Sure—but why?"}
+    activity:
+      de: "Stellen Sie drei KI-Antworten vor, eine davon korrekt. Die Klasse stimmt zuerst nur nach Gefühl ab, dann mit Begründung. Besprechen Sie, wann sich die Meinung durch das Begründen geändert hat."
+      en: "Present three AI answers, one of them correct. The class first votes on gut feeling, then again with a reason. Discuss when giving a reason changed the vote."
+    adapt:
+      lower: {de: "Klasse 5–8: Abstimmung mit Handzeichen.", en: "Grades 5–8: vote by show of hands."}
+      upper: {de: "Klasse 9–13: Sicherheit auf einer Skala 1–5 angeben und vergleichen.", en: "Grades 9–13: rate certainty 1–5 and compare before/after."}
+    materials: {de: "3 KI-Antworten", en: "3 AI answers"}
+    minutes: 10
+    why: {de: "Sehr sichere Ablehnungen ohne Begründung: {value} der Protokolle (n={n}).", en: "Very confident rejections with no reason: {value} of logs (n={n})."}
+
+  - id: shape_test_image_generator
+    metric: share_SHA
+    op: "<"
+    threshold: 0.12
+    min_n: 20
+    severity: 2
+    competence_id: SHA-2
+    title: {de: "Testlabor: Bildgenerator mit 10 Prompts", en: "Test lab: an image generator with 10 prompts"}
+    activity:
+      de: "Gruppen schreiben 10 Prompts zu Berufen (Ärztin, Pilot, Pflegekraft …) und erwarten vorher, was ein faires Ergebnis wäre. Sie protokollieren die Bilder in einer Strichliste und formulieren eine Verbesserung für das System."
+      en: "Groups write 10 prompts about jobs (doctor, pilot, nurse …) and first agree what a fair result would look like. They tally the images and write one improvement for the system."
+    adapt:
+      lower: {de: "Klasse 5–8: vorbereitete Bildserie statt Live-Generator.", en: "Grades 5–8: use a prepared image set instead of a live generator."}
+      upper: {de: "Klasse 9–13: Testkriterien selbst festlegen und Ergebnisse vergleichen.", en: "Grades 9–13: define test criteria themselves and compare groups."}
+    materials: {de: "Bildgenerator oder vorbereitete Bilder, Strichliste", en: "image generator or prepared images, tally sheet"}
+    minutes: 20
+    why: {de: "„KI mitgestalten“ ist selten: {value} der zugeordneten Protokolle (n={n}).", en: "“Shape AI” is rare: {value} of classified logs (n={n})."}
+
+  - id: create_make_it_yours
+    metric: cre_low_edit_share
+    op: ">"
+    threshold: 0.5
+    min_n: 8
+    severity: 2
+    competence_id: CRE-1
+    title: {de: "Mach es zu deinem (mit Urheberhinweis)", en: "Make it yours (with an authorship note)"}
+    activity:
+      de: "Ausgangspunkt ist ein KI-Text. Jede:r ergänzt eine eigene Idee, ein eigenes Beispiel und streicht einen Satz. Darunter kommt ein Urheberhinweis: „KI-Anteil: …, mein Anteil: …“."
+      en: "Start from an AI text. Each pupil adds one own idea, one own example and removes one sentence. Below it they add an authorship note: “AI part: …, my part: …”."
+    adapt:
+      lower: {de: "Klasse 5–8: Hinweis als Ankreuzkarte.", en: "Grades 5–8: authorship note as a tick-box card."}
+      upper: {de: "Klasse 9–13: Bezug zu Urheberrecht und Zitierregeln (CRE-4).", en: "Grades 9–13: link to copyright and citation rules (CRE-4)."}
+    materials: {de: "KI-Text, Vorlage Urheberhinweis", en: "AI text, authorship-note template"}
+    minutes: 15
+    why: {de: "Kreative Entscheidungen meist übernommen oder kaum bearbeitet: {value} (n={n}).", en: "Creative decisions mostly accepted or barely edited: {value} (n={n})."}
+
+  - id: manage_should_ai_do_this
+    metric: man1_share_on_essays
+    op: "<"
+    threshold: 0.15
+    min_n: 6
+    severity: 2
+    competence_id: MAN-1
+    title: {de: "Soll KI das machen? – Sortierkarten", en: "Should AI do this?—sorting cards"}
+    activity:
+      de: "Verteilen Sie 12 Aufgabenkarten (Meinungsaufsatz, Vokabelliste, Rechtschreibung, Gedicht …). Paare sortieren in „KI hilft“, „KI nur als Hilfe“, „ohne KI“ und begründen die schwierigsten zwei Karten."
+      en: "Hand out 12 task cards (opinion essay, vocabulary list, spell-check, poem …). Pairs sort them into “AI helps”, “AI only as support”, “no AI” and justify the two hardest cards."
+    adapt:
+      lower: {de: "Klasse 5–8: 8 Karten mit Bildern.", en: "Grades 5–8: 8 cards with pictures."}
+      upper: {de: "Klasse 9–13: eigene Karten aus aktuellen Aufgaben erstellen.", en: "Grades 9–13: pupils write cards from their current assignments."}
+    materials: {de: "12 Aufgabenkarten", en: "12 task cards"}
+    minutes: 15
+    why: {de: "Bei Aufsätzen selten die Frage „KI ja oder nein?“: {value} (n={n}).", en: "On essays the “AI or not?” question is rare: {value} (n={n})."}
+
+  - id: energy_cost_images
+    metric: eng5_share_on_images
+    op: "<"
+    threshold: 0.10
+    min_n: 8
+    severity: 1
+    competence_id: ENG-5
+    title: {de: "Was kostet ein KI-Bild?", en: "What does an AI image cost?"}
+    activity:
+      de: "Schätzen Sie gemeinsam, wie oft die Klasse diese Woche Bilder neu generiert hat. Vergleichen Sie mit einer einfachen Suche. Vereinbaren Sie eine Klassenregel: höchstens drei Versuche, dann überarbeiten."
+      en: "Estimate together how often the class regenerated images this week and compare with a simple search. Agree on a class rule: at most three attempts, then refine."
+    adapt:
+      lower: {de: "Klasse 5–8: Vergleich mit Alltagsgeräten (Lampe, Handy).", en: "Grades 5–8: compare with everyday devices (lamp, phone)."}
+      upper: {de: "Klasse 9–13: Quellen zu Rechenzentren recherchieren und bewerten.", en: "Grades 9–13: research and assess sources on data-centre energy use."}
+    materials: {de: "Tafel, ggf. Infografik", en: "board, optional infographic"}
+    minutes: 10
+    why: {de: "Bildaufgaben ohne Energie-/Ressourcenbezug: nur {value} mit ENG-5 (n={n}).", en: "Image tasks rarely mention energy/resources: only {value} ENG-5 (n={n})."}
+
+  - id: shape_criteria_first
+    metric: sha2_share
+    op: "<"
+    threshold: 0.04
+    min_n: 25
+    severity: 1
+    competence_id: SHA-2
+    title: {de: "Erst Kriterien, dann testen", en: "Criteria first, then test"}
+    activity:
+      de: "Vor der nächsten KI-Aufgabe schreibt jede Gruppe drei Fragen mit bekannter Antwort. Nach der Nutzung zählen sie, wie viele die KI richtig hatte, und entscheiden, wofür sie das Tool künftig nutzen."
+      en: "Before the next AI task, each group writes three questions with known answers. Afterwards they count how many the AI got right and decide what they will use the tool for."
+    adapt:
+      lower: {de: "Klasse 5–8: Fragen aus dem aktuellen Kapitel vorgeben.", en: "Grades 5–8: provide questions from the current chapter."}
+      upper: {de: "Klasse 9–13: Trefferquote als einfache Statistik auswerten.", en: "Grades 9–13: evaluate the hit rate as a simple statistic."}
+    materials: {de: "Arbeitsblatt Testfragen", en: "test-question worksheet"}
+    minutes: 15
+    why: {de: "Systematisches Testen ist selten: {value} SHA-2 (n={n}).", en: "Systematic testing is rare: {value} SHA-2 (n={n})."}
+
+  - id: data_quality_one_sentence
+    metric: abstention_rate
+    op: ">"
+    threshold: 0.40
+    min_n: 10
+    severity: 3
+    competence_id: ENG-3
+    data_quality: true
+    title: {de: "Datenqualität: Ein-Satz-Begründungen", en: "Data quality: one-sentence reasons"}
+    activity:
+      de: "Hinweis zur Datenqualität, keine Kompetenzlücke: Bitten Sie die Klasse, zu jeder KI-Entscheidung einen vollständigen Satz Begründung zu schreiben. Zeigen Sie zwei anonyme Beispiele (zu kurz / gut)."
+      en: "A data-quality note, not a competence gap: ask the class to write one full sentence of reason for every AI decision. Show two anonymous examples (too short / good)."
+    adapt:
+      lower: {de: "Klasse 5–8: Satzanfänge auf dem Protokollblatt.", en: "Grades 5–8: sentence starters on the log sheet."}
+      upper: {de: "Klasse 9–13: Kriterien für eine gute Begründung gemeinsam festlegen.", en: "Grades 9–13: agree criteria for a good reason together."}
+    materials: {de: "2 Beispielbegründungen", en: "2 example reasons"}
+    minutes: 10
+    why: {de: "Das System enthielt sich bei {value} der Protokolle (n={n}) – meist wegen zu kurzer Begründungen.", en: "The system abstained on {value} of logs (n={n})—mostly because reasons were too short."}
+
+positive:
+  id: keep_going
+  competence_id: ENG-3
+  title: {de: "Weiter so", en: "Keep going"}
+  activity:
+    de: "Kein Signal überschreitet eine Schwelle. Lassen Sie zwei Freiwillige kurz vorstellen, wie sie eine KI-Ausgabe geprüft haben, und behalten Sie die Protokollroutine bei."
+    en: "No signal crosses a threshold. Let two volunteers briefly show how they checked an AI output, and keep the logging routine."
+  materials: {de: "–", en: "–"}
+  minutes: 10
+  why: {de: "Keine Regel ausgelöst (n={n}). Stärkster Bereich: {strongest}.", en: "No rule fired (n={n}). Strongest domain: {strongest}."}

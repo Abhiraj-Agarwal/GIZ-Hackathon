@@ -218,6 +218,11 @@ def cues() -> tuple[Cue, ...]:
     return tuple(out)
 
 
+@lru_cache(maxsize=1)
+def cues_by_id() -> dict[str, Cue]:
+    return {c.id: c for c in cues()}
+
+
 def match(text: str) -> list[CueHit]:
     """All cue hits in `text` with exact character offsets into `text`."""
     return list(_match_cached(text or ""))

@@ -49,3 +49,7 @@ def valid_log() -> dict:
         "iso_week": "2026-W50",
         "lang": "en",
     }
+
+
+# isolated, in-memory SQLite for every test session (never touches backend/var/)
+os.environ["NAVIGATOR_DB"] = ":memory:"

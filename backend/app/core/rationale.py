@@ -42,7 +42,14 @@ def _quote_list(evs: list[Evidence], lang: str) -> str:
 def build(status: str, *, domain: Optional[str], competence_id: Optional[str], confidence: float,
           decision: str, evidence: list[Evidence], abstain_reasons: list[str], flags: list[str],
           pii_categories: Optional[list[str]] = None, secondary: Optional[str] = None) -> tuple[str, str]:
-    reason_evs = sorted([e for e in evidence if e.field == "reason"], key=lambda e: -e.weight)[:2]
+    reason_evs: list[Evidence] = []
+    for e in sorted([e for e in evidence if e.field == "reason"], key=lambda e: (-e.weight, -(e.end - e.start))):
+        low = e.span.lower()
+        if any(low in q.span.lower() or q.span.lower() in low for q in reason_evs):
+            continue  # no duplicate or nested quotes
+        reason_evs.append(e)
+        if len(reason_evs) == 2:
+            break
     verif = [e for e in evidence if e.field == "verification_actions"]
     dec_de, dec_en = DECISION_TEXT[decision]
 

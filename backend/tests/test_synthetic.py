@@ -13,7 +13,7 @@ SCRIPT = BACKEND_DIR / "scripts" / "generate_synthetic.py"
 
 
 def _gen(tmp: Path) -> str:
-    subprocess.run([sys.executable, str(SCRIPT), "--seed", "2027", "--n", "240", "--out", str(tmp), "--quiet"],
+    subprocess.run([sys.executable, str(SCRIPT), "--seed", "2027", "--n", "480", "--out", str(tmp), "--quiet"],
                    check=True, capture_output=True, cwd=BACKEND_DIR)
     return hashlib.sha256(tmp.read_bytes()).hexdigest()
 
