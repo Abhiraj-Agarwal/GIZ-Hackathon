@@ -39,7 +39,7 @@
 
 ### Phase 4 — Frontend
 - [x] Vite React TS + Tailwind + Recharts; typed client; DE/EN dictionaries
-- [ ] 6 pages, drawer, suppression hatching, empty/loading/error states
+- [x] 6 pages, drawer, suppression hatching, empty/loading/error states
 - [x] `npm run build` served by FastAPI at `/`
 - [x] Accessibility pass
 - [x] **Gate 4:** build clean; all pages load; screenshots
