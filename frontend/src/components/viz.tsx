@@ -3,7 +3,7 @@ import { X } from "lucide-react";
 import { pct, useI18n } from "../i18n";
 import { DOMAIN_COLOR, DOMAIN_TINT, useAppState, useDomainName } from "../state";
 import { isSuppressed, type ClassSummary, type CountCell, type Domain, type DomainAgg, type TransparencyLabel } from "../types";
-import { CountValue, SuppressedMark, Tip } from "./ui";
+import { CountValue, Interp, SuppressedMark, Tip } from "./ui";
 
 /** Decision is not a domain, so it gets a neutral ink ramp, never a domain hue. */
 const DECISION_SHADE = { accept: "#2e3343", change: "#7d879b", reject: "#b9c4d0" } as const;
@@ -49,28 +49,32 @@ export function DecisionBar({ mix, compact = false }: { mix: Record<Dec, CountCe
   );
 }
 
-export function DomainCard({ code, agg, onOpen, active }: { code: Domain; agg: DomainAgg; onOpen: () => void; active: boolean }) {
+/** One domain as one row: name, a share bar, the count, and the decision split as a single muted line. */
+export function DomainRow({ code, agg, onOpen, active }: { code: Domain; agg: DomainAgg; onOpen: () => void; active: boolean }) {
   const { t, lang } = useI18n();
   const name = useDomainName()(code, lang);
   const count = agg.count;
   const share = !isSuppressed(count) ? count.share : null;
+  const mix = agg.decision_mix;
   return (
     <button onClick={onOpen} aria-label={t("ov.openDomain", { d: name })} aria-expanded={active}
-      className={`panel lift group flex h-full flex-col p-5 text-left ${active ? "border-ink-900 ring-1 ring-ink-900" : "hover:border-ink-300"}`}>
-      <div className="flex items-center gap-2">
-        <Swatch d={code} size="h-3 w-3" />
-        <span className="font-semibold text-ink-900">{name}</span>
-        <span className="ml-auto font-mono text-xs text-ink-500">{code}</span>
-      </div>
-      <div className="mt-5 flex items-baseline gap-2">
-        {isSuppressed(count) ? <SuppressedMark className="text-sm" /> :
-          <span className="display num text-[2.75rem] text-ink-900">{count.n}</span>}
-        <span className="text-sm text-ink-500">{share != null ? t("common.of", { share: pct(share, lang) }) : ""}</span>
-      </div>
-      <div className="mt-3 h-1.5 w-full rounded-full bg-ink-100" aria-hidden>
-        <div className="h-1.5 rounded-full transition-[width] duration-500" style={{ width: `${(share ?? 0) * 100}%`, background: DOMAIN_COLOR[code] }} />
-      </div>
-      <div className="mt-5 border-t border-[color:var(--rule)] pt-4"><DecisionBar mix={agg.decision_mix} /></div>
+      className={`row-link -mx-3 grid w-[calc(100%+1.5rem)] grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2 px-3 py-3 text-left sm:grid-cols-[12rem_1fr_6rem] ${active ? "bg-accent-50" : ""}`}>
+      <span className="flex items-center gap-2.5 font-medium text-ink-900"><Swatch d={code} />{name}</span>
+      <span className="col-span-2 row-start-2 h-2 rounded-full bg-ink-100 sm:col-span-1 sm:row-start-auto" aria-hidden>
+        {isSuppressed(count) ? <span className="hatch block h-2 w-full rounded-full" /> :
+          <span className="block h-2 rounded-full" style={{ width: `${(share ?? 0) * 100}%`, background: DOMAIN_COLOR[code] }} />}
+      </span>
+      <span className="num text-right text-ink-900">
+        {isSuppressed(count) ? <SuppressedMark /> : count.n}
+        {share != null && <span className="ml-1.5 text-[13px] text-ink-500">{pct(share, lang)}</span>}
+      </span>
+      <span className="col-span-2 text-[13px] text-ink-500 sm:col-start-2 sm:col-span-2 sm:-mt-1">
+        <Interp text={t("cls.decisions")} values={{
+          a: <CountValue cell={mix.accept} className="text-ink-900" />,
+          b: <CountValue cell={mix.change} className="text-ink-900" />,
+          c: <CountValue cell={mix.reject} className="text-ink-900" />,
+        }} />
+      </span>
     </button>
   );
 }
@@ -84,11 +88,11 @@ export function CompetenceStrip({ strip, selected }: { strip: ClassSummary["comp
   const groups: Domain[] = ["ENG", "CRE", "MAN", "SHA"];
   const dn = useDomainName();
   return (
-    <div className="-mx-1 overflow-x-auto px-1 pb-1 pt-1">
-      <div className="flex min-w-[720px] gap-4">
+    <div className="pt-1">
+      <div className="flex flex-col gap-6 sm:flex-row sm:gap-5">
         {groups.map((g) => (
-          <div key={g} className={`flex flex-col transition-opacity duration-200 ${selected && selected !== g ? "opacity-35" : ""}`}
-            style={{ flex: strip.filter((c) => c.domain === g).length }}>
+          <div key={g} className={`flex flex-col transition-opacity duration-200 sm:[flex:var(--n)] ${selected && selected !== g ? "opacity-35" : ""}`}
+            style={{ ["--n" as string]: strip.filter((c) => c.domain === g).length }}>
             <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-ink-700">
               <Swatch d={g} size="h-2 w-2" />{dn(g, lang)}
             </div>
@@ -102,7 +106,7 @@ export function CompetenceStrip({ strip, selected }: { strip: ClassSummary["comp
                 return (
                   <div key={c.competence_id} tabIndex={0} title={`${c.competence_id} ${label}`} aria-label={`${c.competence_id} ${label}: ${hidden ? t("common.suppressed") : n}`}
                     className="group/tip relative flex-1 rounded-[5px]">
-                    <div className={`flex h-16 items-end overflow-hidden rounded-[5px] border border-[color:var(--rule)] transition-colors group-hover/tip:border-ink-300 ${hidden ? "kariert" : "bg-white"}`}>
+                    <div className={`flex h-16 items-end overflow-hidden ${hidden ? "kariert rounded-[5px] border border-[color:var(--rule)]" : "border-b border-ink-300"}`}>
                       {!hidden && n > 0 && (
                         <div className="w-full rounded-t-[3px]" style={{ height: `${Math.max(10, (n / max) * 100)}%`, background: DOMAIN_COLOR[g] }} />
                       )}
@@ -226,12 +230,12 @@ export function TransparencyCard({ label, compact = false }: { label: Transparen
     );
   }
   return (
-    <div className="overflow-hidden rounded-md border-[1.5px] border-ink-900 bg-white">
-      <div className="flex items-baseline justify-between gap-3 border-b-[6px] border-ink-900 px-5 py-3">
+    <div className="overflow-hidden rounded-md border border-[color:var(--rule)]">
+      <div className="flex items-baseline justify-between gap-3 border-b border-[color:var(--rule)] px-5 py-3">
         <span className="text-[19px] font-semibold leading-tight tracking-[-0.015em] text-ink-900">{label.system_name.split(" / ")[lang === "de" ? 0 : 1] ?? label.system_name}</span>
         <span className="font-mono text-xs text-ink-500">{label.label_version}</span>
       </div>
-      <dl className="divide-y divide-ink-200 text-sm">
+      <dl className="divide-y divide-[color:var(--rule)] text-sm">
         {rows.map(([k, v]) => (
           <div key={k} className="grid gap-1 px-5 py-2.5 sm:grid-cols-[10rem_1fr] sm:gap-4">
             <dt className="font-semibold text-ink-700">{k}</dt><dd className="leading-relaxed text-ink-900">{v}</dd>
@@ -239,7 +243,7 @@ export function TransparencyCard({ label, compact = false }: { label: Transparen
         ))}
       </dl>
       {!compact && (
-        <div className="grid gap-6 border-t-[6px] border-ink-900 px-5 py-5 text-sm md:grid-cols-2">
+        <div className="grid gap-6 border-t border-[color:var(--rule)] px-5 py-5 text-sm md:grid-cols-2">
           <div>
             <h4 className="mb-2 font-semibold">{t("tr.limits")}</h4>
             <ul className="list-disc space-y-1.5 pl-5 leading-relaxed text-ink-700 marker:text-ink-300">{label.known_limitations[lang].map((x) => <li key={x}>{x}</li>)}</ul>

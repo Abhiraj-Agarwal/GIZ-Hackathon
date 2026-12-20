@@ -31,9 +31,13 @@ h1, h2, h3, h4 { font-weight: 550; letter-spacing: -0.015em; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 
 @layer components {
-  /* Panels: paper on the blue ground, like the UI mocks on the site. */
-  .panel { background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow); }
-  .panel-flat { background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; }
+  /* One sheet of paper per page on the blue desk. Nothing inside it is boxed: sections are split by space and one rule. */
+  .sheet { background: var(--paper); border-radius: 20px; }
+  .section-rule > * + * { border-top: 1px solid var(--rule); padding-top: 2.25rem; margin-top: 2.25rem; }
+  .more[open] .more-mark::before { content: "–"; }
+  .more:not([open]) .more-mark::before { content: "+"; }
+  .row-link { border-radius: 12px; transition: background-color 160ms var(--ease); }
+  .row-link:hover { background: color-mix(in oklab, var(--accent) 5%, transparent); }
 
   /* One button pair (solid + secondary), plus a quiet ghost; each steps on hover and presses on click. */
   .btn {
@@ -46,9 +50,10 @@ h1, h2, h3, h4 { font-weight: 550; letter-spacing: -0.015em; }
   .btn:disabled { opacity: .5; cursor: not-allowed; }
   .btn-primary { background: var(--accent); color: #fff; }
   .btn-primary:hover:not(:disabled) { background: color-mix(in oklab, var(--accent) 86%, var(--ink)); }
-  .btn-secondary { background: var(--paper); color: var(--ink); border-color: color-mix(in oklab, var(--ink) 16%, transparent); }
-  .btn-secondary:hover:not(:disabled) { background: #fff; border-color: color-mix(in oklab, var(--ink) 30%, transparent); }
+  .btn-secondary { background: transparent; color: var(--ink); border-color: color-mix(in oklab, var(--ink) 16%, transparent); }
+  .btn-secondary:hover:not(:disabled) { background: color-mix(in oklab, var(--accent) 6%, transparent); border-color: color-mix(in oklab, var(--ink) 30%, transparent); }
   .btn-sm { height: 36px; padding: 0 .8rem; font-size: 14px; }
+  @media (max-width: 639px) { .btn, .btn-sm, .field { min-height: 44px; } }
 
   .chip {
     display: inline-flex; align-items: center; gap: .375rem; height: 26px; padding: 0 .6rem;
@@ -62,10 +67,6 @@ h1, h2, h3, h4 { font-weight: 550; letter-spacing: -0.015em; }
     transition: border-color 160ms var(--ease);
   }
   .field:hover { border-color: color-mix(in oklab, var(--ink) 32%, transparent); }
-
-  /* A linked card lifts 2px. */
-  .lift { transition: transform 200ms var(--ease), box-shadow 200ms var(--ease), border-color 200ms var(--ease); }
-  .lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
 
   .num { font-variant-numeric: tabular-nums; }
   .display { font-weight: 500; letter-spacing: -0.03em; line-height: 1.05; }
@@ -90,7 +91,6 @@ h1, h2, h3, h4 { font-weight: 550; letter-spacing: -0.015em; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-  .lift:hover { transform: none; }
 }
 .drawer-in { animation: drawer 260ms var(--ease); }
 .scrim-in { animation: scrim 200ms ease-out; }

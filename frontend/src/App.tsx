@@ -1,13 +1,10 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Shell } from "./components/Shell";
 import { Loading } from "./components/ui";
-import Overview from "./pages/Overview";
+import ClassPage from "./pages/Class";
 
-const Tips = lazy(() => import("./pages/Tips"));
-const Uncertainty = lazy(() => import("./pages/Uncertainty"));
-const Validation = lazy(() => import("./pages/Validation"));
-const Transparency = lazy(() => import("./pages/Transparency"));
+const Decides = lazy(() => import("./pages/Decides"));
 const Upload = lazy(() => import("./pages/Upload"));
 
 export default function App() {
@@ -16,13 +13,15 @@ export default function App() {
       <Shell>
         <Suspense fallback={<Loading />}>
           <Routes>
-            <Route path="/" element={<Overview />} />
-            <Route path="/tips" element={<Tips />} />
-            <Route path="/uncertainty" element={<Uncertainty />} />
-            <Route path="/validation" element={<Validation />} />
-            <Route path="/transparency" element={<Transparency />} />
+            <Route path="/" element={<ClassPage />} />
+            <Route path="/decides" element={<Decides />} />
             <Route path="/upload" element={<Upload />} />
-            <Route path="*" element={<Overview />} />
+            {/* Old pages, merged into the three above: keep bookmarks working. */}
+            <Route path="/tips" element={<Navigate to="/" replace />} />
+            <Route path="/uncertainty" element={<Navigate to="/decides" replace />} />
+            <Route path="/validation" element={<Navigate to="/decides" replace />} />
+            <Route path="/transparency" element={<Navigate to="/decides" replace />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
       </Shell>
