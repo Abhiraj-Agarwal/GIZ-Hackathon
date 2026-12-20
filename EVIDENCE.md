@@ -221,3 +221,24 @@ tasks.py test -> 128 passed · cold start to healthy 5.2s
 / -> 200, product site served: True · /app/ -> 200, dashboard served: True
 CLEAN-ROOM: ALL STEPS PASSED
 ```
+
+
+## Phase 12 — English default, language button (2026-12-20)
+
+```text
+$ cd frontend && npx tsc -b && npm run build
+$ npx playwright test e2e/smoke.spec.ts e2e/a11y.spec.ts
+22 passed                       # 8 smoke (2 new: English default + site switch carries over) + 12 axe scans + 2 keyboard
+$ SCREENSHOTS=1 npx playwright test e2e/screenshots.spec.ts
+1 passed                        # docs/figures/ui_*_de.png, site/dashboard.png (EN), site/dashboard_de.png (DE)
+$ python scripts/check_numbers.py
+checked 164 numbers             # +6: the German site copy (0,55 · 0,15 · 77,5 % · 90,3 % · 0,105 · 0,10)
+all numbers trace to reports/metrics/metrics.json or documented protocol constants
+  self-test: German "0,042" injected -> UNTRACEABLE NUMBERS, exit 1; file restored
+$ npx lighthouse@12 (default mobile emulation; performance / accessibility / best-practices / seo)
+/       100 / 100 / 100 / 100
+/app/    93 / 100 / 100 / 100
+$ python tasks.py package && python scripts/cleanroom.py      # from the committed tree
+GIZ2027_Abhiraj_Agarwal_ChI.zip: 580 files, 6.58 MB; secret scan clean
+tasks.py test -> 128 passed · CLEAN-ROOM: ALL STEPS PASSED
+```

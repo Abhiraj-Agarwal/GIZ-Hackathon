@@ -1,7 +1,7 @@
 # UI guide — what each screen shows and how it works
 
-The dashboard lives at `/app/` and has four tabs, one job each, in the order of the demo. German is the default; the toggle top right
-switches to English. Everything a page shows is a class-level aggregate from the API: there is no page, export or
+The dashboard lives at `/app/` and has four tabs, one job each, in the order of the demo. English is the default; the *Deutsch* / *English* button top right (on the product site and in the dashboard; the choice is shared)
+switches language. The tables below name the German labels, as in the demo. Everything a page shows is a class-level aggregate from the API: there is no page, export or
 endpoint that shows one pupil. The design is deliberately quiet: a grey page, white sheets, dark-grey data and one
 accent colour (teal) for actions and the single highlighted value; domains are told apart by name, not by colour.
 
@@ -41,6 +41,7 @@ evidence does not contain is rejected (`grounding.validate_paraphrase`).
 | Tabs *Klasse · Wie es entscheidet · Prüfen · Hochladen* | One page per job. Old URLs redirect: `/app/tips` → Klasse; `/app/uncertainty`, `/app/validation`, `/app/transparency` → Prüfen. |
 | *Klasse* and *Woche* pickers | Scope every class figure. Hidden on Upload, which does not depend on them. Last class is remembered in `localStorage`. |
 | Hatched **< 5** marks | A cell with fewer than k logs is hidden, and so are cells that would let you work it back out. Focus or hover shows why. |
+| Language button (top right) | *Deutsch* in English, *English* in German. Stored in `localStorage` (`lang`), shared by the product site and the dashboard. |
 | *Mehr* lines (+/–) | Secondary detail stays closed until asked for. Heavy content (charts) loads only on first open. |
 
 ## 1 · Klasse (Class) — `/app/`

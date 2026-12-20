@@ -6,7 +6,7 @@ Read order for any agent session: **CLAUDE.md → MASTER_CHECKLIST.md → README
 A zero-PII classifier that sorts anonymised pupil AI decision logs (accept / change / reject + reason +
 self-confidence) into the four OECD/EC **AILit 2026** domains (Engage, Create, Manage, Shape AI; 19
 competences). It produces grounded rationales, abstention flags, transparency labels, and a bilingual
-(DE default / EN) **class-only** teacher dashboard with next-lesson tips. Client: German EdTech SME.
+(EN default / DE, switch top right) **class-only** teacher dashboard with next-lesson tips. Client: German EdTech SME.
 Built for GIZ AI Innovation Challenge 2027, Challenge I.
 
 ## Non-negotiable rules

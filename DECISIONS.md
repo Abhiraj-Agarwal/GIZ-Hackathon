@@ -268,3 +268,25 @@ Plan: `docs/FINAL_PASS_PLAN.md` (approved: full plan, "grey page, one accent").
   "Zwei Bereiche", because in the demo data the "left to you" example and the "two domains" example are the same log
   and the switch shows it once. The drawer assertion ("Keine Einzelbewertung") is unchanged and now matches the
   drawer's own privacy line. Added: 3 abstention tests, 3 CLI tests (pytest 122 → 128).
+
+
+## Phase 12 — English by default, language button top right (2026-12-20)
+
+- **D12.1 English is the default** on the dashboard (`initialLang` falls back to `en`, `index.html` `lang="en"`) and the
+  product site. The switch is a visible button with a globe icon at the top right of both: it reads *Deutsch* in
+  English and *English* in German. Both use the same `localStorage` key (`lang`), so a choice made on the site carries
+  into the dashboard and survives a reload. "Dutch" in the request was read as German (*Deutsch*), the product's
+  second language; no Dutch (Nederlands) translation was added.
+- **D12.2 Product site in German.** Every section has a German twin (`.en` / `.de`, picked before first paint so
+  nothing flashes), with its own ids, a German title and a German dashboard picture (`site/dashboard_de.png`,
+  lazy-loaded). The privacy page stays English and the German footer says so.
+- **D12.3 check_numbers reads German decimals.** `DEC` now matches `0,105` as well as `0.105` (normalised before the
+  lookup), so the German copy's numbers are checked too: 158 → 164 numbers. Self-test: changing the German
+  calibration error to `0,042` → UNTRACEABLE, exit 1; restored byte for byte.
+- **D12.4 Header spacing.** The longer German tabs plus the button left only ~50 px at 1440 px, and one capture
+  wrapped; the header gap is 20 px below `xl` and 28 px from `xl` up.
+- **D12.5 Test edits (rule 6), none weakened.** The German-label specs now start the tab in German once
+  (`e2e/lang.ts`, applied on the first load only so the toggle still works), exactly as a teacher who chose
+  *Deutsch* would. "product site at / links into the dashboard" now expects the English dashboard heading, because that
+  is the new default. Added: "opens in English; the top-right button switches to German and the choice is kept" and
+  "product site switches to German top right, and the dashboard follows"; the site a11y scan now covers EN and DE.

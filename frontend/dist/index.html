@@ -14,6 +14,10 @@
 <meta name="theme-color" content="#f3f4f6">
 <!-- fonts are self-hosted (the product must run offline) -->
 <link rel="stylesheet" href="assets/fonts/fonts.css">
+<script>
+/* English by default; "lang" is the same key the dashboard uses, so the choice carries over. */
+(function () { var l = "en"; try { var s = localStorage.getItem("lang"); if (s === "de" || s === "en") l = s; } catch (e) {} document.documentElement.lang = l; })();
+</script>
 <style>
 /* One plain column on a grey page with one accent. No art, no mock-ups, no motion: the screenshot is the real dashboard. */
 :root { --desk: #f3f4f6; --ink: #141414; --muted: #4b5260; --rule: rgba(20, 20, 20, .12); --teal: #0f5257;
@@ -44,19 +48,33 @@ ol { margin: 0; padding-left: 22px; } ol li { margin-bottom: 10px; padding-left:
 .domains { margin-top: 16px; color: var(--muted); font-size: 15px; }
 dl { margin: 0; } dt { font-weight: 600; margin-top: 22px; } dd { margin: 4px 0 0; color: var(--muted); max-width: 64ch; }
 .muted { color: var(--muted); }
+html:not([lang="de"]) .de, html[lang="de"] .en { display: none !important; }
+.right { display: flex; align-items: center; gap: 8px; }
+.lang { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 8px;
+        background: #fff; color: var(--ink); font: 600 15px/1 var(--font); cursor: pointer; transition: border-color 160ms ease; }
+.lang:hover { border-color: color-mix(in oklab, var(--ink) 40%, transparent); }
+.lang svg { width: 16px; height: 16px; }
+@media (max-width: 480px) { .bar .btn { display: none; } }
 footer { margin-top: 96px; padding: 24px 0 48px; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: var(--muted); }
 @media (max-width: 600px) { h1 { margin-top: 32px; } section { margin-top: 64px; } .shot { margin-top: 40px; } }
 </style>
 </head>
 <body>
-<a class="skip" href="#top">Skip to content</a>
+<a class="skip" href="#top"><span class="en">Skip to content</span><span class="de" lang="de">Zum Inhalt springen</span></a>
 <div class="wrap">
   <header class="bar">
     <a class="logo" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#0f5257" d="M2.5 21.5V12a9.5 9.5 0 0 1 19 0v9.5h-6V12a3.5 3.5 0 0 0-7 0v9.5z"/></svg>Navigator</a>
-    <a class="btn" href="/app/">Open the dashboard</a>
+    <div class="right">
+      <button class="lang" type="button" id="lang-switch">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span class="en" lang="de">Deutsch</span><span class="de" lang="en">English</span>
+      </button>
+      <a class="btn" href="/app/"><span class="en">Open the dashboard</span><span class="de" lang="de">Dashboard öffnen</span></a>
+    </div>
   </header>
 
   <main id="top">
+    <div class="en">
     <h1>AI literacy dashboard for teachers</h1>
     <p class="lead">Pupils note why they accept, change or reject an AI answer. The Navigator sorts each note into the four AILit domains and their 19 competences, and shows you the class, never one pupil.</p>
     <a class="btn" href="/app/">Open the dashboard</a>
@@ -100,13 +118,71 @@ footer { margin-top: 96px; padding: 24px 0 48px; border-top: 1px solid var(--rul
         <dt>Which languages does the Navigator read?</dt><dd>German and English, in the logs and in the dashboard.</dd>
       </dl>
     </section>
+    </div>
+    <div class="de" lang="de">
+    <h1>KI-Kompetenz-Dashboard für Lehrkräfte</h1>
+    <p class="lead">Schüler:innen notieren, warum sie eine KI-Antwort annehmen, ändern oder ablehnen. Der Navigator ordnet jede Notiz den vier AILit-Bereichen und ihren 19 Kompetenzen zu und zeigt Ihnen die Klasse, nie eine einzelne Person.</p>
+    <a class="btn" href="/app/">Dashboard öffnen</a>
+    <img class="shot" loading="lazy" src="dashboard_de.png" width="1440" height="1000" alt="Das Dashboard für die Klasse 8A: vier Bereichsbalken, die nächste Stunde und der Datenschutzhinweis">
+
+    <section id="problem-de" aria-labelledby="problem-h-de">
+      <p class="kicker">Das Problem</p>
+      <h2 id="problem-h-de">Lehrkräfte sehen nicht, wie Schüler:innen KI-Antworten beurteilen</h2>
+      <p>Schüler:innen nehmen KI-Antworten jeden Tag an, ändern oder verwerfen sie, oft ohne sie zu prüfen. Das AILit-Rahmenwerk von OECD und Europäischer Kommission beschreibt vier Bereiche der KI-Kompetenz, aber eine Lehrkraft sieht nicht, wo die Klasse darin steht. Die KI-Nutzung jedes Kindes zu benoten wäre unfair und ist nicht erlaubt.</p>
+    </section>
+
+    <section id="solution-de" aria-labelledby="how-h-de">
+      <p class="kicker">Die Lösung</p>
+      <h2 id="how-h-de">Begründungen zuordnen, die Klasse zeigen, eine Stunde vorschlagen</h2>
+      <ol>
+        <li><b>Schüler:innen schreiben eine kurze Notiz.</b> Jedes Mal, wenn sie eine KI-Antwort annehmen, ändern oder ablehnen, notieren sie, warum. Ohne Namen.</li>
+        <li><b>Der Navigator ordnet sie zu.</b> Jede Notiz geht an einen der vier AILit-Bereiche, oder an Sie, wenn das System unsicher ist.</li>
+        <li><b>Sie sehen die Klasse und einen nächsten Schritt.</b> Klassensummen je Bereich und bis zu drei Aktivitäten für die nächste Stunde.</li>
+      </ol>
+      <p class="domains">Die vier Bereiche: Mit KI interagieren · Mit KI gestalten · KI steuern · KI mitgestalten.</p>
+    </section>
+
+    <section id="results-de" aria-labelledby="results-h-de">
+      <p class="kicker">Der Nachweis</p>
+      <h2 id="results-h-de">Unsichere Fälle überlässt er Ihnen</h2>
+      <p>Unter 0,55 Sicherheit, oder wenn zwei Bereiche weniger als 0,15 auseinanderliegen, enthält sich der Navigator und legt das Protokoll in Ihre Liste. Getestet haben wir ihn mit 50 handgeschriebenen Protokollen, die er im Training nie gesehen hat: 77,5 % der Testprotokolle zugeordnet, 90,3 % der zugeordneten richtig, und ein Kalibrierungsfehler von 0,105, knapp über unserem Ziel von 0,10.</p>
+    </section>
+
+    <section id="privacy-de" aria-labelledby="privacy-h-de">
+      <h2 id="privacy-h-de">Keine Noten für Schüler:innen</h2>
+      <p>Der Navigator zeigt nur Klassensummen. Eine Zelle mit weniger als fünf Protokollen wird ausgeblendet, und keine Seite, kein Export und keine API zeigt, was ein einzelnes Kind geschrieben hat.</p>
+    </section>
+
+    <section id="questions-de" aria-labelledby="questions-h-de">
+      <h2 id="questions-h-de">Fragen</h2>
+      <dl>
+        <dt>Braucht der Navigator Internet?</dt><dd>Nein, und auch keinen API-Schlüssel. Er läuft auf einem Laptop ohne Netz. Ein optionales Sprachmodell darf eine Begründung umformulieren, wählt aber nie den Bereich.</dd>
+        <dt>Was enthält ein Protokoll?</dt><dd>Die Entscheidung, die Begründung, die Selbstsicherheit der Schülerin oder des Schülers von 1 bis 5, das Werkzeug, den Klassencode und die Woche. Ein Namensfeld gibt es nicht.</dd>
+        <dt>Wurde der Navigator schon in einer Schule erprobt?</dt><dd>Noch nicht. Er hat aus 480 synthetischen Protokollen gelernt, und seine 50 Testprotokolle sind von Hand geschrieben. Die Zahlen sind daher ein erster Test.</dd>
+        <dt>Welches Rahmenwerk nutzt er?</dt><dd>Das AILit-Rahmenwerk 2026 von OECD und Europäischer Kommission: vier Bereiche und 19 Kompetenzen.</dd>
+        <dt>Welche Sprachen liest der Navigator?</dt><dd>Deutsch und Englisch, in den Protokollen und im Dashboard.</dd>
+      </dl>
+    </section>
+    </div>
   </main>
 
   <footer>
     <span>&copy; 2026 AI Competence Navigator</span>
-    <a href="privacy.html">Privacy policy</a>
-    <a href="mailto:hello@navigator.example">Email the team</a>
+    <a href="privacy.html"><span class="en">Privacy policy</span><span class="de" lang="de">Datenschutz (englisch)</span></a>
+    <a href="mailto:hello@navigator.example"><span class="en">Email the team</span><span class="de" lang="de">E-Mail an das Team</span></a>
   </footer>
 </div>
+<script>
+(function () {
+  var titles = { en: document.title, de: "KI-Kompetenz-Navigator: KI-Kompetenz-Dashboard für Lehrkräfte" };
+  function apply(l) { document.documentElement.lang = l; document.title = titles[l]; }
+  apply(document.documentElement.lang === "de" ? "de" : "en");
+  document.getElementById("lang-switch").addEventListener("click", function () {
+    var l = document.documentElement.lang === "de" ? "en" : "de";
+    try { localStorage.setItem("lang", l); } catch (e) {}
+    apply(l);
+  });
+})();
+</script>
 </body>
 </html>

@@ -1,4 +1,5 @@
 import { test, type Page } from "@playwright/test";
+import { startInGerman } from "./lang";
 
 // Not a test of behaviour: captures docs/figures/ui_*.png for the report, slides, UI guide and demo fallback.
 test.skip(!process.env.SCREENSHOTS, "set SCREENSHOTS=1 to capture UI screenshots");
@@ -17,7 +18,9 @@ async function crop(page: Page, id: string, name: string) {
 }
 
 test("capture", async ({ page }) => {
-  // 0 — The product site's picture of the dashboard (English, one desktop viewport).
+  // The docs figures are German (ui_*_de); the app itself opens in English.
+  await startInGerman(page);
+  // 0 — The product site's pictures of the dashboard (English and German, one desktop viewport).
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/app/");
   await page.getByRole("button", { name: "Switch language to English" }).click();
@@ -25,6 +28,9 @@ test("capture", async ({ page }) => {
   await settle(page);
   await page.screenshot({ path: "site/dashboard.png" });
   await page.getByRole("button", { name: "Sprache auf Deutsch umstellen" }).click();
+  await page.getByRole("heading", { name: "Klasse 8A-2027" }).waitFor();
+  await settle(page);
+  await page.screenshot({ path: "site/dashboard_de.png" });
 
   // 1 — Class page: domains, next lesson; the drawer; a sparse week with k=5 hiding.
   await page.goto("/app/");

@@ -47,7 +47,7 @@ for v in leaves(M):
     ALLOWED_DEC.add(str(v))
 
 PCT = re.compile(r"(?<![\w.])(\d{1,3}(?:[.,]\d)?)\s?%")
-DEC = re.compile(r"(?<![\w.\d-])(0\.\d{1,4})(?![\d%])")
+DEC = re.compile(r"(?<![\w.,\d-])(0[.,]\d{1,4})(?![\d%])")  # 0.105 and German 0,105
 
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
@@ -120,7 +120,7 @@ def main() -> None:
                 bad.append(f"{name}: {m.group(0)!r} … {t[max(0, m.start() - 40):m.end() + 10]!r}")
         for m in DEC.finditer(t):
             n += 1
-            if m.group(1) not in ALLOWED_DEC:
+            if m.group(1).replace(",", ".") not in ALLOWED_DEC:
                 bad.append(f"{name}: {m.group(0)!r} … {t[max(0, m.start() - 40):m.end() + 10]!r}")
     print(f"checked {n} numbers")
     if bad:
