@@ -5,7 +5,7 @@ import json
 from typing import Optional
 
 from fastapi import APIRouter, HTTPException, Query, Request
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import PlainTextResponse, Response
 
 from app import __version__
 from app.core import aggregate, db, framework, io, pipeline, tips, transparency, validation
@@ -120,10 +120,12 @@ def transparency_system(format: str = Query("json", pattern="^(json|md)$"), lang
     return label
 
 
-@router.get("/transparency/example", response_model=ExampleOut)
-def transparency_example(kind: str = Query("classified", pattern="^(classified|abstained|ambiguous|blind)$")) -> ExampleOut:
+@router.get("/transparency/example", response_model=ExampleOut, responses={204: {"description": "no example (optional=true)"}})
+def transparency_example(kind: str = Query("classified", pattern="^(classified|abstained|ambiguous|blind)$"),
+                         optional: bool = False):
     """One synthetic demo log + its full classification, to show a grounded rationale.
-    Picks the most informative case deterministically (most reason evidence, then longest reason, then log id)."""
+    Picks the most informative case deterministically (most reason evidence, then longest reason, then log id).
+    With optional=true a kind that has no case answers 204 instead of 404 (the dashboard asks for every kind)."""
     def n_reason_ev(r):
         return sum(e.field == "reason" for e in r.rationale.evidence)
 
@@ -139,6 +141,8 @@ def transparency_example(kind: str = Query("classified", pattern="^(classified|a
 
     cands = [(lg, r) for lg, r in STORE.pairs() if ok(lg, r)]
     if not cands:
+        if optional:
+            return Response(status_code=204)
         raise HTTPException(404, "no example of that kind in the current data")
     lg, r = sorted(cands, key=lambda p: (-n_reason_ev(p[1]), -len(p[0]["reason"]), p[0]["log_id"]))[0]
     shown = {k: lg[k] for k in ("reason", "decision", "ai_tool_type", "task_type", "verification_actions",

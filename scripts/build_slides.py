@@ -151,7 +151,7 @@ text(s, 4.3, 5.35, 8.5, 0.6, f"Golden set n = {G['n_logs']} (held out). τ = {T[
 
 # 5 ---------------------------------------------------------------------------------------------------
 s = frame("Dashboard, next-lesson tips, teacher validation", 5,
-          "Six pages, German by default. Tips are a transparent rule table: each one names the competence and the class signal that "
+          "Three pages, German by default. Tips are a transparent rule table: each one names the competence and the class signal that "
           "triggered it, with n. Teachers label a weekly queue of anonymised items; κ and a recommendation update live. Teacher judgement "
           "always wins.")
 pic(s, FIG / "ui_2_tips_de.png", 0.6, 1.45, w=4.05)

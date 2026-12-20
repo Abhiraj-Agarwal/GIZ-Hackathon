@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { Component, createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { AlertTriangle, Loader2, RotateCcw } from "lucide-react";
 import { ApiError } from "../api";
 import { useI18n } from "../i18n";
@@ -23,13 +23,42 @@ export function useLoad<T>(fn: () => Promise<T>, deps: unknown[]) {
   return { data, error, loading, retry: () => setTick((t) => t + 1), setData };
 }
 
+/** With a label: a spinner line for a running action. Without: grey bars in the space the content will take. */
 export function Loading({ label, h = "h-32" }: { label?: string; h?: string }) {
   const { t } = useI18n();
+  if (label) {
+    return (
+      <div className={`flex items-center gap-2 text-ink-500 ${h}`} role="status" aria-live="polite">
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> {label}
+      </div>
+    );
+  }
   return (
-    <div className={`flex items-center gap-2 text-ink-500 ${h}`} role="status" aria-live="polite">
-      <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> {label ?? t("common.loading")}
+    <div className={`overflow-hidden ${h}`} role="status" aria-live="polite">
+      <span className="sr-only">{t("common.loading")}</span>
+      <div className="space-y-3.5" aria-hidden>
+        {["w-2/5", "w-11/12", "w-4/5", "w-3/5", "w-10/12", "w-1/2"].map((w, i) => <div key={i} className={`skel h-3.5 ${w}`} />)}
+      </div>
     </div>
   );
+}
+
+/** Catches a render error in one page so the header, tabs and other pages keep working. */
+export class PageBoundary extends Component<{ children: ReactNode; title: string; action: string }, { error: Error | null }> {
+  state = { error: null as Error | null };
+  static getDerivedStateFromError(error: Error) { return { error }; }
+  render() {
+    if (!this.state.error) return this.props.children;
+    return (
+      <div role="alert" className="py-10">
+        <p className="text-[17px] text-ink-900">{this.props.title}</p>
+        <p className="mt-1 font-mono text-xs text-ink-500">{this.state.error.message}</p>
+        <button onClick={() => window.location.reload()} className="btn btn-secondary mt-5">
+          <RotateCcw className="h-4 w-4" aria-hidden /> {this.props.action}
+        </button>
+      </div>
+    );
+  }
 }
 
 export function ErrorBlock({ error, onRetry }: { error: Error; onRetry?: () => void }) {
@@ -72,25 +101,37 @@ export function Interp({ text, values }: { text: string; values: Record<string, 
   return <>{parts.map((p, i) => { const m = p.match(/^\{(\w+)\}$/); return <span key={i}>{m && m[1] in values ? values[m[1]] : p}</span>; })}</>;
 }
 
-/** Hidden-for-privacy marker: hatched, with a tooltip that also works on keyboard focus. */
+/**
+ * Set by a control (a button or link) around its content. Inside one, a hidden-cell mark must not be a
+ * second focusable control (nested interactive content is invalid), so it renders as plain text instead.
+ */
+export const InControl = createContext(false);
+
+/** Hidden-for-privacy marker: hatched; alone it is a small button whose tooltip also opens on keyboard focus. */
 export function SuppressedMark({ className = "", label }: { className?: string; label?: string }) {
   const { t } = useI18n();
   const { health } = useAppState();
+  const inControl = useContext(InControl);
   const k = health?.k_min_group ?? 5;
   const tip = t("common.suppressedTip", { k });
+  const visible = label ?? `< ${k}`;
+  const cls = `relative inline-flex items-center whitespace-nowrap rounded-[5px] hatch px-1.5 py-px text-xs font-semibold text-ink-700 ${className}`;
+  if (inControl) {
+    return <span className={cls}><span aria-hidden>{visible}</span><span className="sr-only">{t("common.suppressedSr", { k })}</span></span>;
+  }
   return (
-    <span tabIndex={0} title={tip} aria-label={tip}
-      className={`group/tip relative inline-flex items-center whitespace-nowrap rounded-[5px] hatch px-1.5 py-px text-xs font-semibold text-ink-700 ${className}`}>
-      <span aria-hidden>{label ?? `< ${k}`}</span>
+    // The name starts with the visible "< 5" (WCAG 2.5.3) and carries the full explanation.
+    <button type="button" aria-label={`${visible} – ${tip}`} className={`group/tip cursor-help ${cls}`}>
+      <span aria-hidden>{visible}</span>
       <Tip>{tip}</Tip>
-    </span>
+    </button>
   );
 }
 
 /** Dark tooltip bubble, shown on hover and on keyboard focus of the parent `.group/tip`. */
-export function Tip({ children, w = "w-56" }: { children: ReactNode; w?: string }) {
+export function Tip({ children, w = "w-56", id }: { children: ReactNode; w?: string; id?: string }) {
   return (
-    <span role="tooltip" className={`pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 hidden -translate-x-1/2 whitespace-normal rounded-sm bg-ink-900 px-2.5 py-1.5 text-left text-xs font-normal leading-snug text-ground shadow-lg group-hover/tip:block group-focus/tip:block ${w}`}>
+    <span role="tooltip" id={id} className={`pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 hidden -translate-x-1/2 whitespace-normal rounded-sm bg-ink-900 px-2.5 py-1.5 text-left text-xs font-normal leading-snug text-ground shadow-lg group-hover/tip:block group-focus/tip:block ${w}`}>
       {children}
     </span>
   );
@@ -122,6 +163,9 @@ export function SectionTitle({ children, hint, id, action }: { children: ReactNo
 }
 
 export function PageHeader({ title, lead, children }: { title: string; lead?: ReactNode; children?: ReactNode }) {
+  const { t } = useI18n();
+  // Each page names itself in the browser tab and history (WCAG 2.4.2).
+  useEffect(() => { document.title = `${title} · ${t("app.short")}`; }, [title, t]);
   return (
     <header className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
       <div className="min-w-0">

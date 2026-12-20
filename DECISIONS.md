@@ -187,3 +187,46 @@ Every non-obvious choice and the reason for it. Newest sections are appended at 
   page headings and the validation/κ check now target the merged pages; the redirect assertions accept `/app` with or
   without a trailing slash (router `Navigate` to `/` under basename `/app`). One test was added for the demo-file
   button. All 6 pass (`npx playwright test e2e/smoke.spec.ts`). `docs/figures/ui_*.png` were not regenerated.
+
+## Phase 10 — Production pass on the three-page dashboard (plan: `docs/UI_REFACTOR_PLAN.md`)
+
+- **D10.1 Accessibility gate.** `frontend/e2e/a11y.spec.ts` (axe-core 4.14.1, WCAG 2.2 AA tags) scans every page and
+  state at 1440 and 390 px, with all "More" disclosures opened, plus two keyboard tests (drawer focus trap and return,
+  decision switch on arrow keys). It runs under `npm run a11y` and is part of `npm run e2e`. Scans run with reduced
+  motion and after network idle so they measure the settled page: a mid-fade frame had produced a false 4.48:1 contrast
+  reading on `text-warn` (the token itself is 6.0:1 on paper, so it was not changed — the plan item "darken warn" was
+  dropped on measurement).
+- **D10.2 Fixes found by the gate.** Logo link and domain rows now take their accessible name from their visible text
+  (sr-only prefixes instead of `aria-label`); `SuppressedMark` is a real button whose name starts with the visible
+  "< 5", and plain text inside another control (`InControl` context) to avoid nested interactive elements; competence
+  cells get `role="img"`; the calibration charts are labelled figures with the drawn SVG `aria-hidden` (Recharts gives
+  every scatter point an unlabelled `role="img"`). The domain drawer renders in a portal, makes `#root` `inert`, traps
+  Tab and returns focus to its row. Label-queue keys ignore fields, modifiers and an open dialog.
+- **D10.3 "How it decides" tells the classifier's story.** New order: four-step pipeline (τ, δ and the LLM state read
+  live from `/api/metrics` and `/api/health`), "See one decision", test-set results with an explicit "not your class"
+  line, class abstention reasons with a scope line, teacher check, transparency label (compact card visible, full card
+  behind "More"), calibration charts behind "More". No number, threshold or metric changed.
+- **D10.4 No substituted examples.** The example switch offers only kinds with a real case. In the demo data no log
+  carries `AMBIGUOUS_MULTI_DOMAIN`, and every `LOW_MARGIN` abstention is also "reason too short" (two domains close
+  because nothing points anywhere), so showing one as "fits two domains" would mislead; a fallback to it was written,
+  measured and reverted. The switch shows three kinds today and a fourth automatically when the flag fires. The
+  ambiguous edge case stays visible through the class abstention reasons ("two domains almost tied") and the
+  "left to you" example (rules and model disagree). `GET /api/transparency/example` gained `optional=true` (204 instead
+  of 404 when a kind has no case) so the dashboard's probe does not log a console error; default behaviour unchanged.
+  New API test `test_example_kinds_for_the_decision_switch`.
+- **D10.5 Production polish.** Recharts moved to a lazy `CalibrationCharts` chunk loaded on first open (Decides chunk
+  412.24 kB → 15.32 kB, gzip 113.35 → 5.30 kB); skeleton placeholders instead of a spinner line; a per-page error
+  boundary with reload; per-page `document.title`; the class/week picker steps aside on Upload; the upload result reads
+  as three pipeline steps; a header-only CSV template (`frontend/public/template.csv`); "0× · 0×" vote noise replaced by
+  "No feedback yet". 53 new strings, DE and EN, no hard-coded text.
+- **D10.6 Explaining the UI.** `docs/UI_GUIDE.md` (per-screen tables: what the teacher reads, which endpoint and config
+  value feeds it; Mermaid data flow; keyboard and quality gates), added to `scripts/check_numbers.py`. Screenshots
+  re-captured for the three-page UI; `ui_3_uncertainty_de.png` and `ui_5_transparency_de.png` (pages that no longer
+  exist) replaced by `ui_3_decides_de`, `ui_3b_pipeline_de`, `ui_5_decision_{sorted,left,blind}_de`, `ui_5c_label_de`,
+  `ui_8b_mobile_decides_en`. Report caption, slide 5 text, README diagram and the demo script template follow the new
+  screen order; the demo script adds no number that is not in `metrics.json`.
+- **D10.7 Tests.** No existing test was edited or weakened: all 6 smoke specs pass unchanged. Added: 10 axe scans,
+  2 keyboard tests, 1 API test (pytest 121 → 122).
+- **D10.8 Product site gate not re-opened.** The taste-skill build for `frontend/site` finished on 2026-12-19
+  (`build.done.json`); the two "open" items in `gate.json` describe the pre-PR-#1 site. Starting a new gate build would
+  begin a fresh site redesign loop, which this pass keeps out of scope. Lighthouse on `/` scores 100/100/100.

@@ -41,7 +41,7 @@ function Lesson({ tip, classCode, open }: { tip: Tip; classCode: string; open: b
           <span>{t("tips.useful")}</span>
           <button onClick={() => vote(true)} aria-pressed={sent === true} className={voteCls(sent === true)}>{t("tips.yesShort")}</button>
           <button onClick={() => vote(false)} aria-pressed={sent === false} className={voteCls(sent === false)}>{t("tips.noShort")}</button>
-          <span className="num ml-1 text-xs" aria-live="polite">{t("tips.votes", { u: fb.useful, n: fb.not_useful })}</span>
+          <span className="num ml-1 text-xs" aria-live="polite">{fb.useful + fb.not_useful > 0 ? t("tips.votes", { u: fb.useful, n: fb.not_useful }) : t("tips.noVotes")}</span>
         </div>
       </div>
     </details>

@@ -19,6 +19,7 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
     try { detail = (await res.json()).detail ?? detail; } catch { /* not json */ }
     throw new ApiError(res.status, typeof detail === "string" ? detail : JSON.stringify(detail));
   }
+  if (res.status === 204) return null as T;
   return res.json() as Promise<T>;
 }
 
@@ -36,6 +37,9 @@ export const api = {
   systemLabel: () => req<TransparencyLabel>("/api/transparency/system"),
   systemLabelMarkdownUrl: (lang: string) => `/api/transparency/system?format=md&lang=${lang}`,
   example: (kind: "classified" | "abstained" | "ambiguous" | "blind") => req<Example>(`/api/transparency/example?kind=${kind}`),
+  /** Same, but resolves to null when the data holds no case of that kind (204) instead of failing. */
+  exampleIfAny: (kind: "classified" | "abstained" | "ambiguous" | "blind") =>
+    req<Example | null>(`/api/transparency/example?kind=${kind}&optional=true`),
   metrics: () => req<Metrics>("/api/metrics"),
   sample: (code: string, n = 10) => req<{ items: ValidationItem[] }>(`/api/validation/${code}/sample?n=${n}`, { method: "POST" }),
   label: (itemId: string, body: { label?: string; agree?: boolean }) =>
