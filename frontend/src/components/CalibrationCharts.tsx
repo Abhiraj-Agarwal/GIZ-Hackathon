@@ -18,7 +18,7 @@ function ChartTip({ active, payload, xl, yl, lang }: { active?: boolean; payload
   if (!active || !payload?.length) return null;
   const p = payload[0].payload;
   return (
-    <div className="rounded-sm bg-ink-900 px-3 py-2 text-xs leading-relaxed text-ground shadow-lg">
+    <div className="rounded-sm bg-ink-900 px-3 py-2 text-xs leading-relaxed text-white shadow-lg">
       <div>{xl}: <strong className="num font-semibold text-white">{pct(p.x, lang, 1)}</strong></div>
       <div>{yl}: <strong className="num font-semibold text-white">{pct(p.y, lang, 1)}</strong></div>
       {p.n != null && <div>n = <span className="num">{p.n}</span></div>}

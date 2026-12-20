@@ -1,5 +1,5 @@
 /** @type {import('tailwindcss').Config} */
-// Tokens shared with the product site (frontend/site): the swap-pastels palette, Urbanist + DM Mono, soft radius.
+// Tokens shared with the product site (frontend/site): neutral greys + one teal accent, Urbanist + DM Mono, soft radius.
 export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
@@ -10,11 +10,11 @@ export default {
       },
       colors: {
         // ink ramp: 900 is the site's ink, 500 its muted; the light steps are tints of the ground for rules and fills
-        ink: { 900: "#141414", 700: "#2e3343", 500: "#4a5068", 400: "#5a6176", 300: "#a3b0bf", 200: "#d2dce6", 100: "#e5edf3", 50: "#eef4f8" },
-        ground: { DEFAULT: "#c3d7e5", 2: "#d0e0eb", 3: "#b4cadb" },
-        paper: "#f7fbfd",
-        accent: { DEFAULT: "#0f5257", 600: "#0c4246", 50: "#e2eeee" },
-        eng: "#257de0", cre: "#f47230", man: "#00b894", sha: "#f2a600",
+        // Greys carry everything; teal is the one accent (actions, the selected item, the one thing to look at).
+        ink: { 900: "#141414", 700: "#2f333a", 500: "#4b5260", 400: "#5f6672", 300: "#a9aeb7", 200: "#d9dce1", 100: "#eceef1", 50: "#f5f6f8" },
+        ground: { DEFAULT: "#f3f4f6", 2: "#e9ebee", 3: "#dfe2e6" },
+        paper: "#ffffff",
+        accent: { DEFAULT: "#0f5257", 600: "#0c4246", 50: "#e7f0f0" },
         warn: "#9a4a07", ok: "#05674a", bad: "#a3191b",
       },
       borderRadius: { sm: "8px", md: "12px", lg: "20px", btn: "8px" },

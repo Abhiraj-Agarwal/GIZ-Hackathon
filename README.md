@@ -11,7 +11,7 @@ GIZ AI Innovation Challenge 2027 · Challenge I · Abhiraj Agarwal
 
 ```bash
 make setup        # venv + Python deps (+ npm ci if the frontend needs building)
-make test         # 121 automated tests
+make test         # 128 automated tests
 make demo         # → http://localhost:8000 (product site) · http://localhost:8000/app/ (dashboard)
 ```
 
@@ -28,6 +28,7 @@ To rebuild everything from scratch: `make data train eval build docs`.
 | `build` | `npm ci && npm run build` → `frontend/dist` (site at `/`, dashboard at `/app/`), served by FastAPI |
 | `smoke` | hits every endpoint of a running server (`scripts/smoke_api.py`) |
 | `docs` | report PDF, slide deck, demo script, README metrics block, then `check_numbers.py` |
+| `classify` | `python tasks.py classify <file.csv or .jsonl> [out_dir]` (or `make classify FILE=…`): the same pipeline without the UI; writes `results.jsonl`, `class_summary.json` (k-anonymised) and the transparency label (JSON, DE/EN Markdown) to `reports/classify/<file>/` |
 | `package` | builds `GIZ2027_Abhiraj_Agarwal_ChI.zip` |
 
 ## Results (held-out golden set — headline)
@@ -71,7 +72,7 @@ flowchart LR
   G --> K[In-memory store]
   K --> L[k-anonymous class aggregates]
   L --> M[Next-lesson tips]
-  L --> N[React dashboard · 3 pages]
+  L --> N[React dashboard · 4 tabs]
   K --> O[Teacher validation queue<br/>ephemeral ids → κ]
 ```
 

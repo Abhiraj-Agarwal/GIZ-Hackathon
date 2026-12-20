@@ -230,3 +230,41 @@ Every non-obvious choice and the reason for it. Newest sections are appended at 
 - **D10.8 Product site gate not re-opened.** The taste-skill build for `frontend/site` finished on 2026-12-19
   (`build.done.json`); the two "open" items in `gate.json` describe the pre-PR-#1 site. Starting a new gate build would
   begin a fresh site redesign loop, which this pass keeps out of scope. Lighthouse on `/` scores 100/100/100.
+
+
+## Phase 11 — Final pass: brief end to end, quieter demo (2026-12-20)
+
+Plan: `docs/FINAL_PASS_PLAN.md` (approved: full plan, "grey page, one accent").
+
+- **D11.1 The ambiguous edge case now fires.** `AMBIGUOUS_MULTI_DOMAIN` was raised only for LOW_MARGIN cases that were
+  also "reason too short", so it never appeared in the demo data (D10.4). It is now also raised when the evidence
+  rules and the model point to different domains and the log has content (not INSUFFICIENT_EVIDENCE / OUT_OF_SCOPE).
+  Such a log is still left to the teacher; `Decision.alt` carries the second candidate and the pipeline reports it as
+  `secondary_domain`. Class aggregates count classified logs only, so no class figure changes. Thresholds unchanged;
+  the golden set was not used to design the rule (it is reported below, not tuned on).
+- **D11.2 Honest metrics for it.** `evaluate.py` adds `n_ambiguous`, `ambiguous_sorted_acceptable`,
+  `ambiguous_left_to_teacher`, `ambiguous_flag_precision`, `ambiguous_flag_recall` (golden and synthetic in-sample).
+  On golden the flag catches none of the ambiguous logs (it fires once, on a clear one); most golden ambiguous logs
+  are sorted into an acceptable domain anyway. The report says so and calls the flag a synthetic-only result for now.
+- **D11.3 Standalone classifier.** `backend/scripts/classify.py` + `python tasks.py classify <file> [out]` (and
+  `make classify FILE=…`): per-log `results.jsonl`, k-anonymised `class_summary.json` with tips, transparency label
+  (JSON, DE/EN Markdown). PII rows leave no trace in any output (`tests/test_classify_cli.py`, 3 tests).
+  `reports/classify/` is git-ignored.
+- **D11.4 Less colour.** One accent (teal `#0f5257`) for actions and the single highlighted value; data in dark grey;
+  grey page, white sheets. The four domain colours, swatches, the per-row decision split and the red "prohibited use"
+  text are gone; domains are told apart by name. Evidence words keep one pale marker colour. The product site and
+  privacy page use the same grey and drop the four-colour legend.
+- **D11.5 Four tabs, one job each, in demo order.** Klasse (3 numbers, privacy line, domain rows, next lesson closed
+  until clicked) · Wie es entscheidet (pipeline + one decision per case) · Prüfen (test-set results, class abstention
+  reasons, teacher check, transparency label, charts behind "More") · Hochladen. `/app/uncertainty`, `/validation`,
+  `/transparency` now redirect to `/app/check`. The domain drawer drops its transparency card and ends with the
+  "no individual grading" line instead.
+- **D11.6 Product site tells problem → solution → proof.** Same claims and numbers as before (check_numbers passes);
+  new `site/dashboard.png` captured by `e2e/screenshots.spec.ts`.
+- **D11.7 Test edits (rule 6), all path moves, none weakened.** Smoke: "teacher validation updates kappa" now opens
+  `/app/check` (the queue moved there); the redirect assertion `/app/validation` now expects `/app/check`; the
+  language test also visits `/app/check`. a11y: the decides scan is split into a decides scan and a check scan (the
+  same states are scanned: all disclosures open, validation queue open); the keyboard test's second case is now
+  "Zwei Bereiche", because in the demo data the "left to you" example and the "two domains" example are the same log
+  and the switch shows it once. The drawer assertion ("Keine Einzelbewertung") is unchanged and now matches the
+  drawer's own privacy line. Added: 3 abstention tests, 3 CLI tests (pytest 122 → 128).

@@ -28,3 +28,6 @@ backend/var/
 _cleanroom/
 test-results/
 playwright-report/
+
+# Output of `python tasks.py classify` (regenerated on demand)
+reports/classify/

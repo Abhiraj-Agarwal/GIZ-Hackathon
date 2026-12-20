@@ -85,6 +85,12 @@ def evaluate_set(name: str, rows: list[dict], engine) -> dict:
     # blind acceptance
     ba_pred = {r["log_id"] for r in rows if "BLIND_ACCEPTANCE" in res[r["log_id"]].flags}
     ba_true = {r["log_id"] for r in rows if "BLIND_ACCEPTANCE" in r["should_flag"]}
+    # ambiguous (two acceptable domains): sorted into one of them, or left to the teacher; and is it named as such?
+    amb_rows = [r for r in rows if r["edge_case"] == "ambiguous"]
+    amb_sorted_ok = sum(1 for r in amb_rows if res[r["log_id"]].status == "classified" and ok(res[r["log_id"]].primary_domain, r))
+    amb_left = sum(1 for r in amb_rows if res[r["log_id"]].status == "abstained")
+    amb_pred = {r["log_id"] for r in rows if "AMBIGUOUS_MULTI_DOMAIN" in res[r["log_id"]].flags}
+    amb_true = {r["log_id"] for r in amb_rows}
     # grounding
     g_ok = 0
     for r in rows:
@@ -138,6 +144,11 @@ def evaluate_set(name: str, rows: list[dict], engine) -> dict:
         "abstain_reasons": dict(Counter(a.value for r in abst for a in res[r["log_id"]].abstain_reasons)),
         "blind_acceptance_precision": round(len(ba_pred & ba_true) / len(ba_pred), 4) if ba_pred else None,
         "blind_acceptance_recall": round(len(ba_pred & ba_true) / len(ba_true), 4) if ba_true else None,
+        "n_ambiguous": len(amb_rows),
+        "ambiguous_sorted_acceptable": amb_sorted_ok,
+        "ambiguous_left_to_teacher": amb_left,
+        "ambiguous_flag_precision": round(len(amb_pred & amb_true) / len(amb_pred), 4) if amb_pred else None,
+        "ambiguous_flag_recall": round(len(amb_pred & amb_true) / len(amb_true), 4) if amb_true else None,
         "grounding_pass_rate": round(g_ok / len(rows), 4),
         "classify_seconds": round(elapsed, 3),
         "failures": failures,
@@ -211,6 +222,8 @@ def summary_md(m: dict) -> str:
         f"| abstention precision | {pct(g['abstention_precision'])} | {pct(s['abstention_precision'])} | |",
         f"| should-abstain items abstained or flagged | {pct(g['should_abstain_handled_rate'])} | {pct(s['should_abstain_handled_rate'])} | 100% |",
         f"| blind-acceptance precision / recall | {pct(g['blind_acceptance_precision'])} / {pct(g['blind_acceptance_recall'])} | {pct(s['blind_acceptance_precision'])} / {pct(s['blind_acceptance_recall'])} | |",
+        f"| ambiguous logs: sorted to an acceptable domain / left to teacher | {g['ambiguous_sorted_acceptable']} / {g['ambiguous_left_to_teacher']} of {g['n_ambiguous']} | {s['ambiguous_sorted_acceptable']} / {s['ambiguous_left_to_teacher']} of {s['n_ambiguous']} | |",
+        f"| \"fits two domains\" flag precision / recall | {pct(g['ambiguous_flag_precision'])} / {pct(g['ambiguous_flag_recall'])} | {pct(s['ambiguous_flag_precision'])} / {pct(s['ambiguous_flag_recall'])} | |",
         f"| grounding pass rate | {pct(g['grounding_pass_rate'])} | {pct(s['grounding_pass_rate'])} | 100% — {yes(tm['grounding_100'])} |",
         f"| classification time | {g['classify_seconds']} s | {s['classify_seconds']} s | ≤ 2 s for 160 logs |",
         f"| PII recall / false-positive rate ({m['pii']['n_attacks']} attacks, {m['pii']['n_lookalikes']} look-alikes) | {pct(m['pii']['recall'])} / {pct(m['pii']['false_positive_rate'])} | | 100% / 0% |",

@@ -1,10 +1,10 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+import { ChevronRight, ShieldCheck, X } from "lucide-react";
 import { pct, useI18n } from "../i18n";
-import { DOMAIN_COLOR, DOMAIN_TINT, useAppState, useDomainName } from "../state";
+import { DATA_INK, useAppState, useDomainName } from "../state";
 import { isSuppressed, type ClassSummary, type CountCell, type Domain, type DomainAgg, type TransparencyLabel } from "../types";
-import { CountValue, InControl, Interp, SuppressedMark, Tip } from "./ui";
+import { CountValue, InControl, SuppressedMark, Tip } from "./ui";
 
 /** Decision is not a domain, so it gets a neutral ink ramp, never a domain hue. */
 const DECISION_SHADE = { accept: "#2e3343", change: "#7d879b", reject: "#b9c4d0" } as const;
@@ -15,9 +15,6 @@ export function weekLabel(w: string, lang: "de" | "en") {
   return lang === "de" ? `KW ${Number(n)} · ${y}` : `Week ${Number(n)} · ${y}`;
 }
 
-export function Swatch({ d, size = "h-2.5 w-2.5" }: { d: Domain; size?: string }) {
-  return <span className={`inline-block shrink-0 rounded-[3px] ${size}`} style={{ background: DOMAIN_COLOR[d] }} aria-hidden />;
-}
 
 /** Stacked decision-mix bar: 2px surface gaps between segments, every count printed in the legend. */
 export function DecisionBar({ mix, compact = false }: { mix: Record<Dec, CountCell>; compact?: boolean }) {
@@ -56,28 +53,21 @@ export function DomainRow({ code, agg, onOpen, active }: { code: Domain; agg: Do
   const name = useDomainName()(code, lang);
   const count = agg.count;
   const share = !isSuppressed(count) ? count.share : null;
-  const mix = agg.decision_mix;
   return (
     // Name comes from the visible content (WCAG 2.5.3), led by a screen-reader-only "Details for".
     <InControl.Provider value>
     <button type="button" onClick={onOpen} aria-haspopup="dialog" aria-expanded={active}
-      className={`row-link -mx-3 grid w-[calc(100%+1.5rem)] grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2 px-3 py-3 text-left sm:grid-cols-[12rem_1fr_6rem] ${active ? "bg-accent-50" : ""}`}>
-      <span className="flex items-center gap-2.5 font-medium text-ink-900"><Swatch d={code} /><span className="sr-only">{t("ov.openDomainSr")} </span>{name}</span>
-      <span className="col-span-2 row-start-2 h-2 rounded-full bg-ink-100 sm:col-span-1 sm:row-start-auto" aria-hidden>
+      className={`row-link -mx-3 grid w-[calc(100%+1.5rem)] grid-cols-[1fr_auto_1rem] items-center gap-x-6 gap-y-2 px-3 py-3.5 text-left sm:grid-cols-[12rem_1fr_6rem_1rem] ${active ? "bg-accent-50" : ""}`}>
+      <span className="font-medium text-ink-900"><span className="sr-only">{t("ov.openDomainSr")} </span>{name}</span>
+      <span className="col-span-3 row-start-2 h-2 rounded-full bg-ink-100 sm:col-span-1 sm:row-start-auto" aria-hidden>
         {isSuppressed(count) ? <span className="hatch block h-2 w-full rounded-full" /> :
-          <span className="block h-2 rounded-full" style={{ width: `${(share ?? 0) * 100}%`, background: DOMAIN_COLOR[code] }} />}
+          <span className="block h-2 rounded-full" style={{ width: `${(share ?? 0) * 100}%`, background: DATA_INK }} />}
       </span>
       <span className="num text-right text-ink-900">
         {isSuppressed(count) ? <SuppressedMark /> : count.n}
         {share != null && <span className="ml-1.5 text-[13px] text-ink-500">{pct(share, lang)}</span>}
       </span>
-      <span className="col-span-2 text-[13px] text-ink-500 sm:col-start-2 sm:col-span-2 sm:-mt-1">
-        <Interp text={t("cls.decisions")} values={{
-          a: <CountValue cell={mix.accept} className="text-ink-900" />,
-          b: <CountValue cell={mix.change} className="text-ink-900" />,
-          c: <CountValue cell={mix.reject} className="text-ink-900" />,
-        }} />
-      </span>
+      <ChevronRight className="h-4 w-4 text-ink-300" aria-hidden />
     </button>
     </InControl.Provider>
   );
@@ -98,7 +88,7 @@ export function CompetenceStrip({ strip, selected }: { strip: ClassSummary["comp
           <div key={g} className={`flex flex-col transition-opacity duration-200 sm:[flex:var(--n)] ${selected && selected !== g ? "opacity-35" : ""}`}
             style={{ ["--n" as string]: strip.filter((c) => c.domain === g).length }}>
             <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-ink-700">
-              <Swatch d={g} size="h-2 w-2" />{dn(g, lang)}
+              {dn(g, lang)}
             </div>
             <div className="flex gap-[3px]">
               {strip.filter((c) => c.domain === g).map((c) => {
@@ -112,7 +102,7 @@ export function CompetenceStrip({ strip, selected }: { strip: ClassSummary["comp
                     className="group/tip relative flex-1 rounded-[5px]">
                     <div className={`flex h-16 items-end overflow-hidden ${hidden ? "kariert rounded-[5px] border border-[color:var(--rule)]" : "border-b border-ink-300"}`}>
                       {!hidden && n > 0 && (
-                        <div className="w-full rounded-t-[3px]" style={{ height: `${Math.max(10, (n / max) * 100)}%`, background: DOMAIN_COLOR[g] }} />
+                        <div className="w-full rounded-t-[3px]" style={{ height: `${Math.max(10, (n / max) * 100)}%`, background: DATA_INK }} />
                       )}
                     </div>
                     <div className="mt-1.5 text-center font-mono text-[11px] leading-tight text-ink-500">{c.competence_id.split("-")[1]}</div>
@@ -129,7 +119,7 @@ export function CompetenceStrip({ strip, selected }: { strip: ClassSummary["comp
   );
 }
 
-export function Drawer({ open, onClose, title, children, domain }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode; domain?: Domain | null }) {
+export function Drawer({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
   const { t } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -158,7 +148,6 @@ export function Drawer({ open, onClose, title, children, domain }: { open: boole
       <div className="scrim-in absolute inset-0 bg-ink-900/30" onClick={onClose} />
       <div ref={ref} tabIndex={-1} className="drawer-in absolute right-0 top-0 flex h-full w-full max-w-[540px] flex-col bg-paper shadow-2xl outline-none sm:rounded-l-lg">
         <div className="flex items-center gap-3 border-b border-[color:var(--rule)] px-6 py-5">
-          {domain && <Swatch d={domain} size="h-3.5 w-3.5" />}
           <h2 className="text-[21px] font-semibold tracking-[-0.02em] text-ink-900">{title}</h2>
           <button onClick={onClose} className="btn btn-secondary btn-sm ml-auto w-9 px-0" aria-label={t("common.close")}>
             <X className="h-[18px] w-[18px]" aria-hidden />
@@ -171,7 +160,7 @@ export function Drawer({ open, onClose, title, children, domain }: { open: boole
   );
 }
 
-export function DomainDetails({ code, agg, label }: { code: Domain; agg: DomainAgg; label: TransparencyLabel }) {
+export function DomainDetails({ code, agg }: { code: Domain; agg: DomainAgg }) {
   const { t, lang } = useI18n();
   const { competences, health } = useAppState();
   const k = health?.k_min_group ?? 5;
@@ -193,7 +182,7 @@ export function DomainDetails({ code, agg, label }: { code: Domain; agg: DomainA
                   <CountValue cell={cell} className="font-semibold" />
                 </div>
                 <div className="ml-14 mt-1.5 h-1.5 rounded-full bg-ink-100" aria-hidden>
-                  <div className="h-1.5 rounded-full" style={{ width: `${(n / max) * 100}%`, background: DOMAIN_COLOR[code] }} />
+                  <div className="h-1.5 rounded-full" style={{ width: `${(n / max) * 100}%`, background: DATA_INK }} />
                 </div>
               </li>
             );
@@ -210,17 +199,16 @@ export function DomainDetails({ code, agg, label }: { code: Domain; agg: DomainA
         {agg.top_themes.length === 0 ? <p className="text-sm text-ink-500">{t("dr.noThemes", { k })}</p> : (
           <ul className="flex flex-wrap gap-2">
             {agg.top_themes.map((th) => (
-              <li key={th.theme} className="chip h-8 px-3 text-sm" style={{ background: DOMAIN_TINT[code] }}>
+              <li key={th.theme} className="chip h-8 px-3 text-sm">
                 {lang === "de" ? th.label_de : th.label_en} <span className="num font-semibold">{th.n}</span>
               </li>
             ))}
           </ul>
         )}
       </section>
-      <section>
-        <h3 className="mb-3 font-semibold text-ink-900">{t("dr.label")}</h3>
-        <TransparencyCard label={label} compact />
-      </section>
+      <p className="flex items-center gap-2 border-t border-[color:var(--rule)] pt-4 text-[13px] text-ink-500">
+        <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />{t("banner")}
+      </p>
     </div>
   );
 }
@@ -232,7 +220,7 @@ export function TransparencyCard({ label, compact = false }: { label: Transparen
     [t("tr.automated"), t("tr.yes")],
     [t("tr.method"), pick(label.method_summary)],
     [t("tr.intended"), pick(label.intended_use)],
-    [t("tr.prohibited"), <strong key="p" className="font-semibold text-bad">{pick(label.prohibited_uses)}</strong>],
+    [t("tr.prohibited"), <strong key="p" className="font-semibold text-ink-900">{pick(label.prohibited_uses)}</strong>],
     [t("tr.oversight"), pick(label.human_oversight)],
     [t("tr.notUsed"), pick(label.inputs_not_used)],
   ];

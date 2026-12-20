@@ -18,7 +18,7 @@
 
 ## 5. Dashboard, next-lesson tips, teacher validation
 
-**Speaker notes:** Three pages, German by default. Tips are a transparent rule table: each one names the competence and the class signal that triggered it, with n. Teachers label a weekly queue of anonymised items; κ and a recommendation update live. Teacher judgement always wins.
+**Speaker notes:** Four tabs in demo order — Class, How it decides, Check, Upload — German by default. Tips are a transparent rule table: each one names the competence and the class signal that triggered it, with n. Teachers label a weekly queue of anonymised items; κ and a recommendation update live. Teacher judgement always wins.
 
 ## 6. Privacy and trust by design · limits · pilot
 

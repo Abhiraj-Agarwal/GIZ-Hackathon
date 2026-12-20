@@ -54,9 +54,11 @@ export function useAppState(): Ctx {
   return c;
 }
 
-export const DOMAIN_COLOR: Record<Domain, string> = { ENG: "#257de0", CRE: "#f47230", MAN: "#00b894", SHA: "#f2a600" };
-/** Same hues, a light tint for backgrounds behind text (text always stays in ink). */
-export const DOMAIN_TINT: Record<Domain, string> = { ENG: "#e3effc", CRE: "#fdeadf", MAN: "#d9f5ee", SHA: "#fdf1d6" };
+/** Domains are named, not coloured: every data mark is the same grey; teal marks only the one thing to look at. */
+export const DATA_INK = "#3b4048";
+export const ACCENT = "#0f5257";
+/** The one highlight colour: evidence words in a pupil's reason. */
+export const MARKER = { bg: "#fcf0bd", line: "#b8960f" };
 
 export function useDomainName() {
   const { domains } = useAppState();

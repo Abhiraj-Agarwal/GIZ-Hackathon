@@ -261,5 +261,12 @@
   "err.title": "This page could not be shown.",
   "err.reload": "Reload the page",
   "title.class": "Class",
-  "ex.task": "Task"
+  "ex.task": "Task",
+  "nav.check": "Check",
+  "chk.title": "Check",
+  "chk.lead": "How well the Navigator does on logs it never saw, why it leaves logs to you, and your own spot check.",
+  "cls.stat.n": "decision logs",
+  "cls.stat.blind": "accepted without a check",
+  "cls.stat.abst": "left to you",
+  "ex.candidates": "Candidates: {a} or {b}"
 }

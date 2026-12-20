@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import { api } from "../api";
 import { pct, useI18n } from "../i18n";
-import { DOMAIN_COLOR, useAppState, useDomainName } from "../state";
+import { useAppState, useDomainName } from "../state";
 import { DOMAINS, isSuppressed, type ClassSummary, type Domain, type Tip } from "../types";
-import { CountValue, Empty, ErrorBlock, HBars, Interp, Loading, More, PageHeader, RateValue, SectionTitle, useLoad } from "../components/ui";
+import { CountValue, Empty, ErrorBlock, HBars, Loading, More, PageHeader, RateValue, SectionTitle, Stat, useLoad } from "../components/ui";
 import { CompetenceStrip, DomainDetails, DomainRow, Drawer, weekLabel } from "../components/viz";
 
 /** One lesson as one row: title, why, minutes. The activity opens in place. */
@@ -33,7 +33,7 @@ function Lesson({ tip, classCode, open }: { tip: Tip; classCode: string; open: b
         {pick(tip.adaptation) && <p className="text-sm text-ink-500">{pick(tip.adaptation)}</p>}
         <p className="text-sm text-ink-500">
           {materials && materials !== "–" && <>{t("tips.need")}: {materials} · </>}
-          <span className="inline-block h-2 w-2 rounded-full align-middle" style={{ background: DOMAIN_COLOR[tip.domain] }} aria-hidden /> <span className="font-mono text-[12px]">{tip.competence_id}</span> {pick(tip.competence_short)}
+          <span className="font-mono text-[12px]">{tip.competence_id}</span> {pick(tip.competence_short)}
           {tip.data_quality && <> · {t("tips.dataQuality")}</>}
           {!tip.fired && <> · {t("tips.positive")}</>}
         </p>
@@ -63,21 +63,18 @@ export default function ClassPage() {
   if (classes && classes.classes.length === 0) return <Empty>{t("common.noClass")}</Empty>;
   const scope = classCode ? (week ? `${classCode} · ${weekLabel(week, lang)}` : classCode) : "…";
   const k = health?.k_min_group ?? 5;
-  const strong = "num font-semibold text-ink-900";
+  const strong = "num text-ink-900";
 
   return (
     <>
       <PageHeader title={t("cls.title", { c: scope })} lead={data && (
         <>
-          <p>
-            <Interp text={t("cls.summary")} values={{
-              n: <CountValue cell={data.n_logs} className={strong} />,
-              blind: <RateValue cell={data.blind_acceptance_rate} className={strong} />,
-              abst: <RateValue cell={data.abstention_rate} className={strong} />,
-              pii: <CountValue cell={data.pii_rejections} className={strong} />,
-            }} />
-          </p>
-          <p className="mt-2 flex items-center gap-2 text-[13px]"><ShieldCheck className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />{t("cls.privacy", { k })}</p>
+          <div className="mt-7 flex flex-wrap gap-x-14 gap-y-5">
+            <Stat label={t("cls.stat.n")}><CountValue cell={data.n_logs} className={strong} /></Stat>
+            <Stat label={t("cls.stat.blind")}><RateValue cell={data.blind_acceptance_rate} className={strong} /></Stat>
+            <Stat label={t("cls.stat.abst")}><RateValue cell={data.abstention_rate} className={strong} /></Stat>
+          </div>
+          <p className="mt-6 flex items-center gap-2 text-[13px]"><ShieldCheck className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />{t("cls.privacy", { k })}</p>
         </>
       )} />
       {sum.loading && !data && <Loading h="h-64" />}
@@ -96,8 +93,8 @@ export default function ClassPage() {
             {tips.loading && !tips.data && <Loading />}
             {tips.error && <ErrorBlock error={tips.error} onRetry={tips.retry} />}
             {tips.data && tips.data.tips.length === 0 && <Empty>{t("common.noData")}</Empty>}
-            {tips.data && classCode && tips.data.tips.map((tip, i) => (
-              <Lesson key={`${classCode}-${week}-${tip.id}`} tip={tip} classCode={classCode} open={i === 0} />
+            {tips.data && classCode && tips.data.tips.map((tip) => (
+              <Lesson key={`${classCode}-${week}-${tip.id}`} tip={tip} classCode={classCode} open={false} />
             ))}
           </section>
 
@@ -144,9 +141,9 @@ export default function ClassPage() {
         </div>
       )}
       {data && (
-          <Drawer open={open !== null} onClose={() => setOpen(null)} title={open ? `${dn(open, lang)} · ${scope}` : ""} domain={open}>
-            {open && <DomainDetails code={open} agg={data.domains[open]} label={data.aggregate_label} />}
-          </Drawer>
+        <Drawer open={open !== null} onClose={() => setOpen(null)} title={open ? `${dn(open, lang)} · ${scope}` : ""}>
+          {open && <DomainDetails code={open} agg={data.domains[open]} />}
+        </Drawer>
       )}
     </>
   );

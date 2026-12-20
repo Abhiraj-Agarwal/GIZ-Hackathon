@@ -500,8 +500,13 @@
     },
     "blind_acceptance_precision": 1.0,
     "blind_acceptance_recall": 1.0,
+    "n_ambiguous": 8,
+    "ambiguous_sorted_acceptable": 7,
+    "ambiguous_left_to_teacher": 1,
+    "ambiguous_flag_precision": 0.0,
+    "ambiguous_flag_recall": 0.0,
     "grounding_pass_rate": 1.0,
-    "classify_seconds": 0.261,
+    "classify_seconds": 0.481,
     "failures": [
       {
         "log_id": "4a4015ab-5ae2-538f-8672-4a590c5f7439",
@@ -3263,8 +3268,13 @@
     },
     "blind_acceptance_precision": 1.0,
     "blind_acceptance_recall": 1.0,
+    "n_ambiguous": 38,
+    "ambiguous_sorted_acceptable": 22,
+    "ambiguous_left_to_teacher": 16,
+    "ambiguous_flag_precision": 0.7273,
+    "ambiguous_flag_recall": 0.4211,
     "grounding_pass_rate": 1.0,
-    "classify_seconds": 1.906,
+    "classify_seconds": 3.901,
     "failures": []
   },
   "pii": {
