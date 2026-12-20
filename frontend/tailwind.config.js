@@ -20,6 +20,8 @@ export default {
       borderRadius: { sm: "8px", md: "12px", lg: "20px", btn: "8px" },
       maxWidth: { prose: "68ch" },
       letterSpacing: { display: "-0.03em" },
+      // One step larger than Tailwind's default so every label reads at a glance (projector and laptop).
+      fontSize: { xs: ["13px", "1.45"], sm: ["15px", "1.5"], base: ["17px", "1.55"], lg: ["19px", "1.5"] },
     },
   },
   plugins: [],

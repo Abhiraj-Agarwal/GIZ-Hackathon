@@ -48,19 +48,47 @@ def ci_raw(key):
 
 
 fails = G["failures"]
+
+
+def edge_counts() -> dict:
+    """Edge cases in the shipped synthetic data, counted from the file at build time."""
+    import collections
+    f = next((ROOT / "backend" / "data" / "synthetic").glob("*.jsonl"))
+    c = collections.Counter(json.loads(line).get("edge_case") for line in f.read_text(encoding="utf-8").splitlines() if line.strip())
+    return {"n": sum(c.values()), "ambiguous": c["ambiguous"], "blind": c["blind_acceptance"],
+            "other": sum(v for k, v in c.items() if k not in (None, "ambiguous", "blind_acceptance"))}
+
+
+EDGE = edge_counts()
+
+
+def count_tests() -> int:
+    """Number of collected pytest cases (parametrised cases included)."""
+    import re
+    import subprocess
+    out = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:warnings"], cwd=ROOT / "backend",
+                         capture_output=True, text=True).stdout
+    m = re.search(r"(\d+) tests? collected", out)
+    return int(m.group(1)) if m else 0
+
+
+N_TESTS = count_tests()
 TARGET_SEL, TARGET_COV, TARGET_ECE = M["targets"]["selective_accuracy"], M["targets"]["coverage"], M["targets"]["ece"]
 ece_met = M["targets_met"]["ece_final_ensemble"]
 
 BLOCKS: list[tuple] = [
     ("title", "KI-Kompetenz-Navigator — an explainable, zero-PII classifier of pupils’ AI decisions into the four AILit domains"),
     ("meta", f"GIZ AI Innovation Challenge 2027 · Challenge I · Abhiraj Agarwal · model {M['model_version']} · thresholds {M['thresholds_version']}"),
-    ("h1", "1  Problem and design principles"),
-    ("p", "When pupils use AI at school they constantly decide whether to <b>accept, change or reject</b> an output. Those "
-          "decisions — and above all the one-sentence reasons behind them — show which AI competences a class is practising. "
-          "The OECD/European Commission AI Literacy Framework (AILit, final version 2026) names four domains with 19 competences: "
-          "Engage with AI, Create with AI, Manage AI and Shape AI. Competence ENG-3 (“judge whether AI outputs should be accepted, "
-          "revised or rejected”) maps directly onto the log format, which is why it is the anchor of the design: the <i>decision</i> does "
-          "not determine the domain, the <i>reason</i> does, and a fast acceptance with no reason is read as a missing ENG-3 signal, never as a grade."),
+    ("h1", "1  Problem, solution and design principles"),
+    ("p", "<b>Problem.</b> Pupils accept, change or reject AI answers every day, often without checking them, and a teacher cannot see "
+          "which AI competences the class is practising; grading single pupils on their AI use is neither fair nor allowed. "
+          "<b>Solution.</b> Pupils add one sentence on <i>why</i> to each decision. The Navigator sorts every reason into one of the four AILit "
+          "domains with the words that justify it, shows the teacher class totals only, suggests the next lesson, and leaves every log it is "
+          "unsure about to the teacher instead of guessing."),
+    ("p", "The OECD/European Commission AI Literacy Framework (AILit, final version 2026) names four domains with 19 competences: "
+          "Engage with AI, Create with AI, Manage AI and Shape AI. Competence ENG-3 (“judge whether AI outputs should be accepted, revised "
+          "or rejected”) maps directly onto the log format: the <i>decision</i> does not determine the domain, the <i>reason</i> does, and a "
+          "fast acceptance with no reason is read as a missing ENG-3 signal, never as a grade."),
     ("bullets", [
         "<b>Zero PII by construction.</b> The input schema forbids unknown fields, a PII guard rejects any log whose text contains a name, "
         "contact detail, address, age or birth date, and the API has no per-pupil endpoint (asserted by a test that walks the OpenAPI schema).",
@@ -80,13 +108,13 @@ BLOCKS: list[tuple] = [
           f"configured in <font face='DejaVuMono'>config/thresholds.yaml</font>. The grounding validator checks that every evidence span equals the log text "
           f"at its offsets and that the rationale quotes only evidence; it passed on {p0(G['grounding_pass_rate'])} of golden and synthetic logs. "
           f"The FastAPI back end serves a bilingual (DE/EN) React dashboard from one process; it runs fully offline."),
-    ("img", FIG / "ui_1_overview_de.png", 118),
-    ("cap", "Class page (8A-2027, all weeks): a one-line class summary, four domain rows with their decision mix "
-            "(hatched = fewer than 5 logs, hidden) and next-lesson tips; the 19-competence strip, checks and pupil self-confidence "
-            "sit behind one “More” line. Four tabs in demo order: Class; How it decides (the four-step pipeline and one real decision "
-            "per case with its evidence); Check (test-set results, why logs were left to the teacher, the teacher check, the "
-            "transparency label); Upload. The same pipeline runs without the UI: python tasks.py classify &lt;file&gt; writes "
-            "per-log results, class summaries and the transparency label to disk."),
+    ("imgs", [FIG / "ui_en_1_domains.png", FIG / "ui_en_2_decision_two.png"], [96, 62]),
+    ("cap", "Left: the <i>Class</i> tab — four AILit domains as class totals (a cell with fewer than 5 logs shows a “&lt; 5” chip). "
+            "Right: <i>How it decides</i> — a real log whose reason fits two domains: the evidence words are highlighted, rules and model "
+            "disagree, so the log is left to the teacher with both candidates named. The dashboard has four tabs in demo order — Class, "
+            "How it decides, Check (test results, why logs were left to the teacher, the teacher check, the transparency label) and "
+            "Upload — in English or German. The same pipeline runs without the UI: <font face='DejaVuMono'>python tasks.py classify "
+            "&lt;file&gt;</font> writes per-log results, the k-anonymised class summary and the transparency label."),
     ("h1", "3  AI uncertainty"),
     ("p", f"<b>Evaluation design.</b> The model is trained on {CARD['n_logs_total']} synthetic, template-generated logs, so accuracy on that data is "
           f"inflated ({p0(S['selective_accuracy'])} in-sample). The headline numbers therefore come from a separate, hand-written golden set of "
@@ -102,7 +130,7 @@ BLOCKS: list[tuple] = [
                ["ECE, final ensemble", f"{G['ece_final_ensemble']:.3f}", ci_raw("ece_final_ensemble"), f"≤ {TARGET_ECE} ({'met' if ece_met else 'missed'})"],
                ["ECE, raw LR → calibrated LR", f"{G['ece_before_calibration_raw_lr']:.3f} → {G['ece_calibrated_lr']:.3f}", "—", "—"],
                ["Blind-acceptance precision / recall", f"{p0(G['blind_acceptance_precision'])} / {p0(G['blind_acceptance_recall'])}", "—", "—"]]),
-    ("imgs", [FIG / "reliability_diagram.png", FIG / "risk_coverage.png"], 82),
+    ("imgs", [FIG / "reliability_diagram.png", FIG / "risk_coverage.png"], 70),
     ("p", f"<b>Two kinds of uncertainty.</b> <i>Aleatoric</i> uncertainty is in the data: a reason such as “I tried a few prompts and it keeps making "
           f"nurses women, that’s biased” legitimately evidences both ENG-6 (bias) and SHA-2 (testing); the golden set stores a second acceptable "
           f"domain for such cases and the system raises AMBIGUOUS_MULTI_DOMAIN when the top two domains are within δ, or when the rules and the "
@@ -122,32 +150,52 @@ BLOCKS: list[tuple] = [
           f"the configured operating point is {p1(G['selective_accuracy'])} at {p1(G['coverage'])}. "
           f"<b>Pupil self-confidence is not model confidence.</b> The 1–5 self-rating is shown separately on the dashboard and never enters the model’s "
           f"confidence; it only strengthens the blind-acceptance flag."),
-    ("p", f"<b>Failure modes found on golden</b> ({len(fails)} wrong among {G['n_classified']} classified): all three are lexical collisions. "
-          "A German complaint that the translator turned “the teacher” into “die Lehrerin” (ENG-6) was pulled to MAN-3 by the word “automatisch”; "
-          "“it’s a personal reflection, a bot shouldn’t write about my feelings” (MAN-1) was read as CRE-3 because of “reflection”; and a suggestion "
-          "to add a break option to the feed (SHA-4) went to ENG-4 because of “feed”. Each points to a concrete fix (context-dependent cues, negative "
-          "cues) that must be validated on new teacher data, not on this golden set."),
+    ("p", f"<b>Failure modes found on golden</b> ({len(fails)} wrong among {G['n_classified']} classified) are all lexical collisions: "
+          "“automatisch” pulled a translator-bias complaint (ENG-6) to MAN-3, “reflection” pulled a privacy-of-feelings reason (MAN-1) to "
+          "CRE-3, and “feed” pulled a design suggestion (SHA-4) to ENG-4. Each points to context-dependent or negative cues, to be validated "
+          "on new teacher data rather than on this golden set."),
     ("h1", "4  Teacher-validation protocol"),
     ("p", "<b>Pre-deployment.</b> Two teachers independently label a stratified sample of 60 real, anonymised logs (15 per domain, including "
           "ambiguous ones) with a domain or “unclear”. Teacher–teacher Cohen’s κ is the ceiling; teacher–model κ is measured against the "
           "system’s output (abstentions count as “unclear”). Go-live requires teacher–model κ ≥ 0.6 and selective accuracy ≥ 80 % at coverage "
           "≥ 65 % on this sample; the calibrator is refitted on these labels before go-live."),
-    ("p", "<b>In use.</b> Every week the “Teacher validation” page offers a 10-item queue — 50 % abstained or low-confidence items, 50 % random — "
+    ("p", "<b>In use.</b> Every week the <i>Check</i> tab offers a 10-item queue — 50 % abstained or low-confidence items, 50 % random — "
           "shown only as reason, decision, tool and task under ephemeral item ids (never log ids). The page updates raw agreement and κ live and "
           "recommends an action: if κ falls below 0.6, raise τ by 0.05, review the cue lexicon and retrain; if teachers disagree with more than "
           "30 % of items two weeks in a row, the operator pauses the class view and retrains before it is used again. Teacher judgement always overrides the "
           "system; overrides are stored only as class-level counts (the implemented κ is tested against scikit-learn)."),
-    ("p", "<b>Governance.</b> A data protection impact assessment (GDPR Art. 35) precedes any pilot; processing follows data minimisation and "
-          "protection by design (Art. 5(1)(c), Art. 25): no identifiers, ISO-week timestamps only, raw logs held in memory, aggregates kept; "
-          "a 30-day retention limit for raw exports, a processor agreement with each school, and a contractual plus technical ban on use for "
-          "grading. The transparency label shown in the app discloses the automated system, method, data and limits (AI Act Art. 50) and "
-          "supports schools’ AI-literacy duties (Art. 4). Article references were checked against consolidated mirrors of the official texts."),
+    ("table4", [["Stage", "Who", "What", "Go / no-go rule"],
+                ["Before go-live", "2 teachers", "Label 60 stratified real logs; refit the calibrator on them", "teacher–model κ ≥ 0.6 and selective accuracy ≥ 80 % at coverage ≥ 65 %"],
+                ["Every week", "Class teacher", "Label the 10-item queue on the Check tab (keys 1–5)", "κ &lt; 0.6 → raise τ by 0.05, review cues, retrain"],
+                ["Two weeks running", "Operator", "Read disagreement counts (class level only)", "&gt; 30 % disagreement → pause the class view, retrain"],
+                ["Always", "Teacher", "Override any domain", "Teacher judgement wins; only counts are stored"]],
+     [28, 26, 62, 58]),
+    ("p", "<b>Governance.</b> A data protection impact assessment (GDPR Art. 35) precedes any pilot. Processing follows data "
+          "minimisation and protection by design (Art. 5(1)(c), Art. 25): no identifiers, ISO-week timestamps only, raw logs in memory, "
+          "aggregates kept, a 30-day limit for raw exports, a processor agreement per school and a contractual plus technical ban on "
+          "grading. The transparency label discloses the automated system, method, data and limits (AI Act Art. 50) and supports "
+          "schools’ AI-literacy duties (Art. 4)."),
     ("h1", "5  Limitations and next steps"),
-    ("p", "All training data is synthetic and the golden set, though held out and differently styled, was written by the same author. The German "
-          "text has not been reviewed by a native-speaker teacher, the system has not yet been used by real teachers, and each reason gets one primary "
-          "(plus one alternative) domain although real reasoning is often richer. Next: a 4-week pilot with two classes per grade band, the "
-          "pre-deployment protocol above, native-speaker review of the lexicon, recalibration on teacher labels, and a comparison against a "
-          "multilingual sentence-embedding model (planned; the USE_EMBEDDINGS switch is reserved but not implemented in this build)."),
+    ("p", "All training data is synthetic, and the golden set, though held out and differently styled, was written by the same author. "
+          "The German text has not been reviewed by a native-speaker teacher and no real class has used the system yet. Next: a 4-week pilot "
+          "with two classes per grade band under the protocol above, native-speaker review of the lexicon, recalibration on teacher labels, "
+          "and a comparison against a multilingual sentence-embedding model (the USE_EMBEDDINGS switch is reserved, not implemented)."),
+    ("h1", "6  Deliverables and how each is checked"),
+    ("table4", [["Brief asks for", "Delivered", "Checked by"],
+                ["≥ 120 synthetic anonymised logs incl. ambiguous and blind-acceptance cases",
+                 f"{EDGE['n']} logs (seed 2027): {EDGE['ambiguous']} ambiguous, {EDGE['blind']} blind acceptances, {EDGE['other']} other edge cases",
+                 "test_synthetic (schema, determinism, edge-case mix)"],
+                ["Runnable four-domain classifier", "Rules + calibrated LR with abstention; web app and <font face='DejaVuMono'>tasks.py classify</font>",
+                 "golden regression tests; clean-room install from the zip"],
+                ["Transparency-label generator", "EU AI Act Art. 50 label per system and per class view; JSON + DE/EN Markdown",
+                 "test_transparency; Check tab download"],
+                ["Clickable class-level UI with next-lesson tips", "Four tabs, k = 5 suppression, up to 3 tips citing the class signal and n",
+                 "Playwright smoke + axe WCAG 2.2 AA scans"],
+                [f"≥ 15 automated tests (schema, grounding, abstention)", f"{N_TESTS} pytest cases incl. golden fixtures",
+                 "<font face='DejaVuMono'>make test</font>"],
+                ["3–4-page report, 5–7 slides, 10-minute demo", "This report; 7-slide deck; live and video demo scripts",
+                 "page count enforced at build; every number checked against metrics.json"]],
+     [56, 68, 50]),
 ]
 
 
@@ -174,8 +222,8 @@ def to_md() -> str:
             out.append(f"_{b[1]}_\n")
         elif k == "imgs":
             out.append(" ".join(f"![]({Path('..') / 'figures' / p.name})" for p in b[1]) + "\n")
-        elif k == "table":
-            rows = b[1]
+        elif k in ("table", "table4"):
+            rows = [[strip(c) for c in r] for r in b[1]]
             out.append("| " + " | ".join(rows[0]) + " |\n|" + "---|" * len(rows[0]) + "\n" +
                        "\n".join("| " + " | ".join(r) + " |" for r in rows[1:]) + "\n")
     return "\n".join(out).replace("/", "/")
@@ -199,7 +247,7 @@ def build_pdf(path: Path, body_size: float = 11) -> int:
     muted = colors.HexColor("#5b6678")
     body = ParagraphStyle("body", fontName="DejaVu", fontSize=body_size, leading=body_size * 1.32, textColor=ink,
                           alignment=TA_LEFT, spaceAfter=4.2)
-    h1 = ParagraphStyle("h1", parent=body, fontName="DejaVu-Bold", fontSize=body_size + 2, leading=(body_size + 2) * 1.25,
+    h1 = ParagraphStyle("h1", parent=body, fontName="DejaVu-Bold", textColor=colors.HexColor("#0f5257"), fontSize=body_size + 2, leading=(body_size + 2) * 1.25,
                         spaceBefore=7, spaceAfter=3)
     title = ParagraphStyle("t", parent=body, fontName="DejaVu-Bold", fontSize=body_size + 5.5, leading=(body_size + 5.5) * 1.18, spaceAfter=3)
     meta = ParagraphStyle("m", parent=body, fontSize=body_size - 2.5, textColor=muted, spaceAfter=6)
@@ -228,14 +276,23 @@ def build_pdf(path: Path, body_size: float = 11) -> int:
             story += [img, Spacer(1, 3)]
         elif k == "imgs":
             cells = []
-            for p in b[1]:
+            widths = b[2] if isinstance(b[2], list) else [b[2]] * len(b[1])
+            for p, wmm in zip(b[1], widths):
                 img = Image(str(p))
-                w = b[2] * mm
+                w = wmm * mm
                 img.drawHeight, img.drawWidth = w * img.imageHeight / img.imageWidth, w
                 cells.append(img)
-            tb = Table([cells], colWidths=[(b[2] + 4) * mm] * len(cells))
+            tb = Table([cells], colWidths=[(w + 2) * mm for w in widths])
             tb.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0)]))
             story += [tb, Spacer(1, 2)]
+        elif k == "table4":
+            data = [[Paragraph(f"<b>{c}</b>" if i == 0 else c, cell) for c in r] for i, r in enumerate(b[1])]
+            tb = Table(data, colWidths=[w * mm for w in b[2]])
+            tb.setStyle(TableStyle([
+                ("LINEBELOW", (0, 0), (-1, 0), 0.9, ink), ("LINEBELOW", (0, 1), (-1, -1), 0.3, colors.HexColor("#d5dae1")),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("TOPPADDING", (0, 0), (-1, -1), 2.2), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.2), ("LEFTPADDING", (0, 0), (-1, -1), 2)]))
+            story += [KeepTogether(tb), Spacer(1, 4)]
         elif k == "table":
             data = [[Paragraph(f"<b>{c}</b>" if i == 0 else c, cell) for c in r] for i, r in enumerate(b[1])]
             tb = Table(data, colWidths=[70 * mm, 30 * mm, 36 * mm, 38 * mm])
@@ -259,18 +316,8 @@ def build_pdf(path: Path, body_size: float = 11) -> int:
     return len(PdfReader(str(path)).pages)
 
 
-def count_tests() -> int:
-    """Number of collected pytest cases (parametrised cases included)."""
-    import re
-    import subprocess
-    out = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:warnings"], cwd=ROOT / "backend",
-                         capture_output=True, text=True).stdout
-    m = re.search(r"(\d+) tests? collected", out)
-    return int(m.group(1)) if m else 0
-
-
 def build_demo_script() -> None:
-    tpl = (ROOT / "docs" / "demo" / "DEMO_SCRIPT.template.md").read_text(encoding="utf-8")
+    """Fill the live demo script and the video script from metrics.json (same values in both)."""
     import csv
     with open(ROOT / "docs" / "demo" / "demo_upload.csv", encoding="utf-8") as fh:
         n_upload = sum(1 for _ in csv.DictReader(fh))
@@ -278,12 +325,15 @@ def build_demo_script() -> None:
         "upload_total": n_upload, "pii_recall": p0(M["pii"]["recall"]), "pii_attacks": M["pii"]["n_attacks"],
         "pii_fp": p0(M["pii"]["false_positive_rate"]), "coverage": p0(G["coverage"]), "selacc": p0(G["selective_accuracy"]),
         "ece": f"{G['ece_final_ensemble']:.3f}", "ece_status": "meeting" if ece_met else "just missing", "ece_target": TARGET_ECE,
-        "n_tests": count_tests(),
+        "n_tests": N_TESTS, "n_golden": G["n_logs"], "tau": T["tau"], "delta": T["delta"],
     }
-    out = tpl
-    for k, v in vals.items():
-        out = out.replace("{" + k + "}", str(v))
-    (ROOT / "docs" / "demo" / "DEMO_SCRIPT.md").write_text(out, encoding="utf-8", newline="\n")
+    for name in ("DEMO_SCRIPT", "DEMO_VIDEO_SCRIPT"):
+        out = (ROOT / "docs" / "demo" / f"{name}.template.md").read_text(encoding="utf-8")
+        for k, v in vals.items():
+            out = out.replace("{" + k + "}", str(v))
+        left = [w for w in ("{" + k + "}" for k in vals) if w in out]
+        assert not left and "{" not in out.replace("{file", ""), f"{name}: unfilled placeholder"
+        (ROOT / "docs" / "demo" / f"{name}.md").write_text(out, encoding="utf-8", newline="\n")
 
 
 def update_readme() -> None:

@@ -290,3 +290,22 @@ Plan: `docs/FINAL_PASS_PLAN.md` (approved: full plan, "grey page, one accent").
   *Deutsch* would. "product site at / links into the dashboard" now expects the English dashboard heading, because that
   is the new default. Added: "opens in English; the top-right button switches to German and the choice is kept" and
   "product site switches to German top right, and the dashboard follows"; the site a11y scan now covers EN and DE.
+
+## Phase 13 — Documentation, demo video script, readability pass (2026-12-20)
+- **D13.1 "< 5" readable.** The hidden-cell chip has no texture: light grey, dashed edge, dark text. Bar lists keep an
+  empty track for a hidden row; the chip alone says why.
+- **D13.2 Larger text.** Tailwind xs/sm/base moved one step up (13/15/17 px), every arbitrary size +1 px, chart labels
+  14 px, product site +1 px. The header keeps one row from 1280 px (nav padding and gaps tightened); between 1024 and
+  1280 px the class/week picker moves to a second row. Checked: no horizontal overflow at 390 px on any page, EN and DE.
+- **D13.3 Simpler detail.** The 19-cell strip with squared-paper cells became four named bar lists (one per domain, one
+  shared scale), in the same bar style as every other list. "No check" is the one teal row. Footnote removed.
+- **D13.4 ECE on screen.** The dashboard and slide show ECE with "lower is better · 0 is perfect" instead of an orange
+  "missed" line, which read as a product failure for a 0.005 gap. The target and its outcome stay in README, report
+  table and speaker notes, so nothing is hidden.
+- **D13.5 Transparency label as a scorecard.** Header with system and version, three icon tiles (how it decides, what
+  it is for, who stays in charge), one red "Never use it for" line, inputs read / never read as chips. Technical
+  details, limits and legal notes moved behind "More" as spec tiles and two lists. Same fields, nothing dropped.
+- **D13.6 One line per chart.** Dashboard and report figures drop the comparison series (raw LR, synthetic
+  in-sample); a one-sentence takeaway under each dashboard chart, checked against the golden bins. The raw-LR ECE
+  stays in the report table.
+- **D13.7 Tests.** No test edited in this phase.

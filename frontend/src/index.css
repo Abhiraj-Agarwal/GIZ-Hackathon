@@ -23,7 +23,7 @@ html { background: var(--ground); }
 body {
   background: var(--ground); color: var(--ink);
   font-family: "Urbanist Variable", Urbanist, system-ui, sans-serif;
-  font-size: 16px; line-height: 1.5; font-weight: 450;
+  font-size: 17px; line-height: 1.55; font-weight: 450;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
 h1, h2, h3, h4 { font-weight: 550; letter-spacing: -0.015em; }
@@ -43,7 +43,7 @@ h1, h2, h3, h4 { font-weight: 550; letter-spacing: -0.015em; }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
     height: 42px; padding: 0 1.1rem; border-radius: 8px; border: 1px solid transparent;
-    font-weight: 600; font-size: 15px; line-height: 1; white-space: nowrap;
+    font-weight: 600; font-size: 16px; line-height: 1; white-space: nowrap;
     transition: background-color 160ms var(--ease), border-color 160ms var(--ease), transform 120ms var(--ease), box-shadow 160ms var(--ease);
   }
   .btn:active:not(:disabled) { transform: translateY(1px) scale(.985); }
@@ -52,18 +52,18 @@ h1, h2, h3, h4 { font-weight: 550; letter-spacing: -0.015em; }
   .btn-primary:hover:not(:disabled) { background: color-mix(in oklab, var(--accent) 86%, var(--ink)); }
   .btn-secondary { background: transparent; color: var(--ink); border-color: color-mix(in oklab, var(--ink) 16%, transparent); }
   .btn-secondary:hover:not(:disabled) { background: color-mix(in oklab, var(--accent) 6%, transparent); border-color: color-mix(in oklab, var(--ink) 30%, transparent); }
-  .btn-sm { height: 36px; padding: 0 .8rem; font-size: 14px; }
+  .btn-sm { height: 38px; padding: 0 .85rem; font-size: 15px; }
   @media (max-width: 639px) { .btn, .btn-sm, .field { min-height: 44px; } }
 
   .chip {
     display: inline-flex; align-items: center; gap: .375rem; height: 26px; padding: 0 .6rem;
-    border-radius: 999px; font-size: 13px; font-weight: 500; white-space: nowrap;
+    border-radius: 999px; font-size: 14px; font-weight: 500; white-space: nowrap;
     background: color-mix(in oklab, var(--ink) 6%, var(--paper)); color: var(--ink);
   }
 
   .field {
     height: 38px; border-radius: 8px; border: 1px solid color-mix(in oklab, var(--ink) 16%, transparent);
-    background: var(--paper); padding: 0 2rem 0 .7rem; font-size: 15px; font-weight: 550; color: var(--ink);
+    background: var(--paper); padding: 0 2rem 0 .7rem; font-size: 16px; font-weight: 550; color: var(--ink);
     transition: border-color 160ms var(--ease);
   }
   .field:hover { border-color: color-mix(in oklab, var(--ink) 32%, transparent); }
@@ -92,6 +92,11 @@ h1, h2, h3, h4 { font-weight: 550; letter-spacing: -0.015em; }
 .hatch {
   background-image: repeating-linear-gradient(135deg, #aab1bb 0 1.5px, transparent 1.5px 6px);
   background-color: #eceef1;
+}
+/* The "< 5" mark carries text, so it gets no texture: a plain chip with a dashed edge, dark text on light grey. */
+.hidden-chip {
+  background-color: #eceef1;
+  border: 1px dashed #8f96a1;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -89,7 +89,7 @@ def site_text(path: Path) -> str:
 
 def texts():
     for rel in ("README.md", "docs/report/report.md", "docs/slides/slides_outline.md", "docs/demo/DEMO_SCRIPT.md",
-                "docs/UI_GUIDE.md"):
+                "docs/demo/DEMO_VIDEO_SCRIPT.md", "docs/UI_GUIDE.md"):
         p = ROOT / rel
         if p.exists():
             yield rel, p.read_text(encoding="utf-8")

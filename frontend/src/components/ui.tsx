@@ -51,7 +51,7 @@ export class PageBoundary extends Component<{ children: ReactNode; title: string
     if (!this.state.error) return this.props.children;
     return (
       <div role="alert" className="py-10">
-        <p className="text-[17px] text-ink-900">{this.props.title}</p>
+        <p className="text-[18px] text-ink-900">{this.props.title}</p>
         <p className="mt-1 font-mono text-xs text-ink-500">{this.state.error.message}</p>
         <button onClick={() => window.location.reload()} className="btn btn-secondary mt-5">
           <RotateCcw className="h-4 w-4" aria-hidden /> {this.props.action}
@@ -107,7 +107,7 @@ export function Interp({ text, values }: { text: string; values: Record<string, 
  */
 export const InControl = createContext(false);
 
-/** Hidden-for-privacy marker: hatched; alone it is a small button whose tooltip also opens on keyboard focus. */
+/** Hidden-for-privacy marker: a plain dashed chip (no texture behind the text); alone it is a small button whose tooltip also opens on keyboard focus. */
 export function SuppressedMark({ className = "", label }: { className?: string; label?: string }) {
   const { t } = useI18n();
   const { health } = useAppState();
@@ -115,7 +115,7 @@ export function SuppressedMark({ className = "", label }: { className?: string; 
   const k = health?.k_min_group ?? 5;
   const tip = t("common.suppressedTip", { k });
   const visible = label ?? `< ${k}`;
-  const cls = `relative inline-flex items-center whitespace-nowrap rounded-[5px] hatch px-1.5 py-px text-xs font-semibold text-ink-700 ${className}`;
+  const cls = `relative inline-flex items-center whitespace-nowrap rounded-[5px] hidden-chip px-1.5 py-px text-xs font-semibold text-ink-900 ${className}`;
   if (inControl) {
     return <span className={cls}><span aria-hidden>{visible}</span><span className="sr-only">{t("common.suppressedSr", { k })}</span></span>;
   }
@@ -137,16 +137,16 @@ export function Tip({ children, w = "w-56", id }: { children: ReactNode; w?: str
   );
 }
 
-export function CountValue({ cell, className = "" }: { cell: CountCell | undefined; className?: string }) {
+export function CountValue({ cell, className = "", chipClass = "" }: { cell: CountCell | undefined; className?: string; chipClass?: string }) {
   if (!cell) return <span className={className}>–</span>;
-  if (isSuppressed(cell)) return <SuppressedMark className={className} />;
+  if (isSuppressed(cell)) return <SuppressedMark className={`${className} ${chipClass}`} />;
   return <span className={`num ${className}`}>{cell.n}</span>;
 }
 
-export function RateValue({ cell, className = "" }: { cell: RateCell | undefined; className?: string }) {
+export function RateValue({ cell, className = "", chipClass = "" }: { cell: RateCell | undefined; className?: string; chipClass?: string }) {
   const { lang } = useI18n();
   if (!cell) return <span>–</span>;
-  if (isSuppressed(cell)) return <SuppressedMark className={className} />;
+  if (isSuppressed(cell)) return <SuppressedMark className={`${className} ${chipClass}`} />;
   return <span className={`num ${className}`}>{new Intl.NumberFormat(lang === "de" ? "de-DE" : "en-GB", { style: "percent", maximumFractionDigits: 0 }).format(cell.value)}</span>;
 }
 
@@ -154,7 +154,7 @@ export function SectionTitle({ children, hint, id, action }: { children: ReactNo
   return (
     <div className="mb-5 flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
       <div className="min-w-0">
-        <h2 id={id} className="text-[19px] font-semibold leading-snug tracking-[-0.015em] text-ink-900">{children}</h2>
+        <h2 id={id} className="text-[20px] font-semibold leading-snug tracking-[-0.015em] text-ink-900">{children}</h2>
         {hint && <p className="mt-1 max-w-prose text-sm leading-relaxed text-ink-500">{hint}</p>}
       </div>
       {action}
@@ -170,7 +170,7 @@ export function PageHeader({ title, lead, children }: { title: string; lead?: Re
     <header className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
       <div className="min-w-0">
         <h1 className="display text-[2rem] font-normal text-ink-900 sm:text-[2.5rem]">{title}</h1>
-        {lead && <div className="mt-3 max-w-[64ch] text-[16px] leading-relaxed text-ink-500">{lead}</div>}
+        {lead && <div className="mt-3 max-w-[64ch] text-[17px] leading-relaxed text-ink-500">{lead}</div>}
       </div>
       {children}
     </header>
@@ -188,19 +188,23 @@ export function Stat({ label, children, foot, className = "" }: { label: ReactNo
   );
 }
 
-/** Horizontal count bars: neutral ink, hatched when hidden, value printed at the end. */
-export function HBars({ rows, labelW = "10.5rem" }: { rows: { key: string; label: string; cell: CountCell }[]; labelW?: string }) {
-  const max = Math.max(1, ...rows.map((r) => (isSuppressed(r.cell) ? 0 : r.cell.n)));
+/**
+ * Horizontal count bars: neutral ink, the value printed at the end; a hidden row keeps an empty track and the "< 5" chip.
+ * `accent` marks the one row to look at in teal; `max` shares one scale across several lists.
+ */
+export function HBars({ rows, labelW = "10.5rem", barW = "1fr", max, accent }: {
+  rows: { key: string; label: string; cell: CountCell }[]; labelW?: string; barW?: string; max?: number; accent?: string;
+}) {
+  const top = max ?? Math.max(1, ...rows.map((r) => (isSuppressed(r.cell) ? 0 : r.cell.n)));
   return (
-    <ul className="space-y-2.5">
+    <ul className="space-y-3">
       {rows.map((r) => (
-        <li key={r.key} className="grid items-center gap-3 text-sm" style={{ gridTemplateColumns: `${labelW} 1fr 2.75rem` }}>
-          <span className="text-ink-700">{r.label}</span>
-          <span className="h-1.5 rounded-full bg-ink-100">
-            {!isSuppressed(r.cell) && <span className="block h-1.5 rounded-full bg-ink-900" style={{ width: `${(r.cell.n / max) * 100}%` }} />}
-            {isSuppressed(r.cell) && <span className="hatch block h-1.5 w-full rounded-full" />}
+        <li key={r.key} className="grid items-center gap-3 text-sm" style={{ gridTemplateColumns: `${labelW} ${barW} 3rem` }}>
+          <span className={r.key === accent ? "font-semibold text-accent" : "text-ink-700"}>{r.label}</span>
+          <span className="h-2 rounded-full bg-ink-100">
+            {!isSuppressed(r.cell) && <span className={`block h-2 rounded-full ${r.key === accent ? "bg-accent" : "bg-ink-700"}`} style={{ width: `${(r.cell.n / top) * 100}%` }} />}
           </span>
-          <CountValue cell={r.cell} className="text-right font-semibold text-ink-900" />
+          <CountValue cell={r.cell} className={`text-right font-semibold ${r.key === accent ? "text-accent" : "text-ink-900"}`} />
         </li>
       ))}
     </ul>

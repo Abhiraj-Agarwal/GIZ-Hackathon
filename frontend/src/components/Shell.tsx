@@ -63,7 +63,7 @@ function Tabs() {
       {NAV.map(({ to, key }) => (
         <NavLink key={to} to={to} end={to === "/"}
           className={({ isActive }) =>
-            `flex min-h-[44px] flex-auto items-center justify-center whitespace-nowrap rounded-sm px-2.5 text-[15px] transition-colors duration-150 sm:px-3.5 lg:min-h-[40px] lg:flex-none ${
+            `flex min-h-[44px] flex-auto items-center justify-center whitespace-nowrap rounded-sm px-1.5 text-[15px] transition-colors duration-150 sm:px-3.5 sm:text-[16px] xl:px-3 lg:min-h-[40px] lg:flex-none ${
               isActive ? "bg-paper font-semibold text-ink-900" : "text-ink-500 hover:text-ink-900"}`}>
           {t(key)}
         </NavLink>
@@ -82,15 +82,15 @@ export function Shell({ children }: { children: ReactNode }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-sm focus:bg-paper focus:px-3 focus:py-2 focus:shadow-lg">
         {t("common.skip")}
       </a>
-      <header className="mx-auto flex max-w-[1088px] flex-wrap items-center gap-x-5 gap-y-3 xl:gap-x-7 px-4 py-4 sm:px-6">
-        <a href="/" className="order-1 flex min-h-[44px] items-center gap-2.5 text-[17px] font-semibold tracking-[-0.01em] text-ink-900">
+      <header className="mx-auto flex max-w-[1088px] flex-wrap items-center gap-x-5 gap-y-3 px-4 py-4 sm:px-6">
+        <a href="/" className="order-1 flex min-h-[44px] items-center gap-2.5 text-[18px] font-semibold tracking-[-0.01em] text-ink-900">
           <Mark className="h-6 w-6" />{t("app.short")}<span className="sr-only"> ({t("nav.site")})</span>
         </a>
         <Tabs />
         {/* Upload does not depend on class or week, so the picker steps aside there (it keeps its space on desktop). */}
-        <div className={`order-3 w-full lg:ml-auto lg:w-auto ${pathname === "/upload" ? "hidden lg:invisible lg:block" : ""}`}><ClassWeekPicker /></div>
+        <div className={`order-3 w-full lg:order-4 xl:order-3 xl:ml-auto xl:w-auto ${pathname === "/upload" ? "hidden xl:invisible xl:block" : ""}`}><ClassWeekPicker /></div>
         <button type="button" onClick={() => setLang(lang === "de" ? "en" : "de")} aria-label={t("lang.switchLabel")}
-          lang={lang === "de" ? "en" : "de"} className="btn btn-secondary btn-sm order-2 ml-auto gap-1.5 lg:order-4 lg:ml-0">
+          lang={lang === "de" ? "en" : "de"} className="btn btn-secondary btn-sm order-2 ml-auto gap-1.5 lg:order-3 xl:order-4 xl:ml-0">
           <Globe className="h-4 w-4" aria-hidden />{t("lang.switch")}
         </button>
       </header>
