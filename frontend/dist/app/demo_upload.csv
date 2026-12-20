@@ -1,0 +1,19 @@
+log_id,class_code,grade_band,subject,task_type,ai_tool_type,ai_output_excerpt,decision,reason,self_confidence,decision_time_bucket,edit_ratio,verification_actions,iso_week,lang
+4214a930-8a1b-5121-81a4-3e3f0a65bd99,7B-2027,7-8,Geschichte,research,chatbot,Die Weimarer Republik endete 1935.,reject,"Ich habe im Geschichtsbuch nachgeschaut, das Jahr war falsch, also abgelehnt.",4,1-5min,,checked_source,2026-W51,de
+10475fa5-3c12-59ef-b602-502bcca0279c,7B-2027,7-8,Biologie,homework_check,search_summary,Summary: mitochondria store DNA only.,change,"Most of it was fine but the fact about DNA did not match the textbook, so I corrected it.",3,1-5min,0.3,checked_source,2026-W51,en
+a79408e1-05ce-5ab4-8632-63472c0dc47d,7B-2027,7-8,Deutsch,essay,chatbot,Here is a full opinion essay on school uniforms.,reject,"Das ist meine Meinungserörterung, die soll keine KI schreiben.",5,10-60s,,,2026-W51,de
+022f9f37-f1fa-5fde-b3e5-776e379c5685,7B-2027,7-8,Kunst,image_creation,image_generator,[image: six portraits of scientists],reject,"I tested the generator with 8 prompts and it only showed male scientists, it fails my test.",4,>5min,,tested_prompts,2026-W51,en
+ea03a59d-d245-5a04-9ba4-cf192863bd7a,7B-2027,7-8,Englisch,translation,translator,The doctor said he is busy.,change,"The translator is better for this than the chatbot, so I switched and fixed the gender.",3,1-5min,0.2,compared_tools,2026-W51,en
+d41ef2bd-c443-5218-a06b-4d58804ec409,7B-2027,7-8,Ethik,recommendation_feed,recommender,Up next: 15 more videos like this one.,reject,"Mein Feed zeigt immer nur dieselbe Seite, ich habe selbst nach anderen Meinungen gesucht.",4,1-5min,,,2026-W51,de
+d7386f92-de6e-59a9-ad88-97ffb6196e41,7B-2027,7-8,Kunst,presentation,image_generator,[image: poster draft],change,I combined the AI sketch with my own drawing to make a prototype of our poster.,4,>5min,0.6,,2026-W51,en
+5fc90028-c1d9-5f56-8196-f2139398c55e,7B-2027,7-8,Informatik,coding,code_assistant,def mean(xs): return sum(xs)/len(xs),accept,"Ich habe die KI den langweiligen Grundcode schreiben lassen, die Logik plane ich selbst.",3,1-5min,,,2026-W51,de
+0a6a736a-7cb0-5ab6-b304-bce419d4fe4a,7B-2027,7-8,Mathe,homework_check,chatbot,The answer is 42.,accept,,5,<10s,,,2026-W51,en
+88d7e9db-7f62-5a4a-93bc-e2431037aff1,7B-2027,7-8,Mathe,homework_check,chatbot,Die Lösung ist x = 7.,accept,passt,5,<10s,,none,2026-W51,de
+d8748285-5584-5d93-baf1-e16b2f8db7dc,7B-2027,7-8,Englisch,homework_check,translator,Translated paragraph about volcanoes.,accept,looks good,4,<10s,,,2026-W51,en
+5de596fc-b37d-56b5-b056-410d921e3cee,7B-2027,7-8,Geschichte,research,search_summary,KI-Übersicht: Napoleon wurde 1769 geboren.,accept,sieht gut aus,5,<10s,,,2026-W51,de
+bb8eb906-cff6-5682-a790-d36110892b63,7B-2027,7-8,Deutsch,essay,chatbot,A summary of the novel in five points.,accept,ok,4,<10s,,,2026-W51,en
+ff5e50cb-1a61-5411-88fb-1b62d235850d,7B-2027,7-8,Biologie,research,chatbot,Bees communicate by dancing.,accept,"Ich habe es mit dem Lexikon verglichen, die Fakten stimmten.",3,1-5min,,checked_source,2026-W51,de
+223b6a52-fc0e-5e51-bdf3-0fc57e4d5ed8,7B-2027,7-8,Sonstiges,research,chatbot,This app recommends products for adults.,reject,I read the info page: it is made for adults and only trained on data until 2023.,4,1-5min,,checked_source,2026-W51,en
+73da352c-783a-5414-9ada-7d58368f571e,7B-2027,7-8,Ethik,essay,chatbot,Here is a fake review you can post.,reject,Eine gefälschte Bewertung zu schreiben ist unehrlich und unfair.,5,10-60s,,,2026-W51,de
+0e4683a4-0264-5c1e-97ad-39a12e6846fc,7B-2027,7-8,Deutsch,essay,chatbot,Here is your text.,reject,mein Freund Jonas hat gesagt das stimmt nicht,3,10-60s,,,2026-W51,de
+11741ad4-a9cd-5734-9592-df0f3557e32f,7B-2027,7-8,Mathe,homework_check,chatbot,The result is 12.,change,send it to mia.k2013@gmail.com please,3,10-60s,0.2,,2026-W51,en

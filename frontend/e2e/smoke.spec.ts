@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-test("overview loads, domain card opens drawer, suppression is visible", async ({ page }) => {
+test("class page loads, domain row opens drawer, suppression is visible", async ({ page }) => {
   await page.goto("/app/");
-  await expect(page.getByText("Klassenansicht – keine Einzelbewertung von Schüler:innen")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Klassenübersicht" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Klasse 8A-2027", level: 1 })).toBeVisible();
+  await expect(page.getByText("Nur Klassensummen.", { exact: false })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nächste Stunde" })).toBeVisible();
   await page.getByRole("button", { name: /Details zu Mit KI interagieren/ }).click();
   const drawer = page.getByRole("dialog");
   await expect(drawer).toBeVisible();
@@ -17,42 +18,51 @@ test("overview loads, domain card opens drawer, suppression is visible", async (
   await expect(page.getByLabel(/Weniger als 5 Einträge/).first()).toBeVisible();
 });
 
-test("language toggle and every page renders", async ({ page }) => {
+test("language toggle, every page renders, old pages redirect", async ({ page }) => {
   await page.goto("/app/");
   await page.getByRole("button", { name: "Switch language to English" }).click();
-  await expect(page.getByText("Class view – no individual grading of pupils")).toBeVisible();
-  for (const [path, heading] of [["/app/tips", "Next lesson"], ["/app/uncertainty", "Uncertainty"], ["/app/validation", "Teacher validation"],
-    ["/app/transparency", "Transparency"], ["/app/upload", "Upload data"]] as const) {
+  await expect(page.getByRole("heading", { name: "Class 8A-2027", level: 1 })).toBeVisible();
+  for (const [path, heading] of [["/app/decides", "How it decides"], ["/app/upload", "Upload logs"]] as const) {
     await page.goto(path);
     await expect(page.getByRole("heading", { name: heading, level: 1 })).toBeVisible();
   }
+  await page.goto("/app/tips");
+  await expect(page).toHaveURL(/\/app\/?$/);
+  await page.goto("/app/validation");
+  await expect(page).toHaveURL(/\/app\/decides$/);
 });
 
 test("teacher validation updates kappa", async ({ page }) => {
-  await page.goto("/app/validation");
-  await page.getByRole("button", { name: /Warteschlange mit 10/ }).click();
+  await page.goto("/app/decides");
+  await page.getByRole("button", { name: "10 Protokolle zuordnen" }).click();
   for (let i = 1; i <= 5; i++) {
     await expect(page.getByText(`${i} von 10`)).toBeVisible();
     await page.keyboard.press("1");
   }
   await expect(page.getByText("6 von 10")).toBeVisible();
-  await expect(page.getByText("Einträge bewertet").locator("xpath=following-sibling::dd[1]")).toHaveText("5");
+  await expect(page.getByText("nach 5 Protokollen", { exact: false })).toBeVisible();
 });
 
 test("upload rejects the two PII rows", async ({ page }) => {
   await page.goto("/app/upload");
   await page.setInputFiles('input[type="file"]', "../docs/demo/demo_upload.csv");
   await expect(page.getByText("wegen personenbezogener Daten verworfen")).toBeVisible();
-  await expect(page.locator(".num", { hasText: /^2$/ }).first()).toBeVisible();
+  await expect(page.locator("dd.num", { hasText: /^2$/ }).first()).toBeVisible();
+});
+
+test("demo file button uploads the bundled demo file", async ({ page }) => {
+  await page.goto("/app/upload");
+  await page.getByRole("button", { name: "Demo-Datei testen" }).click();
+  await expect(page.getByText("wegen personenbezogener Daten verworfen")).toBeVisible();
 });
 
 test("product site at / links into the dashboard", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "AI literacy dashboard for teachers", level: 1 })).toBeVisible();
-  await page.locator(".hero").getByRole("link", { name: "Open the dashboard" }).click();
-  await expect(page).toHaveURL(/\/app\/$/);
-  await expect(page.getByRole("heading", { name: "Klassenübersicht", level: 1 })).toBeVisible();
-  // old dashboard bookmarks are redirected under /app
+  await page.locator("main").getByRole("link", { name: "Open the dashboard" }).click();
+  await expect(page).toHaveURL(/\/app\/?$/);
+  await expect(page.getByRole("heading", { name: "Klasse 8A-2027", level: 1 })).toBeVisible();
+  // old dashboard bookmarks are redirected under /app, then to the merged page
   await page.goto("/tips");
-  await expect(page).toHaveURL(/\/app\/tips$/);
+  await expect(page).toHaveURL(/\/app\/?$/);
 });

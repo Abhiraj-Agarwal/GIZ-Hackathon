@@ -170,3 +170,20 @@ Every non-obvious choice and the reason for it. Newest sections are appended at 
 - **D8.6 Site content.** All mock data on the site was produced by running the real classifier on the synthetic 8A
   logs and the demo upload (the upload mock's 1 e-mail + 1 name drop was verified with the PII guard). The contact
   address is a stand-in on `.example`; the canonical domain is still to be set.
+
+## Phase 9 — Simplified UI (one job per screen)
+
+- **D9.1 Three pages instead of six.** `/app/` (Class) merges Class overview and Next lesson; `/app/decides`
+  (How it decides) merges Uncertainty, Teacher validation and Transparency; `/app/upload` stays. Old URLs redirect
+  in the router (`/app/tips` → `/app/`, `/app/uncertainty|validation|transparency` → `/app/decides`). The sidebar and
+  the black banner are gone: three top tabs, one paper sheet per page, sections split by one rule, no cards.
+  Secondary detail (competence strip, checks, confidence table, calibration charts, example, transparency label)
+  sits behind one "More" disclosure each. No number, metric or suppression rule changed; the k=5 hatching is kept.
+- **D9.2 Product site.** One plain column, one button, a real screenshot of the dashboard (`site/dashboard.png`)
+  instead of the HTML mocks, no scroll-driven or letter animation. Claims unchanged; `check_numbers.py` passes.
+- **D9.3 Demo file.** `frontend/public/demo_upload.csv` is a copy of `docs/demo/demo_upload.csv` (synthetic, two
+  fake-PII rows that the guard drops) so the Upload page can offer "Try the demo file" without a backend change.
+- **D9.4 Test changes (not weakened).** Smoke specs follow the new routes and labels: the KPI banner text, the six
+  page headings and the validation/κ check now target the merged pages; the redirect assertions accept `/app` with or
+  without a trailing slash (router `Navigate` to `/` under basename `/app`). One test was added for the demo-file
+  button. All 6 pass (`npx playwright test e2e/smoke.spec.ts`). `docs/figures/ui_*.png` were not regenerated.

@@ -49,7 +49,27 @@ export function ErrorBlock({ error, onRetry }: { error: Error; onRetry?: () => v
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <div className="kariert rounded-md border border-dashed border-ink-300 px-4 py-10 text-center text-ink-500">{children}</div>;
+  return <div className="py-6 text-ink-500">{children}</div>;
+}
+
+/** Secondary detail, closed by default: one teal line with a +/– marker. */
+export function More({ label, children, className = "" }: { label: ReactNode; children: ReactNode; className?: string }) {
+  // Children mount on first open, so charts measure their real width.
+  const [seen, setSeen] = useState(false);
+  return (
+    <details className={`more border-t border-[color:var(--rule)] ${className}`} onToggle={(e) => { if ((e.target as HTMLDetailsElement).open) setSeen(true); }}>
+      <summary className="flex min-h-[52px] cursor-pointer list-none items-center gap-2.5 font-semibold text-accent [&::-webkit-details-marker]:hidden">
+        <span className="more-mark w-[1ch] font-mono" aria-hidden />{label}
+      </summary>
+      <div className="pb-8 pt-3">{seen ? children : null}</div>
+    </details>
+  );
+}
+
+/** A translated sentence with React nodes in its {placeholders}. */
+export function Interp({ text, values }: { text: string; values: Record<string, ReactNode> }) {
+  const parts = text.split(/(\{\w+\})/);
+  return <>{parts.map((p, i) => { const m = p.match(/^\{(\w+)\}$/); return <span key={i}>{m && m[1] in values ? values[m[1]] : p}</span>; })}</>;
 }
 
 /** Hidden-for-privacy marker: hatched, with a tooltip that also works on keyboard focus. */
@@ -91,7 +111,7 @@ export function RateValue({ cell, className = "" }: { cell: RateCell | undefined
 
 export function SectionTitle({ children, hint, id, action }: { children: ReactNode; hint?: ReactNode; id?: string; action?: ReactNode }) {
   return (
-    <div className="mb-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+    <div className="mb-5 flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
       <div className="min-w-0">
         <h2 id={id} className="text-[19px] font-semibold leading-snug tracking-[-0.015em] text-ink-900">{children}</h2>
         {hint && <p className="mt-1 max-w-prose text-sm leading-relaxed text-ink-500">{hint}</p>}
@@ -105,8 +125,8 @@ export function PageHeader({ title, lead, children }: { title: string; lead?: Re
   return (
     <header className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
       <div className="min-w-0">
-        <h1 className="display text-[2.25rem] text-ink-900 sm:text-[2.75rem]">{title}</h1>
-        {lead && <p className="mt-3 max-w-[62ch] text-[17px] leading-relaxed text-ink-700">{lead}</p>}
+        <h1 className="display text-[2rem] font-normal text-ink-900 sm:text-[2.5rem]">{title}</h1>
+        {lead && <div className="mt-3 max-w-[64ch] text-[16px] leading-relaxed text-ink-500">{lead}</div>}
       </div>
       {children}
     </header>
@@ -116,9 +136,9 @@ export function PageHeader({ title, lead, children }: { title: string; lead?: Re
 /** A big tabular number with its label underneath — the one stat treatment used across pages. */
 export function Stat({ label, children, foot, className = "" }: { label: ReactNode; children: ReactNode; foot?: ReactNode; className?: string }) {
   return (
-    <div className={`bg-paper px-5 py-4 ${className}`}>
-      <div className="display num text-[2.25rem] text-ink-900">{children}</div>
-      <div className="mt-1.5 text-sm leading-snug text-ink-500">{label}</div>
+    <div className={className}>
+      <div className="num text-[2rem] leading-none tracking-[-0.02em] text-ink-900">{children}</div>
+      <div className="mt-2 text-sm leading-snug text-ink-500">{label}</div>
       {foot && <div className="mt-2">{foot}</div>}
     </div>
   );
@@ -132,9 +152,9 @@ export function HBars({ rows, labelW = "10.5rem" }: { rows: { key: string; label
       {rows.map((r) => (
         <li key={r.key} className="grid items-center gap-3 text-sm" style={{ gridTemplateColumns: `${labelW} 1fr 2.75rem` }}>
           <span className="text-ink-700">{r.label}</span>
-          <span className="h-2.5 rounded-[4px] bg-ink-100">
-            {!isSuppressed(r.cell) && <span className="block h-2.5 rounded-[4px] bg-ink-700" style={{ width: `${(r.cell.n / max) * 100}%` }} />}
-            {isSuppressed(r.cell) && <span className="hatch block h-2.5 w-full rounded-[4px]" />}
+          <span className="h-1.5 rounded-full bg-ink-100">
+            {!isSuppressed(r.cell) && <span className="block h-1.5 rounded-full bg-ink-900" style={{ width: `${(r.cell.n / max) * 100}%` }} />}
+            {isSuppressed(r.cell) && <span className="hatch block h-1.5 w-full rounded-full" />}
           </span>
           <CountValue cell={r.cell} className="text-right font-semibold text-ink-900" />
         </li>
