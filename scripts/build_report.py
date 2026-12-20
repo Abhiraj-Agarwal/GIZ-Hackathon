@@ -83,8 +83,10 @@ BLOCKS: list[tuple] = [
     ("img", FIG / "ui_1_overview_de.png", 118),
     ("cap", "Class page (8A-2027, all weeks): a one-line class summary, four domain rows with their decision mix "
             "(hatched = fewer than 5 logs, hidden) and next-lesson tips; the 19-competence strip, checks and pupil self-confidence "
-            "sit behind one “More” line. Three pages in total: Class; How it decides (the four-step pipeline, one real decision per "
-            "case with its evidence, test-set results, the teacher check, the transparency label); Upload."),
+            "sit behind one “More” line. Four tabs in demo order: Class; How it decides (the four-step pipeline and one real decision "
+            "per case with its evidence); Check (test-set results, why logs were left to the teacher, the teacher check, the "
+            "transparency label); Upload. The same pipeline runs without the UI: python tasks.py classify &lt;file&gt; writes "
+            "per-log results, class summaries and the transparency label to disk."),
     ("h1", "3  AI uncertainty"),
     ("p", f"<b>Evaluation design.</b> The model is trained on {CARD['n_logs_total']} synthetic, template-generated logs, so accuracy on that data is "
           f"inflated ({p0(S['selective_accuracy'])} in-sample). The headline numbers therefore come from a separate, hand-written golden set of "
@@ -103,7 +105,11 @@ BLOCKS: list[tuple] = [
     ("imgs", [FIG / "reliability_diagram.png", FIG / "risk_coverage.png"], 82),
     ("p", f"<b>Two kinds of uncertainty.</b> <i>Aleatoric</i> uncertainty is in the data: a reason such as “I tried a few prompts and it keeps making "
           f"nurses women, that’s biased” legitimately evidences both ENG-6 (bias) and SHA-2 (testing); the golden set stores a second acceptable "
-          f"domain for such cases and the system raises AMBIGUOUS_MULTI_DOMAIN when the top two domains are within δ. <i>Epistemic</i> uncertainty "
+          f"domain for such cases and the system raises AMBIGUOUS_MULTI_DOMAIN when the top two domains are within δ, or when the rules and the "
+          f"model point to different domains; it then leaves the log to the teacher and names both candidates. Of the {G['n_ambiguous']} ambiguous "
+          f"golden logs, {G['ambiguous_sorted_acceptable']} were sorted into one of their acceptable domains and {G['ambiguous_left_to_teacher']} was "
+          f"left to the teacher; the flag itself caught none of them on golden (recall {p0(G['ambiguous_flag_recall'])}), against "
+          f"{p0(S['ambiguous_flag_precision'])} precision and {p0(S['ambiguous_flag_recall'])} recall in-sample, so it is a synthetic-only result for now. <i>Epistemic</i> uncertainty "
           f"comes from the synthetic-to-real gap: unfamiliar phrasing produces flatter probabilities and is caught by τ. On golden, the system "
           f"abstained on {G['n_abstained']} of {G['n_logs']} logs; {p0(G['abstention_precision'])} of abstentions were items that should abstain or "
           f"were ambiguous, the rest were clear reasons phrased unusually — the price of caution."),

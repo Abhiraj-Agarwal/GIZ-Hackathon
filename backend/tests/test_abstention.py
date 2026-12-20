@@ -60,6 +60,32 @@ def test_conflicting_signals():
     assert AbstainReason.CONFLICTING_SIGNALS in d.reasons
 
 
+def test_conflict_names_the_two_domains():
+    """Rules say ENG, model says CRE: the log is ambiguous between exactly those two, and it still abstains."""
+    p_lr = {"ENG": 0.1, "CRE": 0.7, "MAN": 0.1, "SHA": 0.1}
+    p_rules = {"ENG": 0.7, "CRE": 0.1, "MAN": 0.1, "SHA": 0.1}
+    p = {"ENG": 0.45, "CRE": 0.35, "MAN": 0.1, "SHA": 0.1}
+    d = abstention.decide(LOG, p, p_lr, p_rules, HITS, THR)
+    assert d.abstain and d.ambiguous
+    assert (d.top, d.alt) == ("ENG", "CRE")
+
+
+def test_agreeing_signals_are_not_ambiguous():
+    p = _probs(0.9)
+    d = abstention.decide(LOG, p, p, p, HITS, THR)
+    assert not d.ambiguous and d.alt is None and d.reasons == []
+
+
+def test_conflict_without_content_is_not_ambiguous():
+    """A reason too short to hold evidence fits no domain, so it is never called ambiguous."""
+    log = {"reason": "ok", "verification_actions": [], "decision": "accept"}
+    p_lr = {"ENG": 0.1, "CRE": 0.7, "MAN": 0.1, "SHA": 0.1}
+    p_rules = {"ENG": 0.7, "CRE": 0.1, "MAN": 0.1, "SHA": 0.1}
+    p = {"ENG": 0.45, "CRE": 0.35, "MAN": 0.1, "SHA": 0.1}
+    d = abstention.decide(log, p, p_lr, p_rules, HITS, THR)
+    assert AbstainReason.INSUFFICIENT_EVIDENCE in d.reasons and not d.ambiguous
+
+
 def test_config_is_wired(tmp_path, valid_log):
     """Changing tau in a thresholds file changes runtime behaviour of the real engine."""
     strict = tmp_path / "thresholds.yaml"

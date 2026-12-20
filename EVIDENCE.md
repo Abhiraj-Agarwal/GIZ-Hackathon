@@ -187,3 +187,37 @@ $ npx lighthouse@12 --preset=desktop (performance / accessibility / best-practic
 /app/decides  99 / 100 / 100   LCP 875 ms  CLS 0.001   (best-practices was 96 before optional=true: console 404)
 /app/upload  100 / 100 / 100   LCP 600 ms  CLS 0.000
 ```
+
+
+## Phase 11 — Final pass (2026-12-20)
+
+```text
+$ python tasks.py eval          # new keys only; every existing metric unchanged
+golden: n_ambiguous 8 · sorted acceptably 7 · left to teacher 1 · flag precision 0.0 · recall 0.0
+synthetic_in_sample: n_ambiguous 38 · sorted 22 · left 16 · flag precision 0.7273 · recall 0.4211
+$ cd backend && ../.venv/Scripts/python -m pytest -q
+128 passed, 1 warning           # 122 + 3 abstention + 3 classify CLI
+$ python tasks.py classify docs/demo/demo_upload.csv
+18 rows read · 2 dropped for personal data · 0 invalid / 11 sorted · 5 left to the teacher / classes: 7B-2027
+  (the dropped name and e-mail appear in no output file)
+$ cd frontend && npx tsc -b && npm run build
+Decides-*.js 7.39 kB · Check-*.js 8.30 kB · CalibrationCharts-*.js 401.68 kB (lazy) · index-*.js 226.21 kB
+$ npx playwright test e2e/smoke.spec.ts e2e/a11y.spec.ts
+20 passed                       # 6 smoke + 12 axe WCAG 2.2 AA scans (1440 + 390 px) + 2 keyboard
+$ SCREENSHOTS=1 npx playwright test e2e/screenshots.spec.ts
+1 passed                        # docs/figures/ui_*.png for four tabs + frontend/site/dashboard.png
+$ python tasks.py docs
+report.pdf: 4 pages (A4, 11 pt) · deck.pptx: 6 slides · checked 158 numbers
+all numbers trace to reports/metrics/metrics.json or documented protocol constants
+$ npx lighthouse@12 (default mobile emulation; performance / accessibility / best-practices / seo)
+/app/          92 / 100 / 100 / 100
+/app/decides   83 / 100 / 100 / 100
+/app/check     87 / 100 / 100 / 100
+/app/upload    93 / 100 / 100 / 100
+$ python tasks.py package       # after commit, so the zip has the new files (it is built from git ls-files)
+GIZ2027_Abhiraj_Agarwal_ChI.zip: 577 files, 6.42 MB; secret scan clean
+$ python scripts/cleanroom.py
+tasks.py test -> 128 passed · cold start to healthy 5.2s
+/ -> 200, product site served: True · /app/ -> 200, dashboard served: True
+CLEAN-ROOM: ALL STEPS PASSED
+```

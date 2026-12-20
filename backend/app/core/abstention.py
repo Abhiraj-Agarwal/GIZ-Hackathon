@@ -15,6 +15,7 @@ class AbstentionDecision:
     ambiguous: bool = False
     top: str | None = None
     second: str | None = None
+    alt: str | None = None  # the other candidate domain when the reason fits two (shown as secondary_domain)
     confidence: float = 0.0
     margin: float = 0.0
 
@@ -48,12 +49,19 @@ def decide(log: dict, p: dict[str, float], p_lr: dict[str, float], p_rules: dict
         no_content = AbstainReason.INSUFFICIENT_EVIDENCE in d.reasons or AbstainReason.OUT_OF_SCOPE in d.reasons
         if p1 > thr.ambiguous_min_prob and p2 > thr.ambiguous_min_prob and hits and not no_content:
             d.ambiguous = True  # the reason genuinely fits two domains (an empty reason fits none)
+            d.alt = second
 
     lr_top = max(sorted(p_lr), key=lambda k: p_lr[k])
     if hits:
         rules_top = max(sorted(p_rules), key=lambda k: p_rules[k])
         if rules_top != lr_top and p_rules[rules_top] >= thr.conflict_min_strength and p_lr[lr_top] >= thr.conflict_min_strength:
             d.reasons.append(AbstainReason.CONFLICTING_SIGNALS)
+            # The cue words point to one domain and the model to another: the reason fits two domains. This only
+            # names the case (flag + second domain); the abstention above is what sends it to the teacher.
+            no_content = AbstainReason.INSUFFICIENT_EVIDENCE in d.reasons or AbstainReason.OUT_OF_SCOPE in d.reasons
+            if not no_content:
+                d.ambiguous = True
+                d.alt = lr_top if rules_top == top else rules_top
     return d
 
 

@@ -62,15 +62,21 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       await scan(page, "class page, sparse week");
     });
 
-    test("how it decides, with the validation session open", async ({ page }) => {
+    test("how it decides", async ({ page }) => {
       await page.goto("/app/decides");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await scan(page, "decides page (DE)");
+    });
+
+    test("check, with every disclosure and the validation session open", async ({ page }) => {
+      await page.goto("/app/check");
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await scan(page, "check page (DE)");
       await openAll(page);
-      await scan(page, "decides page, all detail open");
+      await scan(page, "check page, all detail open");
       await page.getByRole("button", { name: "10 Protokolle zuordnen" }).click();
       await expect(page.getByText("1 von 10")).toBeVisible();
-      await scan(page, "decides page, validation open");
+      await scan(page, "check page, validation open");
     });
 
     test("upload, empty and after the demo file", async ({ page }) => {
@@ -112,7 +118,7 @@ test.describe("keyboard", () => {
     await expect(page.getByText(/^Zugeordnet: /)).toBeVisible();
     await sorted.focus();
     await page.keyboard.press("ArrowRight");
-    await expect(page.getByRole("radio", { name: "An Sie übergeben" })).toBeChecked();
+    await expect(page.getByRole("radio", { name: "Zwei Bereiche" })).toBeChecked();
     await expect(page.getByText(/^Weil: /)).toBeVisible();
   });
 });

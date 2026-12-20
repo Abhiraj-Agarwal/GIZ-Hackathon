@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import { api } from "../api";
 import { pct, useI18n } from "../i18n";
 import { Empty, Loading } from "./ui";
-import { DOMAIN_COLOR, DOMAIN_TINT, useDomainName } from "../state";
-import { DOMAINS, type Domain, type Example } from "../types";
+import { ACCENT, MARKER, useDomainName } from "../state";
+import { DOMAINS, type Example } from "../types";
 
 /** Reason text with evidence spans highlighted at their exact offsets. */
-export function EvidenceText({ text, spans, domain }: { text: string; spans: { start: number; end: number; weight: number }[]; domain?: Domain | null }) {
+export function EvidenceText({ text, spans }: { text: string; spans: { start: number; end: number; weight: number }[] }) {
   const sorted = [...spans].sort((a, b) => a.start - b.start || b.end - a.end);
   const parts: React.ReactNode[] = [];
   let pos = 0;
@@ -14,7 +14,7 @@ export function EvidenceText({ text, spans, domain }: { text: string; spans: { s
     if (s.start < pos) return;
     if (s.start > pos) parts.push(text.slice(pos, s.start));
     parts.push(
-      <mark key={i} className="rounded-[3px] px-0.5 text-ink-900" style={{ background: domain ? DOMAIN_TINT[domain] : "#fdf1d6", boxShadow: `inset 0 -2px 0 ${domain ? DOMAIN_COLOR[domain] : "#b9790a"}` }}>
+      <mark key={i} className="rounded-[3px] px-0.5 text-ink-900" style={{ background: MARKER.bg, boxShadow: `inset 0 -2px 0 ${MARKER.line}` }}>
         {text.slice(s.start, s.end)}
       </mark>,
     );
@@ -24,16 +24,18 @@ export function EvidenceText({ text, spans, domain }: { text: string; spans: { s
   return <p className="text-[19px] leading-relaxed tracking-[-0.005em] text-ink-900">{parts.length ? parts : <span className="italic text-ink-500">∅</span>}</p>;
 }
 
+/** Domain probabilities: grey bars, the top domain in the accent, and a line at τ (the bar it must cross). */
 export function ProbBars({ probs, tau }: { probs: Record<string, number>; tau?: number }) {
   const { lang } = useI18n();
   const dn = useDomainName();
+  const top = DOMAINS.reduce((a, b) => ((probs[b] ?? 0) > (probs[a] ?? 0) ? b : a));
   return (
     <ul className="space-y-2">
       {DOMAINS.map((d) => (
         <li key={d} className="grid grid-cols-[9.5rem_1fr_3.25rem] items-center gap-3 text-sm">
-          <span className="flex items-center gap-1.5 text-ink-700"><span className="h-2 w-2 rounded-[2px]" style={{ background: DOMAIN_COLOR[d] }} aria-hidden />{dn(d, lang)}</span>
+          <span className={d === top ? "font-semibold text-ink-900" : "text-ink-700"}>{dn(d, lang)}</span>
           <span className="relative h-2.5 rounded-[4px] bg-ink-100">
-            <span className="block h-2.5 rounded-[4px]" style={{ width: `${(probs[d] ?? 0) * 100}%`, background: DOMAIN_COLOR[d] }} />
+            <span className="block h-2.5 rounded-[4px]" style={{ width: `${(probs[d] ?? 0) * 100}%`, background: d === top ? ACCENT : "#a9aeb7" }} />
             {tau != null && <span className="absolute top-[-4px] h-[18px] w-[2px] rounded-full bg-ink-900" style={{ left: `${tau * 100}%` }} title={`τ = ${tau}`} />}
           </span>
           <span className="num text-right font-semibold text-ink-900">{pct(probs[d] ?? 0, lang)}</span>
@@ -68,7 +70,9 @@ export function Pipeline({ tau, delta, llm }: { tau: number; delta: number; llm:
   );
 }
 
-const KINDS = ["classified", "abstained", "ambiguous", "blind"] as const;
+// Order of the switch. "ambiguous" comes before the general "abstained" so that, when both are the same log,
+// the more specific name is the one shown.
+const KINDS = ["classified", "ambiguous", "abstained", "blind"] as const;
 type Kind = (typeof KINDS)[number];
 
 /** Segmented switch over the example kinds that have a real case in the data; nothing is substituted. */
@@ -81,7 +85,12 @@ export function DecisionExplorer({ tau }: { tau: number }) {
     Promise.allSettled(KINDS.map((k) => api.exampleIfAny(k))).then((rs) => {
       if (!alive) return;
       const found: Partial<Record<Kind, Example>> = {};
-      rs.forEach((r, i) => { if (r.status === "fulfilled" && r.value) found[KINDS[i]] = r.value; });
+      const seen = new Set<string>();
+      rs.forEach((r, i) => {
+        if (r.status !== "fulfilled" || !r.value || seen.has(r.value.result.log_id)) return; // one log, one case
+        seen.add(r.value.result.log_id);
+        found[KINDS[i]] = r.value;
+      });
       setCases(found);
     });
     return () => { alive = false; };
@@ -142,7 +151,7 @@ export function ExampleCard({ ex, tau, kind }: { ex: Example; tau?: number; kind
           ))}
         </dl>
         <blockquote className="mt-5 border-l-2 border-ink-900 pl-5" aria-label={t("ex.reason")}>
-          <EvidenceText text={ex.log.reason} spans={reasonSpans} domain={domain ?? r.secondary_domain} />
+          <EvidenceText text={ex.log.reason} spans={reasonSpans} />
         </blockquote>
         {reasonSpans.length > 0 && <p className="mt-2 text-xs text-ink-500">{t("tr.exampleHint")}</p>}
       </section>
@@ -151,8 +160,11 @@ export function ExampleCard({ ex, tau, kind }: { ex: Example; tau?: number; kind
         <h3 className="mb-2.5 text-sm font-semibold text-ink-700">{t("ex.outcome")}</h3>
         <p className="text-[17px] text-ink-900">
           {r.status === "classified" && domain
-            ? <span className="inline-flex items-center gap-2 font-semibold"><span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: DOMAIN_COLOR[domain] }} aria-hidden />{t("ex.sorted", { d: dn(domain, lang) })}{r.competence_id && <span className="font-mono text-[13px] font-normal text-ink-500">{r.competence_id}</span>}</span>
+            ? <span className="inline-flex items-center gap-2 font-semibold">{t("ex.sorted", { d: dn(domain, lang) })}{r.competence_id && <span className="font-mono text-[13px] font-normal text-ink-500">{r.competence_id}</span>}</span>
             : <span className="font-semibold">{t("ex.left")}</span>}
+          {r.status !== "classified" && domain && r.secondary_domain && (
+            <span className="text-ink-700"> · {t("ex.candidates", { a: dn(domain, lang), b: dn(r.secondary_domain, lang) })}</span>
+          )}
           <span className="text-ink-500"> · {t("ex.confidence", { p: pct(r.confidence, lang) })}</span>
         </p>
         {because.length > 0 && (

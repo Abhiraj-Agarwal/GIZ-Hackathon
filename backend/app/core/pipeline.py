@@ -115,7 +115,7 @@ class Engine:
         if not report.ok:  # defensive: never ship ungrounded evidence
             self.grounding_failures += 1
             evidence = [e for e in evidence if grounding.validate_evidence(row, [e], None).ok]
-        secondary = dec.second if dec.ambiguous else None
+        secondary = (dec.alt or dec.second) if dec.ambiguous else None
         primary = domain if status == ClassificationStatus.classified or dec.ambiguous else None
         band = abstention.confidence_band(dec.confidence, dec.abstain, self.thr)
         rat = rationale.make(status.value, evidence=evidence, competence_id=competence, paraphraser=self.paraphraser,

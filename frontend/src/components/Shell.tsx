@@ -9,6 +9,7 @@ import { weekLabel } from "./viz";
 const NAV = [
   { to: "/", key: "nav.class" },
   { to: "/decides", key: "nav.decides" },
+  { to: "/check", key: "nav.check" },
   { to: "/upload", key: "nav.uploadShort" },
 ];
 

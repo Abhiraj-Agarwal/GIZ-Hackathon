@@ -19,8 +19,10 @@ Model `ailit-lrcal-2026-12-19-29ef0f78` · data hash `29ef0f78d8f5` · threshold
 | abstention precision | 57.9% | 93.2% | |
 | should-abstain items abstained or flagged | 100.0% | 100.0% | 100% |
 | blind-acceptance precision / recall | 100.0% / 100.0% | 100.0% / 100.0% | |
+| ambiguous logs: sorted to an acceptable domain / left to teacher | 7 / 1 of 8 | 22 / 16 of 38 | |
+| "fits two domains" flag precision / recall | 0.0% / 0.0% | 72.7% / 42.1% | |
 | grounding pass rate | 100.0% | 100.0% | 100% — met |
-| classification time | 0.261 s | 1.906 s | ≤ 2 s for 160 logs |
+| classification time | 0.481 s | 3.901 s | ≤ 2 s for 160 logs |
 | PII recall / false-positive rate (22 attacks, 10 look-alikes) | 100.0% / 0.0% | | 100% / 0% |
 | LLM paraphrase fallback rate | offline (no LLM) | | |
 

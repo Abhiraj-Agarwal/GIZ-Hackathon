@@ -261,5 +261,12 @@
   "err.title": "Diese Seite konnte nicht angezeigt werden.",
   "err.reload": "Seite neu laden",
   "title.class": "Klasse",
-  "ex.task": "Aufgabe"
+  "ex.task": "Aufgabe",
+  "nav.check": "Prüfen",
+  "chk.title": "Prüfen",
+  "chk.lead": "Wie gut der Navigator auf ungesehenen Protokollen arbeitet, warum er Ihnen Protokolle überlässt, und Ihr eigener Abgleich.",
+  "cls.stat.n": "Entscheidungsprotokolle",
+  "cls.stat.blind": "ohne Prüfung angenommen",
+  "cls.stat.abst": "an Sie übergeben",
+  "ex.candidates": "Kandidaten: {a} oder {b}"
 }

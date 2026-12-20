@@ -22,18 +22,18 @@ test("language toggle, every page renders, old pages redirect", async ({ page })
   await page.goto("/app/");
   await page.getByRole("button", { name: "Switch language to English" }).click();
   await expect(page.getByRole("heading", { name: "Class 8A-2027", level: 1 })).toBeVisible();
-  for (const [path, heading] of [["/app/decides", "How it decides"], ["/app/upload", "Upload logs"]] as const) {
+  for (const [path, heading] of [["/app/decides", "How it decides"], ["/app/check", "Check"], ["/app/upload", "Upload logs"]] as const) {
     await page.goto(path);
     await expect(page.getByRole("heading", { name: heading, level: 1 })).toBeVisible();
   }
   await page.goto("/app/tips");
   await expect(page).toHaveURL(/\/app\/?$/);
   await page.goto("/app/validation");
-  await expect(page).toHaveURL(/\/app\/decides$/);
+  await expect(page).toHaveURL(/\/app\/check$/);
 });
 
 test("teacher validation updates kappa", async ({ page }) => {
-  await page.goto("/app/decides");
+  await page.goto("/app/check");
   await page.getByRole("button", { name: "10 Protokolle zuordnen" }).click();
   for (let i = 1; i <= 5; i++) {
     await expect(page.getByText(`${i} von 10`)).toBeVisible();

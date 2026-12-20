@@ -140,6 +140,10 @@ def transparency_example(kind: str = Query("classified", pattern="^(classified|a
                 and not {"INSUFFICIENT_EVIDENCE", "OUT_OF_SCOPE"} & {a.value for a in r.abstain_reasons})
 
     cands = [(lg, r) for lg, r in STORE.pairs() if ok(lg, r)]
+    if kind == "abstained":
+        # Prefer an abstention that is not also the two-domain case, so the dashboard's cases differ.
+        plain = [(lg, r) for lg, r in cands if "AMBIGUOUS_MULTI_DOMAIN" not in r.flags]
+        cands = plain or cands
     if not cands:
         if optional:
             return Response(status_code=204)

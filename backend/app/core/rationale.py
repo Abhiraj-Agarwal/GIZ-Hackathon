@@ -31,6 +31,11 @@ def fallback_stats() -> dict[str, int]:
     return dict(_fallbacks)
 
 
+def _cap(text: str) -> str:
+    """Flag phrases are appended as their own sentence, so they start with a capital."""
+    return text[:1].upper() + text[1:]
+
+
 def _quote_list(evs: list[Evidence], lang: str) -> str:
     q = [f"\u201c{e.span}\u201d" for e in evs]
     if not q:
@@ -74,8 +79,8 @@ def build(status: str, *, domain: Optional[str], competence_id: Optional[str], c
             de += f" Hinweise in der Begründung: {_quote_list(reason_evs, 'de')}."
             en += f" Cues in the reason: {_quote_list(reason_evs, 'en')}."
         if flags:
-            de += f" {flag_de}."
-            en += f" {flag_en}."
+            de += f" {_cap(flag_de)}."
+            en += f" {_cap(flag_en)}."
         de += " Bitte durch die Lehrkraft prüfen."
         en += " Please have a teacher review this item."
         return de, en
@@ -93,8 +98,8 @@ def build(status: str, *, domain: Optional[str], competence_id: Optional[str], c
         de += f" Prüfhandlung: {verif[0].span}."
         en += f" Verification: {verif[0].span}."
     if flags:
-        de += f" {flag_de}."
-        en += f" {flag_en}."
+        de += f" {_cap(flag_de)}."
+        en += f" {_cap(flag_en)}."
     return de, en
 
 

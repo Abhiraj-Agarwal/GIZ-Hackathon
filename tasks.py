@@ -115,6 +115,11 @@ def cleanroom() -> None:
     run([venv_python(), "scripts/cleanroom.py"])
 
 
+def classify(args: list[str]) -> None:
+    """python tasks.py classify <logs.csv|jsonl> [--out dir]: offline results, class summary, transparency label."""
+    run([venv_python(), "backend/scripts/classify.py", *[str(Path(a).resolve()) if Path(a).exists() else a for a in args]])
+
+
 def all_() -> None:
     data(); train(); evaluate(); test(); build()
 
@@ -126,6 +131,9 @@ TARGETS = {
 }
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["classify"]:  # takes a file argument, unlike the other targets
+        classify(sys.argv[2:])
+        sys.exit(0)
     names = sys.argv[1:] or ["all"]
     for n in names:
         if n not in TARGETS:

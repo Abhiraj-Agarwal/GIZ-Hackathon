@@ -131,7 +131,7 @@ export function SuppressedMark({ className = "", label }: { className?: string; 
 /** Dark tooltip bubble, shown on hover and on keyboard focus of the parent `.group/tip`. */
 export function Tip({ children, w = "w-56", id }: { children: ReactNode; w?: string; id?: string }) {
   return (
-    <span role="tooltip" id={id} className={`pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 hidden -translate-x-1/2 whitespace-normal rounded-sm bg-ink-900 px-2.5 py-1.5 text-left text-xs font-normal leading-snug text-ground shadow-lg group-hover/tip:block group-focus/tip:block ${w}`}>
+    <span role="tooltip" id={id} className={`pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 hidden -translate-x-1/2 whitespace-normal rounded-sm bg-ink-900 px-2.5 py-1.5 text-left text-xs font-normal leading-snug text-white shadow-lg group-hover/tip:block group-focus/tip:block ${w}`}>
       {children}
     </span>
   );

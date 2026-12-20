@@ -11,12 +11,12 @@
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#c3d7e5">
+<meta name="theme-color" content="#f3f4f6">
 <!-- fonts are self-hosted (the product must run offline) -->
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <style>
-/* One plain column on the desk colour. No art, no mock-ups, no motion: the screenshot is the real dashboard. */
-:root { --desk: #c3d7e5; --ink: #141414; --muted: #4a5068; --rule: rgba(20, 20, 20, .12); --teal: #0f5257;
+/* One plain column on a grey page with one accent. No art, no mock-ups, no motion: the screenshot is the real dashboard. */
+:root { --desk: #f3f4f6; --ink: #141414; --muted: #4b5260; --rule: rgba(20, 20, 20, .12); --teal: #0f5257;
         --font: "Urbanist", system-ui, sans-serif; color-scheme: light; }
 * { box-sizing: border-box; }
 html { background: var(--desk); }
@@ -25,7 +25,7 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-color: color-mix
 a:hover { text-decoration-color: var(--ink); }
 :focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 6px; }
 .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
-.skip { position: absolute; left: -9999px; } .skip:focus { left: 12px; top: 12px; background: #f7fbfd; padding: 8px 12px; border-radius: 8px; }
+.skip { position: absolute; left: -9999px; } .skip:focus { left: 12px; top: 12px; background: #fff; padding: 8px 12px; border-radius: 8px; }
 .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; }
 .logo { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; text-decoration: none; }
 .logo svg { width: 22px; height: 22px; }
@@ -35,14 +35,13 @@ a:hover { text-decoration-color: var(--ink); }
 .btn:active { transform: translateY(1px); }
 h1 { font-weight: 500; font-size: clamp(2.25rem, 5vw, 3rem); line-height: 1.08; letter-spacing: -0.03em; margin: 56px 0 20px; text-wrap: balance; }
 .lead { font-size: 19px; max-width: 56ch; margin: 0 0 28px; }
-.shot { display: block; width: 100%; height: auto; margin: 56px 0 0; border: 1px solid var(--rule); border-radius: 12px; background: #f7fbfd; }
+.shot { display: block; width: 100%; height: auto; margin: 56px 0 0; border: 1px solid var(--rule); border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(20,20,20,.04), 0 8px 24px rgba(20,20,20,.05); }
 section { margin-top: 80px; }
 h2 { font-weight: 500; font-size: 26px; line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 16px; }
 p { margin: 0 0 12px; max-width: 64ch; }
 ol { margin: 0; padding-left: 22px; } ol li { margin-bottom: 10px; padding-left: 4px; max-width: 64ch; } ol b { font-weight: 600; }
-.domains { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-top: 20px; font-size: 15px; }
-.domains span { display: inline-flex; align-items: center; gap: 8px; }
-.domains i { width: 10px; height: 10px; border-radius: 3px; }
+.kicker { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--teal); margin: 0 0 8px; }
+.domains { margin-top: 16px; color: var(--muted); font-size: 15px; }
 dl { margin: 0; } dt { font-weight: 600; margin-top: 22px; } dd { margin: 4px 0 0; color: var(--muted); max-width: 64ch; }
 .muted { color: var(--muted); }
 footer { margin-top: 96px; padding: 24px 0 48px; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: var(--muted); }
@@ -63,27 +62,32 @@ footer { margin-top: 96px; padding: 24px 0 48px; border-top: 1px solid var(--rul
     <a class="btn" href="/app/">Open the dashboard</a>
     <img class="shot" src="dashboard.png" width="1440" height="1000" alt="The dashboard for class 8A: four domain bars, the next lesson, and the privacy note">
 
-    <section aria-labelledby="how-h">
-      <h2 id="how-h">How it works</h2>
+    <section id="problem" aria-labelledby="problem-h">
+      <p class="kicker">The problem</p>
+      <h2 id="problem-h">Teachers cannot see how pupils judge AI answers</h2>
+      <p>Pupils accept, change or reject AI answers every day, often without checking them. The AILit framework of the OECD and the European Commission names four domains of AI literacy, but a teacher has no view of where the class stands in them. Grading each pupil's AI use would be unfair and is not allowed.</p>
+    </section>
+
+    <section id="solution" aria-labelledby="how-h">
+      <p class="kicker">The solution</p>
+      <h2 id="how-h">Sort the reasons, show the class, suggest a lesson</h2>
       <ol>
         <li><b>Pupils write a short note.</b> Each time they accept, change or reject an AI answer, they note why. No names.</li>
         <li><b>The Navigator sorts it.</b> Each note goes to one of the four AILit domains, or to you if the system is unsure.</li>
         <li><b>You see the class and a next step.</b> Class totals per domain and up to three activities for the next lesson.</li>
       </ol>
-      <div class="domains" aria-label="The four AILit domains">
-        <span><i style="background:#257de0"></i>Engage with AI</span><span><i style="background:#f47230"></i>Create with AI</span>
-        <span><i style="background:#00b894"></i>Manage AI</span><span><i style="background:#f2a600"></i>Shape AI</span>
-      </div>
+      <p class="domains">The four domains: Engage with AI · Create with AI · Manage AI · Shape AI.</p>
+    </section>
+
+    <section id="results" aria-labelledby="results-h">
+      <p class="kicker">The proof</p>
+      <h2 id="results-h">It leaves unsure calls to you</h2>
+      <p>Under 0.55 confidence, or with two domains within 0.15, the Navigator abstains and puts the log in your queue. We tested it on 50 hand-written logs it never trained on: 77.5% of the test logs sorted, 90.3% of the sorted ones right, and a calibration error of 0.105, just over our 0.10 target.</p>
     </section>
 
     <section id="privacy" aria-labelledby="privacy-h">
       <h2 id="privacy-h">No grades for pupils</h2>
       <p>The Navigator shows class totals only. A cell with fewer than five logs is hidden, and no page, export or API shows what one pupil wrote.</p>
-    </section>
-
-    <section id="results" aria-labelledby="results-h">
-      <h2 id="results-h">The classifier leaves unsure calls to you</h2>
-      <p>Under 0.55 confidence, or with two domains within 0.15, the Navigator abstains and puts the log in your queue. We tested it on 50 hand-written logs it never trained on: 77.5% of the test logs sorted, 90.3% of the sorted ones right, and a calibration error of 0.105, just over our 0.10 target.</p>
     </section>
 
     <section id="questions" aria-labelledby="questions-h">

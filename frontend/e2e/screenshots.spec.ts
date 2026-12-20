@@ -17,6 +17,15 @@ async function crop(page: Page, id: string, name: string) {
 }
 
 test("capture", async ({ page }) => {
+  // 0 — The product site's picture of the dashboard (English, one desktop viewport).
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/app/");
+  await page.getByRole("button", { name: "Switch language to English" }).click();
+  await page.getByRole("heading", { name: "Class 8A-2027" }).waitFor();
+  await settle(page);
+  await page.screenshot({ path: "site/dashboard.png" });
+  await page.getByRole("button", { name: "Sprache auf Deutsch umstellen" }).click();
+
   // 1 — Class page: domains, next lesson; the drawer; a sparse week with k=5 hiding.
   await page.goto("/app/");
   await page.getByRole("heading", { name: "Klasse 8A-2027" }).waitFor();
@@ -34,25 +43,29 @@ test("capture", async ({ page }) => {
   await settle(page);
   await crop(page, "next", "2_tips_de");
 
-  // 3 — How it decides: the whole page with every disclosure open.
+  // 3 — How it decides: the pipeline and one decision per case.
   await page.goto("/app/decides");
   await settle(page);
+  await page.screenshot({ path: out("3_decides_de"), fullPage: true });
   await crop(page, "pipe", "3b_pipeline_de");
+  await crop(page, "ex", "5_decision_sorted_de");
+  await page.getByRole("radio", { name: "Zwei Bereiche" }).check({ force: true });
+  await crop(page, "ex", "5_decision_left_de");
+  await page.getByRole("radio", { name: "Ohne Prüfung angenommen" }).check({ force: true });
+  await crop(page, "ex", "5_decision_blind_de");
+
+  // 3c, 5c — Check: test results, the class's reasons, the label; then every disclosure open.
+  await page.goto("/app/check");
+  await settle(page);
+  await page.screenshot({ path: out("3c_check_de"), fullPage: true });
+  await crop(page, "lbl", "5c_label_de");
   const closed = page.locator("details:not([open]) > summary");
   while ((await closed.count()) > 0) await closed.first().click();
   await settle(page);
   await page.waitForTimeout(600); // charts measure their width after mounting
-  await page.screenshot({ path: out("3_decides_de"), fullPage: true });
-
-  // 5 — One decision per case, and the transparency label.
-  await page.goto("/app/decides");
+  await page.screenshot({ path: out("3d_check_open_de"), fullPage: true });
+  await page.goto("/app/check");
   await settle(page);
-  await crop(page, "ex", "5_decision_sorted_de");
-  await page.getByRole("radio", { name: "An Sie übergeben" }).check({ force: true });
-  await crop(page, "ex", "5_decision_left_de");
-  await page.getByRole("radio", { name: "Ohne Prüfung angenommen" }).check({ force: true });
-  await crop(page, "ex", "5_decision_blind_de");
-  await crop(page, "lbl", "5c_label_de");
 
   // 4 — Teacher check after three labels.
   await page.getByRole("button", { name: "10 Protokolle zuordnen" }).click();
