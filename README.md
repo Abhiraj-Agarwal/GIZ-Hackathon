@@ -78,7 +78,7 @@ flowchart LR
 
 - `backend/app/core/` — all logic, **framework-free** (no FastAPI imports; asserted by a test).
 - `backend/app/api/` — thin FastAPI routes; `backend/app/main.py` also serves `frontend/dist`: the product site at `/` and the dashboard at `/app/` (one process, one URL; old `/tips`-style links redirect).
-- `frontend/` — Vite + React 18 + TypeScript + Tailwind + Recharts; all strings in `src/i18n/{de,en}.json`; German default. Urbanist + DM Mono are self-hosted (no font CDN).
+- `frontend/` — Vite + React 18 + TypeScript + Tailwind + Recharts; all strings in `src/i18n/{de,en}.json`; English by default, *Deutsch* button top right (site and dashboard share the choice). Urbanist + DM Mono are self-hosted (no font CDN).
 - `frontend/site/` — the static product site (English), built with the taste-skill kit and copied into `frontend/dist` by the Vite build; it shares the dashboard's palette, type and motion. Its metrics are checked by `check_numbers.py`.
 - `config/thresholds.yaml` — τ, δ, α, k, blind-acceptance rules; changing a value changes behaviour (tested).
 

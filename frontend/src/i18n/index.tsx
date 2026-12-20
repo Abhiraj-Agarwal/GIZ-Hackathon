@@ -12,7 +12,7 @@ function initialLang(): Lang {
     const s = localStorage.getItem("lang");
     if (s === "de" || s === "en") return s;
   } catch { /* storage unavailable */ }
-  return "de";
+  return "en";
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {

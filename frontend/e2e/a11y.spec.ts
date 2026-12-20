@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { startInGerman } from "./lang";
 
 /**
  * Automated WCAG 2.2 AA scan (axe-core) of every screen a teacher can reach.
@@ -33,14 +34,18 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     // Reduced motion: index.css then skips the page fade, so contrast is measured on the settled page, not mid-fade.
     test.use({ viewport, reducedMotion: "reduce" });
 
-    test("product site and privacy page", async ({ page }) => {
+    test("product site (EN and DE) and privacy page", async ({ page }) => {
       await page.goto("/");
-      await scan(page, "product site /");
+      await scan(page, "product site / (EN)");
+      await page.locator("header").getByRole("button", { name: "Deutsch" }).click();
+      await expect(page.locator("html")).toHaveAttribute("lang", "de");
+      await scan(page, "product site / (DE)");
       await page.goto("/privacy.html");
       await scan(page, "privacy page");
     });
 
     test("class page, DE and EN, with the domain drawer open", async ({ page }) => {
+      await startInGerman(page);
       await page.goto("/app/");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await scan(page, "class page (DE)");
@@ -55,6 +60,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     });
 
     test("class page with a sparse week (k-anonymity hatching)", async ({ page }) => {
+      await startInGerman(page);
       await page.goto("/app/");
       await page.getByLabel("Klasse").selectOption("9C-2027");
       await page.getByLabel("Woche").selectOption("2026-W47");
@@ -63,12 +69,14 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     });
 
     test("how it decides", async ({ page }) => {
+      await startInGerman(page);
       await page.goto("/app/decides");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await scan(page, "decides page (DE)");
     });
 
     test("check, with every disclosure and the validation session open", async ({ page }) => {
+      await startInGerman(page);
       await page.goto("/app/check");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await scan(page, "check page (DE)");
@@ -80,6 +88,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     });
 
     test("upload, empty and after the demo file", async ({ page }) => {
+      await startInGerman(page);
       await page.goto("/app/upload");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await scan(page, "upload page, empty");
@@ -92,6 +101,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
 
 test.describe("keyboard", () => {
   test.use({ reducedMotion: "reduce" });
+  test.beforeEach(async ({ page }) => { await startInGerman(page); });
 
   test("domain drawer keeps focus inside and returns it to the row", async ({ page }) => {
     await page.goto("/app/");
