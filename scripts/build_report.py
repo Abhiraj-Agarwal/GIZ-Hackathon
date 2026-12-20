@@ -81,9 +81,10 @@ BLOCKS: list[tuple] = [
           f"at its offsets and that the rationale quotes only evidence; it passed on {p0(G['grounding_pass_rate'])} of golden and synthetic logs. "
           f"The FastAPI back end serves a bilingual (DE/EN) React dashboard from one process; it runs fully offline."),
     ("img", FIG / "ui_1_overview_de.png", 118),
-    ("cap", "Class overview (8A-2027, all weeks): KPI row, four domain cards with decision mix, the 19-competence strip "
-            "(hatched = fewer than 5 logs, hidden), verification mix and pupil self-confidence. Six pages in total: overview, "
-            "next-lesson tips, uncertainty, teacher validation, transparency label, upload."),
+    ("cap", "Class page (8A-2027, all weeks): a one-line class summary, four domain rows with their decision mix "
+            "(hatched = fewer than 5 logs, hidden) and next-lesson tips; the 19-competence strip, checks and pupil self-confidence "
+            "sit behind one “More” line. Three pages in total: Class; How it decides (the four-step pipeline, one real decision per "
+            "case with its evidence, test-set results, the teacher check, the transparency label); Upload."),
     ("h1", "3  AI uncertainty"),
     ("p", f"<b>Evaluation design.</b> The model is trained on {CARD['n_logs_total']} synthetic, template-generated logs, so accuracy on that data is "
           f"inflated ({p0(S['selective_accuracy'])} in-sample). The headline numbers therefore come from a separate, hand-written golden set of "

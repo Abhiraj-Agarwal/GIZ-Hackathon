@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useI18n } from "../i18n";
 import { useAppState } from "../state";
+import { PageBoundary } from "./ui";
 import { weekLabel } from "./viz";
 
 /** Three jobs, three tabs. Everything else lives inside a page, behind "More". */
@@ -80,11 +81,12 @@ export function Shell({ children }: { children: ReactNode }) {
         {t("common.skip")}
       </a>
       <header className="mx-auto flex max-w-[1088px] flex-wrap items-center gap-x-8 gap-y-3 px-4 py-4 sm:px-6">
-        <a href="/" className="order-1 flex min-h-[44px] items-center gap-2.5 text-[17px] font-semibold tracking-[-0.01em] text-ink-900" aria-label={t("nav.site")}>
-          <Mark className="h-6 w-6" />{t("app.short")}
+        <a href="/" className="order-1 flex min-h-[44px] items-center gap-2.5 text-[17px] font-semibold tracking-[-0.01em] text-ink-900">
+          <Mark className="h-6 w-6" />{t("app.short")}<span className="sr-only"> ({t("nav.site")})</span>
         </a>
         <Tabs />
-        <div className="order-3 w-full lg:ml-auto lg:w-auto"><ClassWeekPicker /></div>
+        {/* Upload does not depend on class or week, so the picker steps aside there (it keeps its space on desktop). */}
+        <div className={`order-3 w-full lg:ml-auto lg:w-auto ${pathname === "/upload" ? "hidden lg:invisible lg:block" : ""}`}><ClassWeekPicker /></div>
         <button onClick={() => setLang(lang === "de" ? "en" : "de")} aria-label={t("lang.switchLabel")}
           className="order-2 ml-auto min-h-[44px] rounded-sm px-2.5 text-[15px] text-ink-500 transition-colors hover:text-ink-900 lg:order-4 lg:ml-0 lg:min-h-[40px]">
           {t("lang.switch")}
@@ -92,7 +94,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </header>
       <main id="main" key={pathname} tabIndex={-1}
         className="sheet page-in mx-2 max-w-[1040px] px-5 pb-12 pt-8 sm:mx-6 sm:px-10 sm:pt-10 min-[1100px]:mx-auto lg:px-16 lg:pb-14 lg:pt-12">
-        {children}
+        <PageBoundary title={t("err.title")} action={t("err.reload")}>{children}</PageBoundary>
       </main>
     </div>
   );

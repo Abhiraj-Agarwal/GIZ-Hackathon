@@ -1,30 +1,15 @@
-import { useEffect, useState } from "react";
-import { CartesianGrid, Legend, ReferenceDot, ReferenceLine, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis } from "recharts";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Download, FileText, HelpCircle } from "lucide-react";
 import { api } from "../api";
 import { pct, useI18n } from "../i18n";
 import { DOMAIN_COLOR, useAppState, useDomainName } from "../state";
 import { DOMAINS, type ValidationItem } from "../types";
 import { ErrorBlock, HBars, Loading, More, PageHeader, SectionTitle, Stat, useLoad } from "../components/ui";
-import { TransparencyCard } from "../components/viz";
-import { ExampleCard } from "../components/explain";
+import { TransparencyCard, weekLabel } from "../components/viz";
+import { DecisionExplorer, Pipeline } from "../components/explain";
 
-// One highlighted series (the final system, in the accent); everything it is compared against stays grey.
-const C = { main: "#0f5257", ref: "#8d98a8", ideal: "#a3b0bf", grid: "#e3eaf0", axis: "#a3b0bf", tick: "#4a5068", target: "#9a4a07" };
-const AXIS = { stroke: C.axis, tick: { fill: C.tick, fontSize: 12, fontFamily: "Urbanist Variable, Urbanist, sans-serif" } };
-const legendStyle = { fontSize: 12, color: "#4a5068", paddingBottom: 4 };
-
-function ChartTip({ active, payload, xl, yl, lang }: { active?: boolean; payload?: { payload: { x: number; y: number; n?: number } }[]; xl: string; yl: string; lang: "de" | "en" }) {
-  if (!active || !payload?.length) return null;
-  const p = payload[0].payload;
-  return (
-    <div className="rounded-sm bg-ink-900 px-3 py-2 text-xs leading-relaxed text-ground shadow-lg">
-      <div>{xl}: <strong className="num font-semibold text-white">{pct(p.x, lang, 1)}</strong></div>
-      <div>{yl}: <strong className="num font-semibold text-white">{pct(p.y, lang, 1)}</strong></div>
-      {p.n != null && <div>n = <span className="num">{p.n}</span></div>}
-    </div>
-  );
-}
+// Recharts is heavy and the charts sit behind "More": load them only when that disclosure first opens.
+const CalibrationCharts = lazy(() => import("../components/CalibrationCharts"));
 
 function Target({ met, text }: { met: boolean; text: string }) {
   return <span className={`text-[13px] ${met ? "text-accent" : "text-warn"}`}>{text}</span>;
@@ -46,7 +31,11 @@ function Queue({ items, onDone }: { items: ValidationItem[]; onDone: () => void 
   };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (i >= items.length || (e.target as HTMLElement)?.tagName === "SELECT") return;
+      // Keys 1–5 label only while the queue is live: never while typing in a field or with a dialog open.
+      const el = e.target as HTMLElement | null;
+      if (i >= items.length || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (el && (["SELECT", "INPUT", "TEXTAREA"].includes(el.tagName) || el.isContentEditable)) return;
+      if (document.getElementById("root")?.hasAttribute("inert")) return;
       const map: Record<string, string> = { "1": "ENG", "2": "CRE", "3": "MAN", "4": "SHA", "5": "unclear" };
       if (map[e.key]) label(map[e.key]);
     };
@@ -91,13 +80,12 @@ function Queue({ items, onDone }: { items: ValidationItem[]; onDone: () => void 
 
 export default function Decides() {
   const { t, lang, pick } = useI18n();
-  const { classCode, week, version } = useAppState();
+  const { classCode, week, version, health } = useAppState();
   const m = useLoad(() => api.metrics(), []);
   const s = useLoad(() => (classCode ? api.summary(classCode, week) : Promise.resolve(null)), [classCode, week, version]);
   const [tick, setTick] = useState(0);
   const ag = useLoad(() => (classCode ? api.agreement(classCode) : Promise.resolve(null)), [classCode, tick]);
   const label = useLoad(() => api.systemLabel(), [version]);
-  const ex = useLoad(() => api.example("classified"), [version]);
   const [items, setItems] = useState<ValidationItem[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<Error | null>(null);
@@ -125,31 +113,45 @@ export default function Decides() {
   const reasons = s.data ? Object.entries(s.data.abstention_by_reason)
     .map(([key, cell]) => ({ key, label: t(`reason.${key}`), cell }))
     .sort((x, y) => ("n" in y.cell ? y.cell.n : -1) - ("n" in x.cell ? x.cell.n : -1)) : [];
+  const scope = week ? weekLabel(week, lang) : t("common.allWeeks");
 
   return (
     <>
-      <PageHeader title={t("dec.title")} lead={g ? t("dec.lead", { n: g.n_logs }) : undefined} />
-      {m.loading && <Loading />}
+      <PageHeader title={t("dec.title")} lead={t("dec.lead2")} />
+      {m.loading && <Loading h="h-64" />}
       {m.error && <ErrorBlock error={m.error} onRetry={m.retry} />}
       {mm && g && (
         <div className="section-rule">
-          <section aria-label={t("unc.headline")} className="flex flex-wrap gap-x-14 gap-y-6">
-            <Stat label={t("dec.sel")} foot={<Target met={mm.targets_met.selective_accuracy_at_configured_thresholds}
-              text={t(mm.targets_met.selective_accuracy_at_configured_thresholds ? "dec.met" : "dec.missed", { t: `≥ ${pct(mm.targets.selective_accuracy, lang)}` })} />}>
-              {pct(g.selective_accuracy, lang, 1)}
-            </Stat>
-            <Stat label={t("dec.cov")} foot={<Target met={mm.targets_met.coverage_at_configured_thresholds}
-              text={t(mm.targets_met.coverage_at_configured_thresholds ? "dec.met" : "dec.missed", { t: `≥ ${pct(mm.targets.coverage, lang)}` })} />}>
-              {pct(g.coverage, lang, 1)}
-            </Stat>
-            <Stat label={t("dec.ece")} foot={<Target met={mm.targets_met.ece_final_ensemble}
-              text={t(mm.targets_met.ece_final_ensemble ? "dec.met" : "dec.missed", { t: `≤ ${mm.targets.ece}` })} />}>
-              {g.ece_final_ensemble.toFixed(3)}
-            </Stat>
+          <section aria-labelledby="pipe">
+            <SectionTitle id="pipe">{t("pipe.title")}</SectionTitle>
+            <Pipeline tau={mm.thresholds.tau} delta={mm.thresholds.delta} llm={health?.llm_provider ?? null} />
+          </section>
+
+          <section aria-labelledby="ex">
+            <SectionTitle id="ex">{t("ex.title")}</SectionTitle>
+            <DecisionExplorer tau={mm.thresholds.tau} />
+          </section>
+
+          <section aria-labelledby="test">
+            <SectionTitle id="test" hint={t("dec.testedHint")}>{t("dec.tested", { n: g.n_logs })}</SectionTitle>
+            <div className="flex flex-wrap gap-x-14 gap-y-6">
+              <Stat label={t("dec.sel")} foot={<Target met={mm.targets_met.selective_accuracy_at_configured_thresholds}
+                text={t(mm.targets_met.selective_accuracy_at_configured_thresholds ? "dec.met" : "dec.missed", { t: `≥ ${pct(mm.targets.selective_accuracy, lang)}` })} />}>
+                {pct(g.selective_accuracy, lang, 1)}
+              </Stat>
+              <Stat label={t("dec.cov")} foot={<Target met={mm.targets_met.coverage_at_configured_thresholds}
+                text={t(mm.targets_met.coverage_at_configured_thresholds ? "dec.met" : "dec.missed", { t: `≥ ${pct(mm.targets.coverage, lang)}` })} />}>
+                {pct(g.coverage, lang, 1)}
+              </Stat>
+              <Stat label={t("dec.ece")} foot={<Target met={mm.targets_met.ece_final_ensemble}
+                text={t(mm.targets_met.ece_final_ensemble ? "dec.met" : "dec.missed", { t: `≤ ${mm.targets.ece}` })} />}>
+                {g.ece_final_ensemble.toFixed(3)}
+              </Stat>
+            </div>
           </section>
 
           <section aria-labelledby="cr">
-            <SectionTitle id="cr">{t("dec.reasons", { c: classCode ?? "…" })}</SectionTitle>
+            <SectionTitle id="cr" hint={t("dec.scope", { w: scope })}>{t("dec.reasons", { c: classCode ?? "…" })}</SectionTitle>
             {s.loading && !s.data && <Loading />}
             {s.error && <ErrorBlock error={s.error} onRetry={s.retry} />}
             {s.data && <div className="max-w-[640px]"><HBars labelW="12rem" rows={reasons} /></div>}
@@ -167,61 +169,27 @@ export default function Decides() {
             {items && <Queue items={items} onDone={() => setTick((x) => x + 1)} />}
           </section>
 
-          <div className="!border-t-0 !pt-0">
-            <More label={t("dec.charts")}>
-              <div className="grid gap-10 lg:grid-cols-2">
-                <section aria-labelledby="rel">
-                  <SectionTitle id="rel" hint={t("unc.reliabilityHint", { n: g.n_domain_labelled })}>{t("unc.reliability")}</SectionTitle>
-                  <div className="h-72">
-                    <ResponsiveContainer>
-                      <ScatterChart margin={{ top: 8, right: 12, bottom: 24, left: 0 }}>
-                        <CartesianGrid stroke={C.grid} />
-                        <XAxis type="number" dataKey="x" domain={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} {...AXIS} tickFormatter={(v) => pct(v, lang)} label={{ value: t("unc.confidence"), position: "insideBottom", offset: -14, fill: C.tick, fontSize: 12 }} />
-                        <YAxis type="number" dataKey="y" domain={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} {...AXIS} tickFormatter={(v) => pct(v, lang)} width={48} />
-                        <Tooltip content={<ChartTip xl={t("unc.confidence")} yl={t("unc.accuracy")} lang={lang} />} cursor={{ strokeDasharray: "3 3", stroke: C.axis }} />
-                        <Legend verticalAlign="top" align="left" height={30} iconSize={10} wrapperStyle={legendStyle} formatter={(v) => <span style={{ color: C.tick }}>{v}</span>} />
-                        <Scatter name={t("unc.perfect")} data={[{ x: 0, y: 0 }, { x: 1, y: 1 }]} line={{ stroke: C.ideal, strokeDasharray: "4 4", strokeWidth: 1.5 }} shape={() => <g />} legendType="plainline" isAnimationActive={false} />
-                        <Scatter name={t("unc.raw")} data={g.reliability_bins_raw_lr.filter((b) => b.n).map((b) => ({ x: b.confidence, y: b.accuracy, n: b.n }))} fill={C.ref} line={{ stroke: C.ref, strokeWidth: 2 }} isAnimationActive={false} />
-                        <Scatter name={t("unc.ensemble")} data={g.reliability_bins.filter((b) => b.n).map((b) => ({ x: b.confidence, y: b.accuracy, n: b.n }))} fill={C.main} line={{ stroke: C.main, strokeWidth: 2 }} isAnimationActive={false} />
-                      </ScatterChart>
-                    </ResponsiveContainer>
-                  </div>
-                </section>
-                <section aria-labelledby="rc">
-                  <SectionTitle id="rc" hint={t("unc.riskcovHint")}>{t("unc.riskcov")}</SectionTitle>
-                  <div className="h-72">
-                    <ResponsiveContainer>
-                      <ScatterChart margin={{ top: 8, right: 12, bottom: 24, left: 0 }}>
-                        <CartesianGrid stroke={C.grid} />
-                        <XAxis type="number" dataKey="x" domain={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} {...AXIS} tickFormatter={(v) => pct(v, lang)} label={{ value: t("unc.coverage"), position: "insideBottom", offset: -14, fill: C.tick, fontSize: 12 }} />
-                        <YAxis type="number" dataKey="y" domain={[0.5, 1]} ticks={[0.5, 0.6, 0.7, 0.8, 0.9, 1]} {...AXIS} tickFormatter={(v) => pct(v, lang)} width={48} />
-                        <Tooltip content={<ChartTip xl={t("unc.coverage")} yl={t("unc.selacc")} lang={lang} />} cursor={{ strokeDasharray: "3 3", stroke: C.axis }} />
-                        <Legend verticalAlign="top" align="left" height={30} iconSize={10} wrapperStyle={legendStyle} formatter={(v) => <span style={{ color: C.tick }}>{v}</span>} />
-                        <ReferenceLine y={mm.targets.selective_accuracy} stroke={C.target} strokeDasharray="3 3" />
-                        <ReferenceLine x={mm.targets.coverage} stroke={C.target} strokeDasharray="3 3" />
-                        <Scatter name={t("unc.synthetic")} data={mm.synthetic_in_sample.risk_coverage.map((p) => ({ x: p.coverage, y: p.selective_accuracy }))} fill={C.ref} line={{ stroke: C.ref, strokeWidth: 2 }} shape={() => <g />} legendType="plainline" isAnimationActive={false} />
-                        <Scatter name={t("unc.golden")} data={g.risk_coverage.map((p) => ({ x: p.coverage, y: p.selective_accuracy }))} fill={C.main} line={{ stroke: C.main, strokeWidth: 2 }} shape={() => <g />} legendType="plainline" isAnimationActive={false} />
-                        <ReferenceDot x={g.coverage} y={g.selective_accuracy} r={6} fill={C.main} stroke="#fff" strokeWidth={2} />
-                      </ScatterChart>
-                    </ResponsiveContainer>
-                  </div>
-                </section>
-              </div>
-            </More>
-            <More label={t("dec.example")}>
-              <p className="mb-5 max-w-[64ch] text-sm text-ink-500">{t("tr.exampleHint")}</p>
-              {ex.loading && <Loading />}
-              {ex.error && <ErrorBlock error={ex.error} onRetry={ex.retry} />}
-              {ex.data && <div className="max-w-[720px]"><ExampleCard ex={ex.data} tau={mm.thresholds.tau} /></div>}
-            </More>
-            <More label={t("dec.label")}>
-              <div className="mb-5 flex flex-wrap gap-2">
+          <section aria-labelledby="lbl">
+            <SectionTitle id="lbl" hint={t("dec.labelHint")} action={
+              <div className="flex flex-wrap gap-2">
                 <button onClick={download} disabled={!label.data} className="btn btn-secondary btn-sm"><Download className="h-4 w-4" aria-hidden /> {t("tr.json")}</button>
                 <a href={api.systemLabelMarkdownUrl(lang)} download={`transparency_label_${lang}.md`} className="btn btn-secondary btn-sm"><FileText className="h-4 w-4" aria-hidden /> {t("tr.md")}</a>
-              </div>
-              {label.loading && <Loading />}
-              {label.error && <ErrorBlock error={label.error} onRetry={label.retry} />}
-              {label.data && <TransparencyCard label={label.data} />}
+              </div>}>
+              {t("dec.label")}
+            </SectionTitle>
+            {label.loading && <Loading />}
+            {label.error && <ErrorBlock error={label.error} onRetry={label.retry} />}
+            {label.data && <div className="max-w-[760px]"><TransparencyCard label={label.data} compact /></div>}
+          </section>
+
+          <div className="!border-t-0 !pt-0">
+            {label.data && (
+              <More label={t("dec.labelFull")}>
+                <div className="max-w-[760px]"><TransparencyCard label={label.data} /></div>
+              </More>
+            )}
+            <More label={t("dec.charts")}>
+              <Suspense fallback={<Loading h="h-72" />}><CalibrationCharts mm={mm} /></Suspense>
             </More>
           </div>
         </div>

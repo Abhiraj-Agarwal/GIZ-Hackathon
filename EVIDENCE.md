@@ -159,3 +159,31 @@ tasks.py test -> 121 passed · cold start to healthy 6.2s
 CLEAN-ROOM: ALL STEPS PASSED
 ```
 Encoding fix: two cp1252 quote bytes in the Gate 4 tips line were re-encoded as UTF-8 quotes.
+
+## Phase 10 — Production pass on the dashboard (2026-12-20)
+
+```text
+$ git pull --ff-only            # 8d8e12f -> 8123ec4 (PR #1 "Simplify the UI" merged)
+$ cd backend && ../.venv/Scripts/python -m pytest -q
+122 passed, 1 warning           # 121 + test_example_kinds_for_the_decision_switch
+$ cd frontend && npm run build
+Decides-*.js 15.32 kB (gzip 5.30) · CalibrationCharts-*.js 401.68 kB (gzip 109.85, lazy) · index-*.js 226.29 kB (gzip 73.67)
+  before: Decides-*.js 412.24 kB (gzip 113.35)
+$ npx playwright test e2e/smoke.spec.ts e2e/a11y.spec.ts
+18 passed                       # 6 smoke (unchanged) + 10 axe WCAG 2.2 AA scans (1440 + 390 px) + 2 keyboard
+  before the fixes: 8 of 10 axe scans failed (label-content-name-mismatch, aria-prohibited-attr; svg-img-alt once
+  the "More" sections were scanned too)
+$ SCREENSHOTS=1 npx playwright test e2e/screenshots.spec.ts
+1 passed                        # 15 docs/figures/ui_*.png for the three-page UI
+$ python tasks.py docs
+report.pdf: 4 pages (A4, 11 pt) · deck.pptx: 6 slides · checked 152 numbers
+all numbers trace to reports/metrics/metrics.json or documented protocol constants   # docs/UI_GUIDE.md now included
+$ python scripts/smoke_api.py http://127.0.0.1:8011
+ALL PASS
+$ curl /api/transparency/example?kind=ambiguous&optional=true   -> 204
+$ npx lighthouse@12 --preset=desktop (performance / accessibility / best-practices)
+/            100 / 100 / 100   LCP 409 ms  CLS 0.000
+/app/        100 / 100 / 100   LCP 0.6 s   CLS 0.001
+/app/decides  99 / 100 / 100   LCP 875 ms  CLS 0.001   (best-practices was 96 before optional=true: console 404)
+/app/upload  100 / 100 / 100   LCP 600 ms  CLS 0.000
+```

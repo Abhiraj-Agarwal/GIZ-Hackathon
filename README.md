@@ -71,7 +71,7 @@ flowchart LR
   G --> K[In-memory store]
   K --> L[k-anonymous class aggregates]
   L --> M[Next-lesson tips]
-  L --> N[React dashboard · 6 pages]
+  L --> N[React dashboard · 3 pages]
   K --> O[Teacher validation queue<br/>ephemeral ids → κ]
 ```
 

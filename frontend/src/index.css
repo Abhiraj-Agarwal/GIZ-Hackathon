@@ -69,6 +69,11 @@ h1, h2, h3, h4 { font-weight: 550; letter-spacing: -0.015em; }
   .field:hover { border-color: color-mix(in oklab, var(--ink) 32%, transparent); }
 
   .num { font-variant-numeric: tabular-nums; }
+  .skel {
+    border-radius: 6px;
+    background: linear-gradient(90deg, #e5edf3 0%, #eef4f8 50%, #e5edf3 100%) 0 0 / 200% 100%;
+    animation: skel 1.4s ease-in-out infinite;
+  }
   .display { font-weight: 500; letter-spacing: -0.03em; line-height: 1.05; }
 
   /* Underline that draws on hover. */
@@ -97,4 +102,5 @@ h1, h2, h3, h4 { font-weight: 550; letter-spacing: -0.015em; }
 .page-in { animation: page 320ms var(--ease); }
 @keyframes drawer { from { transform: translateX(28px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes scrim { from { opacity: 0; } to { opacity: 1; } }
+@keyframes skel { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 @keyframes page { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }

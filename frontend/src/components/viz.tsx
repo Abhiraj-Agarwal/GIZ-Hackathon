@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { pct, useI18n } from "../i18n";
 import { DOMAIN_COLOR, DOMAIN_TINT, useAppState, useDomainName } from "../state";
 import { isSuppressed, type ClassSummary, type CountCell, type Domain, type DomainAgg, type TransparencyLabel } from "../types";
-import { CountValue, Interp, SuppressedMark, Tip } from "./ui";
+import { CountValue, InControl, Interp, SuppressedMark, Tip } from "./ui";
 
 /** Decision is not a domain, so it gets a neutral ink ramp, never a domain hue. */
 const DECISION_SHADE = { accept: "#2e3343", change: "#7d879b", reject: "#b9c4d0" } as const;
@@ -57,9 +58,11 @@ export function DomainRow({ code, agg, onOpen, active }: { code: Domain; agg: Do
   const share = !isSuppressed(count) ? count.share : null;
   const mix = agg.decision_mix;
   return (
-    <button onClick={onOpen} aria-label={t("ov.openDomain", { d: name })} aria-expanded={active}
+    // Name comes from the visible content (WCAG 2.5.3), led by a screen-reader-only "Details for".
+    <InControl.Provider value>
+    <button type="button" onClick={onOpen} aria-haspopup="dialog" aria-expanded={active}
       className={`row-link -mx-3 grid w-[calc(100%+1.5rem)] grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2 px-3 py-3 text-left sm:grid-cols-[12rem_1fr_6rem] ${active ? "bg-accent-50" : ""}`}>
-      <span className="flex items-center gap-2.5 font-medium text-ink-900"><Swatch d={code} />{name}</span>
+      <span className="flex items-center gap-2.5 font-medium text-ink-900"><Swatch d={code} /><span className="sr-only">{t("ov.openDomainSr")} </span>{name}</span>
       <span className="col-span-2 row-start-2 h-2 rounded-full bg-ink-100 sm:col-span-1 sm:row-start-auto" aria-hidden>
         {isSuppressed(count) ? <span className="hatch block h-2 w-full rounded-full" /> :
           <span className="block h-2 rounded-full" style={{ width: `${(share ?? 0) * 100}%`, background: DOMAIN_COLOR[code] }} />}
@@ -76,6 +79,7 @@ export function DomainRow({ code, agg, onOpen, active }: { code: Domain; agg: Do
         }} />
       </span>
     </button>
+    </InControl.Provider>
   );
 }
 
@@ -104,7 +108,7 @@ export function CompetenceStrip({ strip, selected }: { strip: ClassSummary["comp
                 const n = "n" in c ? c.n : 0;
                 const tip = t("common.suppressedTip", { k });
                 return (
-                  <div key={c.competence_id} tabIndex={0} title={`${c.competence_id} ${label}`} aria-label={`${c.competence_id} ${label}: ${hidden ? t("common.suppressed") : n}`}
+                  <div key={c.competence_id} tabIndex={0} role="img" title={`${c.competence_id} ${label}`} aria-label={`${c.competence_id} ${label}: ${hidden ? t("common.suppressed") : n}`}
                     className="group/tip relative flex-1 rounded-[5px]">
                     <div className={`flex h-16 items-end overflow-hidden ${hidden ? "kariert rounded-[5px] border border-[color:var(--rule)]" : "border-b border-ink-300"}`}>
                       {!hidden && n > 0 && (
@@ -131,13 +135,25 @@ export function Drawer({ open, onClose, title, children, domain }: { open: boole
   useEffect(() => {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
+    // The page behind the dialog goes inert: no focus, no clicks, hidden from screen readers.
+    const root = document.getElementById("root");
+    root?.setAttribute("inert", "");
     ref.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { onClose(); return; }
+      if (e.key !== "Tab" || !ref.current) return;
+      // Keep Tab inside the dialog: wrap from the last control to the first and back.
+      const els = [...ref.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex="0"], select, input')];
+      if (!els.length) return;
+      const first = els[0], last = els[els.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === ref.current)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
     window.addEventListener("keydown", onKey);
-    return () => { window.removeEventListener("keydown", onKey); prev?.focus(); };
+    return () => { window.removeEventListener("keydown", onKey); root?.removeAttribute("inert"); prev?.focus(); };
   }, [open, onClose]);
   if (!open) return null;
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={title}>
       <div className="scrim-in absolute inset-0 bg-ink-900/30" onClick={onClose} />
       <div ref={ref} tabIndex={-1} className="drawer-in absolute right-0 top-0 flex h-full w-full max-w-[540px] flex-col bg-paper shadow-2xl outline-none sm:rounded-l-lg">
@@ -150,7 +166,8 @@ export function Drawer({ open, onClose, title, children, domain }: { open: boole
         </div>
         <div className="flex-1 overflow-y-auto px-6 py-6">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

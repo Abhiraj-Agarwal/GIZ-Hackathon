@@ -74,3 +74,28 @@ def test_every_endpoint_responds(client):
     assert client.get("/api/metrics").json()["golden"]["n_logs"] >= 40
     tip = client.get("/api/classes/7B-2027/tips").json()["tips"][0]["id"]
     assert client.post(f"/api/classes/7B-2027/tips/{tip}/feedback", json={"useful": True}).json()["useful"] >= 1
+
+
+
+def test_example_kinds_for_the_decision_switch(client):
+    """The dashboard's "See one decision" switch shows every kind that has a real case.
+    Sorted, left-to-teacher and blind acceptance must exist in the demo data; "ambiguous" is shown only
+    when a log actually carries AMBIGUOUS_MULTI_DOMAIN (never substituted), otherwise the API says 404."""
+    seen = {}
+    for kind in ("classified", "abstained", "blind"):
+        r = client.get(f"/api/transparency/example?kind={kind}")
+        assert r.status_code == 200, kind
+        seen[kind] = r.json()["result"]
+    assert seen["classified"]["status"] == "classified" and seen["classified"]["confidence"] >= 0.8
+    assert seen["abstained"]["status"] == "abstained" and seen["abstained"]["abstain_reasons"]
+    assert "BLIND_ACCEPTANCE" in seen["blind"]["flags"]
+    amb = client.get("/api/transparency/example?kind=ambiguous")
+    assert amb.status_code in (200, 404)
+    if amb.status_code == 200:
+        assert "AMBIGUOUS_MULTI_DOMAIN" in amb.json()["result"]["flags"]
+    # optional=true: "no case" is 204 with an empty body (the dashboard asks for every kind), never a substitute
+    opt = client.get("/api/transparency/example?kind=ambiguous&optional=true")
+    assert opt.status_code == (200 if amb.status_code == 200 else 204)
+    if opt.status_code == 204:
+        assert opt.content == b""
+    assert client.get("/api/transparency/example?kind=classified&optional=true").status_code == 200
