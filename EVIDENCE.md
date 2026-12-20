@@ -242,3 +242,18 @@ $ python tasks.py package && python scripts/cleanroom.py      # from the committ
 GIZ2027_Abhiraj_Agarwal_ChI.zip: 580 files, 6.58 MB; secret scan clean
 tasks.py test -> 128 passed · CLEAN-ROOM: ALL STEPS PASSED
 ```
+
+## Phase 13 — Docs, demo video script, readability pass (2026-12-20)
+```
+$ cd backend && ../.venv/Scripts/python -m pytest -q
+128 passed, 1 warning
+$ cd frontend && npm run e2e
+22 passed (52.0s)
+$ SCREENSHOTS=1 npx playwright test e2e/screenshots.spec.ts
+1 passed (27.0s)
+$ python tasks.py docs
+report.pdf: 4 pages (A4, 11 pt)
+deck.pptx: 7 slides
+checked 191 numbers
+all numbers trace to reports/metrics/metrics.json or documented protocol constants
+```

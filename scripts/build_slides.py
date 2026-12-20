@@ -1,4 +1,4 @@
-"""Build docs/slides/deck.pptx (6 slides, 16:9) + docs/slides/slides_outline.md with speaker notes.
+"""Build docs/slides/deck.pptx (7 slides, 16:9) + docs/slides/slides_outline.md with speaker notes.
 All metrics are formatted from reports/metrics/metrics.json.
 
     python scripts/build_slides.py
@@ -19,8 +19,10 @@ M = json.loads((ROOT / "reports" / "metrics" / "metrics.json").read_text(encodin
 FIG = ROOT / "docs" / "figures"
 OUT = ROOT / "docs" / "slides"
 G, T = M["golden"], M["thresholds"]
-INK, MUTED, RULE = RGBColor(0x18, 0x21, 0x2F), RGBColor(0x5B, 0x66, 0x78), RGBColor(0xD5, 0xDA, 0xE1)
-DOM = {"ENG": RGBColor(0x25, 0x7D, 0xE0), "CRE": RGBColor(0xF4, 0x72, 0x30), "MAN": RGBColor(0x00, 0xB8, 0x94), "SHA": RGBColor(0xF2, 0xA6, 0x00)}
+# Same look as the dashboard: grey and white, dark-grey text, one teal accent. Domains are told apart by name, not colour.
+INK, MUTED, RULE = RGBColor(0x14, 0x14, 0x14), RGBColor(0x4B, 0x52, 0x60), RGBColor(0xD9, 0xDC, 0xE1)
+ACCENT, PANEL = RGBColor(0x0F, 0x52, 0x57), RGBColor(0xF3, 0xF4, 0xF6)
+N_SLIDES = 7
 FONT = "Arial"
 
 
@@ -58,129 +60,210 @@ def bullets(slide, x, y, w, h, items, size=17):
     return text(slide, x, y, w, h, [f"•  {it}" for it in items], size=size)
 
 
-def frame(title: str, n: int, notes: str):
+def frame(title: str, n: int, notes: str, kicker: str = ""):
     s = prs.slides.add_slide(BLANK)
-    for i, d in enumerate(DOM.values()):  # small mark, top-left: the four domains
-        r = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.6 + i * 0.16), Inches(0.52), Inches(0.11), Inches(0.36))
-        r.fill.solid(); r.fill.fore_color.rgb = d; r.line.fill.background()
-    text(s, 1.35, 0.4, 11.4, 0.7, title, size=28, bold=True)
-    text(s, 0.6, 6.95, 9, 0.4, "KI-Kompetenz-Navigator · GIZ AI Innovation Challenge 2027 · Ch I", size=10, color=MUTED)
-    text(s, 12.1, 6.95, 0.7, 0.4, f"{n} / 6", size=10, color=MUTED, align=PP_ALIGN.RIGHT)
+    bar = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.6), Inches(0.5), Inches(0.08), Inches(0.62))
+    bar.fill.solid(); bar.fill.fore_color.rgb = ACCENT; bar.line.fill.background(); bar.shadow.inherit = False
+    if kicker:
+        text(s, 0.85, 0.28, 11.6, 0.4, kicker.upper(), size=11, bold=True, color=ACCENT)
+    text(s, 0.85, 0.52, 11.9, 0.8, title, size=28, bold=True)
+    text(s, 0.6, 6.95, 9, 0.4, "KI-Kompetenz-Navigator · GIZ AI Innovation Challenge 2027 · Challenge I", size=10, color=MUTED)
+    text(s, 12.1, 6.95, 0.7, 0.4, f"{n} / {N_SLIDES}", size=10, color=MUTED, align=PP_ALIGN.RIGHT)
     s.notes_slide.notes_text_frame.text = notes
     outline.append(f"## {n}. {title}\n\n**Speaker notes:** {notes}\n")
     return s
 
 
-def pic(slide, path, x, y, w=None, h=None):
-    kw = {}
-    if w:
-        kw["width"] = Inches(w)
-    if h:
-        kw["height"] = Inches(h)
-    p = slide.shapes.add_picture(str(path), Inches(x), Inches(y), **kw)
-    p.line.color.rgb = RULE
-    return p
+def fit(slide, path, x, y, maxw, maxh, border=True):
+    """Place an image inside a box, keeping its aspect ratio; returns (width, height) in inches."""
+    from PIL import Image as PILImage
+    with PILImage.open(path) as im:
+        iw, ih = im.size
+    w = maxw
+    h = w * ih / iw
+    if h > maxh:
+        h = maxh
+        w = h * iw / ih
+    p = slide.shapes.add_picture(str(path), Inches(x), Inches(y), width=Inches(w), height=Inches(h))
+    if border:
+        p.line.color.rgb = RULE
+        p.line.width = Pt(0.75)
+    return w, h
+
+
+def panel(slide, x, y, w, h):
+    r = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
+    r.adjustments[0] = 0.06
+    r.fill.solid(); r.fill.fore_color.rgb = PANEL; r.line.fill.background(); r.shadow.inherit = False
+    return r
+
+
+def rule(slide, x, y, w, color=RULE, weight=0.02):
+    r = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(weight))
+    r.fill.solid(); r.fill.fore_color.rgb = color; r.line.fill.background(); r.shadow.inherit = False
+
+
+def grid(slide, x, y, widths, rows, size=13, row_h=0.62):
+    """A plain table: bold header with a dark rule, light rules between rows (no theme colours)."""
+    cy = y
+    for i, row in enumerate(rows):
+        cx = x
+        for w, cell in zip(widths, row):
+            text(slide, cx, cy, w - 0.1, row_h, cell, size=size, bold=(i == 0), color=INK if i == 0 or cx == x else MUTED)
+            cx += w
+        cy += 0.42 if i == 0 else row_h
+        rule(slide, x, cy - 0.04, sum(widths), INK if i == 0 else RULE, 0.025 if i == 0 else 0.015)
+    return cy
 
 
 def stat(slide, x, y, value, label, note=""):
-    text(slide, x, y, 3.6, 0.9, value, size=40, bold=True)
-    text(slide, x, y + 0.85, 3.6, 0.5, label, size=14, color=MUTED)
+    text(slide, x, y, 3.4, 0.8, value, size=38, bold=True)
+    text(slide, x, y + 0.78, 3.4, 0.5, label, size=14, color=MUTED)
     if note:
-        text(slide, x, y + 1.22, 3.6, 0.5, note, size=12, color=MUTED)
+        text(slide, x, y + 1.12, 3.4, 0.5, note, size=12, bold=True, color=ACCENT if "met" in note and "missed" not in note else MUTED)
 
 
-# 1 ---------------------------------------------------------------------------------------------------
-s = frame("Class-level AI-competence insight, zero personal data", 1,
-          "Teachers see how a class reasons about AI output, mapped to the OECD/EC AILit framework, without any pupil "
-          "being identified or graded. The system runs offline, abstains when unsure, and every statement it makes is "
-          "grounded in the pupil's own words.")
-bullets(s, 0.6, 1.5, 5.6, 4.8, [
-    "Pupils log accept / change / reject decisions on AI output, with a one-sentence reason.",
-    "The navigator maps reasons to the four AILit 2026 domains and 19 competences.",
-    "Teachers get class totals and three next-lesson activities — never a score for a pupil.",
-    "PII is rejected before anything else; every cell under 5 logs is hidden.",
-    f"Held-out test: {p1(G['selective_accuracy'])} correct on the {p0(G['coverage'])} of logs it classifies.",
+ece_met = M["targets_met"]["ece_final_ensemble"]
+met = lambda k: "met" if M["targets_met"][k] else "missed"  # noqa: E731
+
+# 1 Problem ------------------------------------------------------------------------------------------
+s = frame("Teachers cannot see how pupils judge AI answers", 1,
+          "Pupils accept, change or reject AI answers every day, often without checking. AILit names the competences a class should "
+          "build, but a teacher has no view of where the class stands — and grading single pupils on their AI use is neither fair nor "
+          "allowed. The KI-Kompetenz-Navigator closes that gap with class totals, no personal data, and an honest 'I am not sure'.",
+          kicker="The problem")
+bullets(s, 0.85, 1.6, 5.6, 3.2, [
+    "Every AI answer ends in a choice: accept, change or reject.",
+    "The reason behind that choice shows which AI competence a pupil used.",
+    "Teachers have no class view of it — and must not grade single pupils.",
 ], size=18)
-pic(s, FIG / "ui_1_overview_de.png", 6.55, 1.45, w=6.2)
+panel(s, 0.85, 4.55, 5.6, 1.95)
+text(s, 1.1, 4.7, 5.1, 0.45, "Our answer", size=14, bold=True, color=ACCENT)
+text(s, 1.1, 5.12, 5.1, 1.4, "Sort each one-sentence reason into the four AILit domains, show the class only, suggest the next "
+                             "lesson — and leave every unsure log to the teacher.", size=16)
+fit(s, ROOT / "frontend" / "site" / "dashboard.png", 6.8, 1.6, 5.95, 4.9)
 
-# 2 ---------------------------------------------------------------------------------------------------
-s = frame("Four AILit domains: the reason decides", 2,
-          "The same decision can show different competences. A reject because the chatbot invented a source is ENG-3; a reject "
-          "because an opinion essay should be my own is MAN-1. ENG-3 — judge whether to accept, revise or reject — is the anchor. "
-          "A fast accept with no reason and no check is a missing ENG-3 signal, reported only as a class rate.")
-cols = [("ENG", "Engage with AI", "Reject — “the chatbot invented a source, I searched and found nothing”", "ENG-3"),
-        ("CRE", "Create with AI", "Change — “I rewrote it so it is my own idea”", "CRE-1 / CRE-4"),
-        ("MAN", "Manage AI", "Reject — “this is my opinion essay, AI shouldn’t write it”", "MAN-1"),
-        ("SHA", "Shape AI", "Reject — “tested 10 prompts, only male doctors; needs more diverse data”", "SHA-2 / SHA-3")]
-for i, (code, name, ex, comp) in enumerate(cols):
-    x = 0.6 + i * 3.1
-    bar = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(1.55), Inches(2.9), Inches(0.09))
-    bar.fill.solid(); bar.fill.fore_color.rgb = DOM[code]; bar.line.fill.background()
-    text(s, x, 1.75, 2.9, 0.6, name, size=20, bold=True)
-    text(s, x, 2.35, 2.9, 1.8, ex, size=15)
-    text(s, x, 3.45, 2.9, 0.5, comp, size=14, bold=True, color=MUTED)
-text(s, 0.6, 4.4, 12, 1.4, ["Blind acceptance (accept + no reason + no check + under 10 s) is flagged as a missing ENG-3 signal.",
-                            f"Golden-set detection: precision {p0(G.get('blind_acceptance_precision') or 0)} · recall {p0(G.get('blind_acceptance_recall') or 0)} — shown only as a class rate."],
-     size=16, color=MUTED)
+# 2 Solution -----------------------------------------------------------------------------------------
+s = frame("Sort the reasons, show the class, suggest a lesson", 2,
+          "Three steps. Pupils note why; the Navigator sorts the note into one AILit domain, or hands it to the teacher; the teacher sees "
+          "class totals and up to three next-lesson activities. The decision does not decide the domain, the reason does: ENG-3 — judge "
+          "whether to accept, revise or reject — is the anchor, and a fast accept with no reason and no check is a missing ENG-3 signal, "
+          "reported only as a class rate.", kicker="The solution")
+steps = [("1", "Pupils write one sentence", "Accept, change or reject — and why. No names, no ids."),
+         ("2", "The Navigator sorts it", "One AILit domain with the words that justify it — or “left to you”."),
+         ("3", "The teacher sees the class", "Class totals per domain and up to three next-lesson activities.")]
+for i, (num, head_, sub) in enumerate(steps):
+    x = 0.85 + i * 4.05
+    panel(s, x, 1.55, 3.8, 1.75)
+    text(s, x + 0.25, 1.68, 0.6, 0.6, num, size=26, bold=True, color=ACCENT)
+    text(s, x + 0.25, 2.25, 3.35, 0.5, head_, size=17, bold=True)
+    text(s, x + 0.25, 2.68, 3.35, 0.7, sub, size=13, color=MUTED)
+cols = [("Engage with AI", "Reject — “the chatbot invented a source, I searched and found nothing”", "ENG-3"),
+        ("Create with AI", "Change — “I rewrote it so it is my own idea”", "CRE-1 / CRE-4"),
+        ("Manage AI", "Reject — “this is my opinion essay, AI shouldn’t write it”", "MAN-1"),
+        ("Shape AI", "Reject — “tested 10 prompts, only male doctors; needs more diverse data”", "SHA-2 / SHA-3")]
+text(s, 0.85, 3.6, 12, 0.45, "The four AILit domains — the reason decides", size=15, bold=True)
+for i, (name, ex, comp) in enumerate(cols):
+    x = 0.85 + i * 3.04
+    rule(s, x, 4.08, 2.85, INK, 0.025)
+    text(s, x, 4.18, 2.85, 0.5, name, size=17, bold=True)
+    text(s, x, 4.65, 2.85, 1.3, ex, size=13, color=MUTED)
+    text(s, x, 5.75, 2.85, 0.4, comp, size=12, bold=True, color=ACCENT)
+text(s, 0.85, 6.25, 12, 0.5, f"Blind acceptance (accept, no reason, no check, under 10 s) = missing ENG-3 signal · golden-set precision "
+                             f"{p0(G['blind_acceptance_precision'])}, recall {p0(G['blind_acceptance_recall'])} · class rate only.",
+     size=13, color=MUTED)
 
-# 3 ---------------------------------------------------------------------------------------------------
+# 3 Model decides --------------------------------------------------------------------------------------
 s = frame("The model decides, the LLM only phrases", 3,
           "A deterministic pipeline: PII guard, strict schema, a 135-cue bilingual lexicon that produces evidence spans, and a calibrated "
-          "logistic regression. Abstention and flags are configured thresholds. The rationale is a template that may only quote evidence; an "
-          "optional LLM can rephrase it but any added quote, number or competence id sends it back to the template.")
-pic(s, FIG / "pipeline.png", 0.6, 1.45, w=12.1)
-bullets(s, 0.6, 4.95, 12.2, 1.9, [
-    f"Grounding validator: every evidence span equals the log text at its offsets — pass rate {p0(G['grounding_pass_rate'])}.",
-    f"PII guard on 22 attacks + 10 look-alikes (Goethe, Python, Marie Curie): recall {p0(M['pii']['recall'])}, false positives {p0(M['pii']['false_positive_rate'])}.",
-    "Runs fully offline (no API key); one process serves API + bilingual dashboard.",
-], size=16)
+          "logistic regression. Abstention and flags are configured thresholds. The rationale is a template that may only quote evidence; "
+          "an optional LLM can rephrase it, but any added quote, number or competence id sends it back to the template.",
+          kicker="Explainable by construction")
+fit(s, FIG / "pipeline.png", 0.85, 1.55, 11.9, 3.0, border=False)
+facts = [("Grounded", f"Every evidence span equals the log text at its offsets; the rationale quotes only evidence. Pass rate {p0(G['grounding_pass_rate'])}."),
+         ("Private", f"PII guard on 22 attacks + 10 look-alikes (Goethe, Python, Marie Curie): recall {p0(M['pii']['recall'])}, false positives {p0(M['pii']['false_positive_rate'])}."),
+         ("Offline", "No API key, no network. One process serves the API and the bilingual dashboard.")]
+for i, (h_, body_) in enumerate(facts):
+    x = 0.85 + i * 4.05
+    rule(s, x, 4.85, 3.8, INK, 0.025)
+    text(s, x, 4.95, 3.8, 0.45, h_, size=17, bold=True, color=ACCENT)
+    text(s, x, 5.4, 3.8, 1.3, body_, size=14, color=MUTED)
 
-# 4 ---------------------------------------------------------------------------------------------------
-ece_met = M["targets_met"]["ece_final_ensemble"]
-s = frame("Uncertainty: calibrated, and allowed to abstain", 4,
+# 4 Uncertainty ----------------------------------------------------------------------------------------
+s = frame("Calibrated, and allowed to say “not sure”", 4,
           f"Numbers are from a hand-written golden set the model never saw. It classifies {p0(G['coverage'])} of logs and is right on "
           f"{p1(G['selective_accuracy'])} of those; both targets met. Calibration error is {G['ece_final_ensemble']:.3f} against a "
-          f"{M['targets']['ece']} target — {'met' if ece_met else 'missed, honestly reported'}; the error is under-confidence. "
-          "Calibration learned on synthetic data did not transfer — which is why the teacher loop recalibrates before go-live.")
-stat(s, 0.6, 1.5, p1(G["selective_accuracy"]), "accuracy on classified logs", f"target ≥ {p0(M['targets']['selective_accuracy'])} · met")
-stat(s, 0.6, 3.2, p1(G["coverage"]), "logs classified (rest → teacher)", f"target ≥ {p0(M['targets']['coverage'])} · met")
-stat(s, 0.6, 4.9, f"{G['ece_final_ensemble']:.3f}", "calibration error (ECE)", f"target ≤ {M['targets']['ece']} · {'met' if ece_met else 'missed'}")
-pic(s, FIG / "risk_coverage.png", 4.3, 1.5, w=4.25)
-pic(s, FIG / "reliability_diagram.png", 8.65, 1.5, w=4.25)
-text(s, 4.3, 5.35, 8.5, 0.6, f"Golden set n = {G['n_logs']} (held out). τ = {T['tau']}, δ = {T['delta']}, α = {T['alpha']} tuned on synthetic dev only.", size=13, color=MUTED)
+          f"{M['targets']['ece']} target — {'met' if ece_met else 'missed, and reported as missed'}; the error is under-confidence. "
+          f"Of the {G['n_ambiguous']} ambiguous golden logs, {G['ambiguous_sorted_acceptable']} were sorted into an acceptable domain and "
+          f"{G['ambiguous_left_to_teacher']} was left to the teacher. Calibration learned on synthetic data did not transfer, which is why "
+          "the teacher loop recalibrates before go-live.", kicker="AI uncertainty")
+stat(s, 0.85, 1.55, p1(G["selective_accuracy"]), "right, when it decides", f"target ≥ {p0(M['targets']['selective_accuracy'])} · {met('selective_accuracy_at_configured_thresholds')}")
+stat(s, 0.85, 3.2, p1(G["coverage"]), "of logs it decides (rest → teacher)", f"target ≥ {p0(M['targets']['coverage'])} · {met('coverage_at_configured_thresholds')}")
+stat(s, 0.85, 4.85, f"{G['ece_final_ensemble']:.3f}", "calibration error (ECE)", "lower is better · 0 is perfect")
+fit(s, FIG / "risk_coverage.png", 4.45, 1.55, 4.1, 3.6, border=False)
+fit(s, FIG / "reliability_diagram.png", 8.65, 1.55, 4.1, 3.6, border=False)
+text(s, 4.45, 5.25, 8.3, 1.3, [f"Golden set n = {G['n_logs']}, held out; τ = {T['tau']}, δ = {T['delta']}, α = {T['alpha']} tuned on synthetic dev data only.",
+                               f"Two-domain reasons: {G['ambiguous_sorted_acceptable']} of {G['n_ambiguous']} sorted into an acceptable domain, "
+                               f"{G['ambiguous_left_to_teacher']} left to the teacher with both candidates."], size=13, color=MUTED)
 
-# 5 ---------------------------------------------------------------------------------------------------
-s = frame("Dashboard, next-lesson tips, teacher validation", 5,
-          "Four tabs in demo order — Class, How it decides, Check, Upload — in English or German (one button, top right). Tips are a transparent rule table: each one names the competence and the class signal that "
-          "triggered it, with n. Teachers label a weekly queue of anonymised items; κ and a recommendation update live. Teacher judgement "
-          "always wins.")
-pic(s, FIG / "ui_2_tips_de.png", 0.6, 1.45, w=4.05)
-pic(s, FIG / "ui_4_validation_de.png", 4.75, 1.45, w=4.05)
-pic(s, FIG / "ui_1b_drawer_de.png", 8.9, 1.45, w=3.85)
-text(s, 0.6, 4.55, 4.05, 1.5, ["Next lesson", "3 activities, each citing the class signal and n that triggered it."], size=14)
-text(s, 4.75, 4.55, 4.05, 1.5, ["Teacher validation", "10 items, ephemeral ids, live Cohen’s κ, override counts only."], size=14)
-text(s, 8.9, 4.55, 3.85, 1.5, ["Domain drawer", "Competences, decisions and cue themes — never pupil text."], size=14)
+# 5 Dashboard ------------------------------------------------------------------------------------------
+s = frame("Four tabs, one job each", 5,
+          "The dashboard follows the demo: Class shows class totals per domain and the next lesson; How it decides shows one real decision "
+          "with its evidence; Check shows test results, why logs were left to the teacher, the teacher's own check and the transparency "
+          "label; Upload drops personal data before anything is stored. English by default, German with one button top right.",
+          kicker="The prototype")
+text(s, 0.85, 1.45, 5.4, 0.4, "How it decides — one real log, evidence highlighted", size=13, bold=True)
+fit(s, FIG / "ui_en_2_decision_two.png", 0.85, 1.85, 5.5, 4.85)
+text(s, 6.75, 1.45, 6.0, 0.4, "Class — totals per AILit domain, cells under 5 hidden", size=13, bold=True)
+w, h = fit(s, FIG / "ui_en_1_domains.png", 6.75, 1.85, 6.0, 2.1)
+y = 1.85 + h + 0.3
+text(s, 6.75, y, 6.0, 0.4, "Check — held-out results against their targets", size=13, bold=True)
+w, h = fit(s, FIG / "ui_en_3_tested.png", 6.75, y + 0.4, 6.0, 1.6)
+text(s, 6.75, y + 0.55 + h, 6.0, 0.9, ["Upload drops rows with personal data before anything is stored.",
+                                         "Tabs in demo order: Class · How it decides · Check · Upload."], size=13, color=MUTED)
 
-# 6 ---------------------------------------------------------------------------------------------------
-s = frame("Privacy and trust by design · limits · pilot", 6,
+# 6 Teacher validation + label ------------------------------------------------------------------------
+s = frame("Teachers stay in charge", 6,
+          "Before go-live two teachers label 60 real anonymised logs; the calibrator is refitted on them and the system goes live only at "
+          "teacher–model κ ≥ 0.6. Every week the class teacher labels ten items on the Check tab; κ updates live and below 0.6 the tool "
+          "recommends raising τ and retraining. Teacher judgement always wins. The transparency label states method, purpose and "
+          "prohibited uses, in German and English.", kicker="Teacher-validation protocol")
+grid(s, 0.85, 1.6, [1.55, 1.45, 2.9], [
+    ["When", "Who", "Go / no-go rule"],
+    ["Before go-live", "2 teachers", "60 real logs labelled; κ ≥ 0.6 and ≥ 80 % right at ≥ 65 % coverage"],
+    ["Every week", "Class teacher", "10 items on the Check tab; κ < 0.6 → raise τ by 0.05, retrain"],
+    ["Two weeks running", "Operator", "> 30 % disagreement → pause the class view, retrain"],
+    ["Always", "Teacher", "Teacher judgement wins; only counts are stored"],
+], size=13, row_h=0.78)
+panel(s, 0.85, 5.35, 5.9, 1.3)
+text(s, 1.05, 5.45, 5.5, 1.15, ["Live on the Check tab", "Cohen’s κ and a recommendation update after every label (keys 1–5); "
+                                "κ is tested against scikit-learn."], size=13)
+w, h = fit(s, FIG / "ui_en_3_label.png", 7.0, 1.55, 5.75, 4.3)
+text(s, 7.0, 1.55 + h + 0.15, 5.75, 0.9, "Transparency label (EU AI Act Art. 50), generated for the system and for every class view; "
+                                         "downloads as JSON and German/English Markdown.", size=13, color=MUTED)
+
+# 7 Privacy, limits, pilot ------------------------------------------------------------------------------
+s = frame("Privacy by design · limits · pilot", 7,
           "Privacy is structural, not a policy: forbidden fields, PII rejection, ephemeral validation ids, k-anonymity with complementary "
-          "suppression, and no per-pupil endpoint. Limits are stated on every transparency label. The next step is a teacher pilot with "
-          "the pre-deployment protocol from the report.")
-text(s, 0.6, 1.5, 6, 0.5, "By design", size=20, bold=True)
-bullets(s, 0.6, 2.05, 6, 4.5, [
-    "No names, ids, grades or timestamps finer than ISO week — schema forbids them.",
+          "suppression, and no per-pupil endpoint. Limits are stated on every transparency label. Next is a four-week teacher pilot with "
+          "the pre-deployment protocol from the report.", kicker="Trust")
+text(s, 0.85, 1.5, 5.9, 0.5, "By design", size=20, bold=True)
+bullets(s, 0.85, 2.05, 5.9, 4.5, [
+    "No names, ids, grades or times finer than ISO week — the schema forbids them.",
     "Cells under 5 logs hidden, including zeros that would reveal them.",
     "No endpoint returns anything per pupil (tested on the OpenAPI schema).",
     "Transparency label: automated system, method, data, prohibited uses (AI Act Art. 50).",
     "Out of individual assessment on purpose (AI Act Annex III 3(b)); DPIA before any pilot (GDPR Art. 35).",
 ], size=15)
-text(s, 6.9, 1.5, 6, 0.5, "Limits → next", size=20, bold=True)
-bullets(s, 6.9, 2.05, 5.9, 4.5, [
+text(s, 7.05, 1.5, 5.7, 0.5, "Limits → next", size=20, bold=True)
+bullets(s, 7.05, 2.05, 5.7, 3.2, [
     "Synthetic training data; golden set by the same author.",
     "German text not yet reviewed by a native-speaker teacher.",
-    "Calibration target narrowly missed; recalibrate on teacher labels.",
-    "Pilot: 4 weeks, 2 classes per grade band, 2 teachers label 60 logs; go-live at κ ≥ 0.6.",
+    "Calibration target narrowly missed → recalibrate on teacher labels.",
+    "Pilot: 4 weeks, 2 classes per grade band, go-live at κ ≥ 0.6.",
 ], size=15)
+panel(s, 7.05, 5.3, 5.7, 1.3)
+text(s, 7.3, 5.42, 5.3, 1.1, ["Try it", "python tasks.py demo  ·  python tasks.py classify <file>"], size=14, color=INK)
 
 OUT.mkdir(parents=True, exist_ok=True)
 prs.save(OUT / "deck.pptx")

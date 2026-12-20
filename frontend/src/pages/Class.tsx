@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import { api } from "../api";
-import { pct, useI18n } from "../i18n";
+import { useI18n } from "../i18n";
 import { useAppState, useDomainName } from "../state";
-import { DOMAINS, isSuppressed, type ClassSummary, type Domain, type Tip } from "../types";
+import { DOMAINS, type ClassSummary, type Domain, type Tip } from "../types";
 import { CountValue, Empty, ErrorBlock, HBars, Loading, More, PageHeader, RateValue, SectionTitle, Stat, useLoad } from "../components/ui";
-import { CompetenceStrip, DomainDetails, DomainRow, Drawer, weekLabel } from "../components/viz";
+import { CompetenceBars, DomainDetails, DomainRow, Drawer, weekLabel } from "../components/viz";
 
 /** One lesson as one row: title, why, minutes. The activity opens in place. */
 function Lesson({ tip, classCode, open }: { tip: Tip; classCode: string; open: boolean }) {
@@ -22,18 +22,18 @@ function Lesson({ tip, classCode, open }: { tip: Tip; classCode: string; open: b
   return (
     <details open={open} className="more group border-t border-[color:var(--rule)] py-4 first-of-type:border-t-0 first-of-type:pt-0">
       <summary className="grid cursor-pointer list-none grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-1 [&::-webkit-details-marker]:hidden">
-        <h3 className="text-[17px] font-semibold leading-snug text-ink-900">{pick(tip.title)}</h3>
+        <h3 className="text-[18px] font-semibold leading-snug text-ink-900">{pick(tip.title)}</h3>
         <span className="whitespace-nowrap text-sm text-ink-500">
           {t("tips.minutes", { m: tip.minutes })} <span className="more-mark ml-1 inline-block w-[1ch] font-mono text-accent" aria-hidden />
         </span>
         <p className="col-span-2 text-sm leading-relaxed text-ink-500 sm:col-span-1">{pick(tip.why)}</p>
       </summary>
-      <div className="max-w-[64ch] space-y-2.5 pt-4 text-[15px] leading-relaxed text-ink-900">
+      <div className="max-w-[64ch] space-y-2.5 pt-4 text-[16px] leading-relaxed text-ink-900">
         <p>{pick(tip.activity)}</p>
         {pick(tip.adaptation) && <p className="text-sm text-ink-500">{pick(tip.adaptation)}</p>}
         <p className="text-sm text-ink-500">
           {materials && materials !== "–" && <>{t("tips.need")}: {materials} · </>}
-          <span className="font-mono text-[12px]">{tip.competence_id}</span> {pick(tip.competence_short)}
+          <span className="font-mono text-[13px]">{tip.competence_id}</span> {pick(tip.competence_short)}
           {tip.data_quality && <> · {t("tips.dataQuality")}</>}
           {!tip.fired && <> · {t("tips.positive")}</>}
         </p>
@@ -64,17 +64,19 @@ export default function ClassPage() {
   const scope = classCode ? (week ? `${classCode} · ${weekLabel(week, lang)}` : classCode) : "…";
   const k = health?.k_min_group ?? 5;
   const strong = "num text-ink-900";
+  // A hidden headline number gets a chip the size of the number it replaces, so it reads at a glance.
+  const bigChip = "!rounded-md !px-2.5 !py-1 !text-[1.375rem] !font-medium leading-none";
 
   return (
     <>
       <PageHeader title={t("cls.title", { c: scope })} lead={data && (
         <>
           <div className="mt-7 flex flex-wrap gap-x-14 gap-y-5">
-            <Stat label={t("cls.stat.n")}><CountValue cell={data.n_logs} className={strong} /></Stat>
-            <Stat label={t("cls.stat.blind")}><RateValue cell={data.blind_acceptance_rate} className={strong} /></Stat>
-            <Stat label={t("cls.stat.abst")}><RateValue cell={data.abstention_rate} className={strong} /></Stat>
+            <Stat label={t("cls.stat.n")}><CountValue cell={data.n_logs} className={strong} chipClass={bigChip} /></Stat>
+            <Stat label={t("cls.stat.blind")}><RateValue cell={data.blind_acceptance_rate} className={strong} chipClass={bigChip} /></Stat>
+            <Stat label={t("cls.stat.abst")}><RateValue cell={data.abstention_rate} className={strong} chipClass={bigChip} /></Stat>
           </div>
-          <p className="mt-6 flex items-center gap-2 text-[13px]"><ShieldCheck className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />{t("cls.privacy", { k })}</p>
+          <p className="mt-6 flex items-center gap-2 text-[14px]"><ShieldCheck className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />{t("cls.privacy", { k })}</p>
         </>
       )} />
       {sum.loading && !data && <Loading h="h-64" />}
@@ -102,16 +104,16 @@ export default function ClassPage() {
             <div className="space-y-10">
               <section aria-labelledby="strip">
                 <SectionTitle id="strip" hint={t("ov.stripHint")}>{t("ov.strip")}</SectionTitle>
-                <CompetenceStrip strip={data.competence_strip} selected={open} />
+                <CompetenceBars strip={data.competence_strip} />
               </section>
               <div className="grid gap-10 lg:grid-cols-2">
                 <section aria-labelledby="ver">
-                  <SectionTitle id="ver">{t("ov.verification")}</SectionTitle>
-                  <HBars rows={Object.entries(data.verification_mix).map(([key, cell]) => ({ key, label: t(`verif.${key}`), cell }))} />
+                  <SectionTitle id="ver" hint={t("ov.verificationHint")}>{t("ov.verification")}</SectionTitle>
+                  <HBars accent="none" rows={Object.entries(data.verification_mix).map(([key, cell]) => ({ key, label: t(`verif.${key}`), cell }))} />
                 </section>
                 <section aria-labelledby="conf">
                   <SectionTitle id="conf" hint={t("ov.confidenceHint")}>{t("ov.confidence")}</SectionTitle>
-                  <table className="w-full text-sm">
+                  <table className="w-full text-[16px]">
                     <thead>
                       <tr className="text-left text-ink-500">
                         <th className="pb-2.5 font-normal" />
@@ -129,11 +131,6 @@ export default function ClassPage() {
                       ))}
                     </tbody>
                   </table>
-                  {!isSuppressed(data.n_classified) && (
-                    <p className="mt-4 text-xs text-ink-500">
-                      {t("unc.metric.cov")}: <span className="num text-ink-900">{pct((data.n_classified as { share?: number | null }).share ?? null, lang)}</span>
-                    </p>
-                  )}
                 </section>
               </div>
             </div>

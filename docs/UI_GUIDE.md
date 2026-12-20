@@ -6,7 +6,7 @@ endpoint that shows one pupil. The design is deliberately quiet: a grey page, wh
 accent colour (teal) for actions and the single highlighted value; domains are told apart by name, not by colour.
 
 Screenshots are regenerated with `cd frontend && SCREENSHOTS=1 npx playwright test e2e/screenshots.spec.ts`
-(writes `docs/figures/ui_*.png`). No number in this guide is typed by hand: thresholds come from
+(writes `docs/figures/ui_*.png`, the English crops `ui_en_*.png` used by the report and slides, and the product site's two dashboard pictures). No number in this guide is typed by hand: thresholds come from
 `config/thresholds.yaml`, results from `reports/metrics/metrics.json`, and the UI reads both from the API at runtime.
 
 ## How a log becomes a screen
@@ -40,7 +40,7 @@ evidence does not contain is rejected (`grounding.validate_paraphrase`).
 |---|---|
 | Tabs *Klasse · Wie es entscheidet · Prüfen · Hochladen* | One page per job. Old URLs redirect: `/app/tips` → Klasse; `/app/uncertainty`, `/app/validation`, `/app/transparency` → Prüfen. |
 | *Klasse* and *Woche* pickers | Scope every class figure. Hidden on Upload, which does not depend on them. Last class is remembered in `localStorage`. |
-| Hatched **< 5** marks | A cell with fewer than k logs is hidden, and so are cells that would let you work it back out. Focus or hover shows why. |
+| **< 5** chips (dashed outline; the bar beside it stays empty) | A cell with fewer than k logs is hidden, and so are cells that would let you work it back out. Focus or hover shows why. |
 | Language button (top right) | *Deutsch* in English, *English* in German. Stored in `localStorage` (`lang`), shared by the product site and the dashboard. |
 | *Mehr* lines (+/–) | Secondary detail stays closed until asked for. Heavy content (charts) loads only on first open. |
 
@@ -55,7 +55,7 @@ evidence does not contain is rejected (`grounding.validate_paraphrase`).
 | Domain rows | Count and share bar per AILit domain; the row opens the drawer | `summary.domains` |
 | Domain drawer (click a row) | The domain's competences, accept / change / reject split, recurring cue themes (never pupil text), and the no-individual-grading line | `summary.domains[d]` |
 | *Nächste Stunde* | Up to three activities, closed until clicked, each naming the class signal and *n* that triggered it, minutes, materials, the competence trained; *Hilfreich?* records teacher feedback | `GET /api/classes/{class}/tips`, `POST …/tips/{id}/feedback` |
-| *Mehr: 19 Kompetenzen …* | Competence strip, how pupils checked AI output, pupil self-confidence against decision | `summary.competence_strip`, `verification_mix`, `self_confidence_vs_decision` |
+| *Mehr: 19 Kompetenzen …* | The 19 competences as four named bar lists (one per domain, one shared scale), how pupils checked AI output (*keine Prüfung* in teal), pupil self-confidence against decision | `summary.competence_strip`, `verification_mix`, `self_confidence_vs_decision` |
 
 ![Domain drawer](figures/ui_1b_drawer_de.png)
 ![A sparse week: everything hidden](figures/ui_1c_suppressed_de.png)
@@ -88,10 +88,10 @@ Everything a teacher or reviewer needs to decide whether to trust the classifier
 
 | Section | What it shows | Source |
 |---|---|---|
-| *Getestet mit … Protokollen* | Selective accuracy, coverage and calibration error on the held-out golden set, each against its target — explicitly *not* the class | `metrics.golden`, `metrics.targets` |
+| *Getestet mit … Protokollen* | Selective accuracy and coverage against their targets, and calibration error with “lower is better”, on the held-out golden set — explicitly *not* the class. The ECE target and its outcome stay in the report and README | `metrics.golden`, `metrics.targets` |
 | *Warum er Ihnen … überlassen hat* | Abstention reasons for the selected class and week | `summary.abstention_by_reason` |
 | *Selbst prüfen* | Teacher labels 10 anonymised logs with keys 1–5; Cohen's κ and a recommendation update after each | `POST /api/validation/{class}/sample`, `POST /api/validation/items/{id}`, `GET …/agreement` |
-| *Transparenzhinweis* | The EU AI Act Art. 50 label: automated, method, purpose, prohibited uses, human oversight, inputs never used; JSON and Markdown download; full label (model, training data, limits) behind *Mehr* | `GET /api/transparency/system` |
+| *Transparenzhinweis* | The EU AI Act Art. 50 label as a scorecard: three icon tiles (how it decides, what it is for, who stays in charge), one red *Nie verwenden für* line, inputs read and never read as chips; JSON and Markdown download; technical details, limits and legal notes behind *Mehr* as spec tiles and two short lists | `GET /api/transparency/system` |
 | *Kalibrierungsdiagramme* | Reliability curve and risk–coverage curve (loaded on first open) | `metrics.golden.reliability_bins`, `risk_coverage` |
 
 ![Teacher check](figures/ui_4_validation_de.png)

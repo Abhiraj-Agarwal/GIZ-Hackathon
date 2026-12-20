@@ -21,7 +21,7 @@ export function EvidenceText({ text, spans }: { text: string; spans: { start: nu
     pos = s.end;
   });
   if (pos < text.length) parts.push(text.slice(pos));
-  return <p className="text-[19px] leading-relaxed tracking-[-0.005em] text-ink-900">{parts.length ? parts : <span className="italic text-ink-500">∅</span>}</p>;
+  return <p className="text-[20px] leading-relaxed tracking-[-0.005em] text-ink-900">{parts.length ? parts : <span className="italic text-ink-500">∅</span>}</p>;
 }
 
 /** Domain probabilities: grey bars, the top domain in the accent, and a line at τ (the bar it must cross). */
@@ -107,7 +107,7 @@ export function DecisionExplorer({ tau }: { tau: number }) {
           {kinds.map((k) => (
             <label key={k} className="relative">
               <input type="radio" name="example-kind" value={k} checked={cur === k} onChange={() => setKind(k)} className="peer sr-only" />
-              <span className="flex min-h-[40px] cursor-pointer items-center rounded-sm px-3.5 text-[15px] text-ink-500 transition-colors duration-150 hover:text-ink-900 peer-checked:bg-paper peer-checked:font-semibold peer-checked:text-ink-900 peer-checked:shadow-sm peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+              <span className="flex min-h-[40px] cursor-pointer items-center rounded-sm px-3.5 text-[16px] text-ink-500 transition-colors duration-150 hover:text-ink-900 peer-checked:bg-paper peer-checked:font-semibold peer-checked:text-ink-900 peer-checked:shadow-sm peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
                 {t(`ex.kind.${k}`)}
               </span>
             </label>
@@ -141,7 +141,7 @@ export function ExampleCard({ ex, tau, kind }: { ex: Example; tau?: number; kind
   const because = [...r.abstain_reasons.map((a) => t(`reason.${a}`)), ...r.flags.map((f) => t(`flag.${f}`))];
   return (
     <div className="space-y-7">
-      {kind && <p className="max-w-[64ch] text-[15px] leading-relaxed text-ink-700">{t(`ex.why.${kind}`)}</p>}
+      {kind && <p className="max-w-[64ch] text-[16px] leading-relaxed text-ink-700">{t(`ex.why.${kind}`)}</p>}
 
       <section>
         <h3 className="mb-2.5 text-sm font-semibold text-ink-700">{t("ex.log")}</h3>
@@ -158,9 +158,9 @@ export function ExampleCard({ ex, tau, kind }: { ex: Example; tau?: number; kind
 
       <section>
         <h3 className="mb-2.5 text-sm font-semibold text-ink-700">{t("ex.outcome")}</h3>
-        <p className="text-[17px] text-ink-900">
+        <p className="text-[18px] text-ink-900">
           {r.status === "classified" && domain
-            ? <span className="inline-flex items-center gap-2 font-semibold">{t("ex.sorted", { d: dn(domain, lang) })}{r.competence_id && <span className="font-mono text-[13px] font-normal text-ink-500">{r.competence_id}</span>}</span>
+            ? <span className="inline-flex items-center gap-2 font-semibold">{t("ex.sorted", { d: dn(domain, lang) })}{r.competence_id && <span className="font-mono text-[14px] font-normal text-ink-500">{r.competence_id}</span>}</span>
             : <span className="font-semibold">{t("ex.left")}</span>}
           {r.status !== "classified" && domain && r.secondary_domain && (
             <span className="text-ink-700"> · {t("ex.candidates", { a: dn(domain, lang), b: dn(r.secondary_domain, lang) })}</span>
@@ -178,7 +178,7 @@ export function ExampleCard({ ex, tau, kind }: { ex: Example; tau?: number; kind
 
       <section className="border-l-2 border-accent pl-5">
         <h3 className="mb-1.5 text-sm font-semibold text-ink-700">{t("ex.rationale")}</h3>
-        <p className="text-[15px] leading-relaxed text-ink-900">{lang === "de" ? r.rationale.text_de : r.rationale.text_en}</p>
+        <p className="text-[16px] leading-relaxed text-ink-900">{lang === "de" ? r.rationale.text_de : r.rationale.text_en}</p>
         <p className="mt-2 text-xs text-ink-500">{t("tr.by", { g: r.rationale.generated_by })} · <span className="font-mono">{r.thresholds_version}</span></p>
       </section>
     </div>

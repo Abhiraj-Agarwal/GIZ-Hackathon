@@ -5,13 +5,13 @@ import { pct, useI18n } from "../i18n";
 import { useAppState, useDomainName } from "../state";
 import { DOMAINS, type ValidationItem } from "../types";
 import { ErrorBlock, HBars, Loading, More, PageHeader, SectionTitle, Stat, useLoad } from "../components/ui";
-import { TransparencyCard, weekLabel } from "../components/viz";
+import { TransparencyCard, TransparencyDetails, weekLabel } from "../components/viz";
 
 // Recharts is heavy and the charts sit behind "More": load them only when that disclosure first opens.
 const CalibrationCharts = lazy(() => import("../components/CalibrationCharts"));
 
 function Target({ met, text }: { met: boolean; text: string }) {
-  return <span className={`text-[13px] ${met ? "text-accent" : "text-warn"}`}>{text}</span>;
+  return <span className={`text-[14px] ${met ? "text-accent" : "text-ink-500"}`}>{text}</span>;
 }
 
 /** The labelling queue: one pupil reason at a time, keys 1–4 (5 = unclear). */
@@ -53,7 +53,7 @@ function Queue({ items, onDone }: { items: ValidationItem[]; onDone: () => void 
         </div>
         <span className="num text-sm text-ink-500">{t("val.progress", { i: i + 1, n: items.length })}</span>
       </div>
-      <blockquote key={cur.item_id} className="border-l-2 border-ink-900 pl-5 text-[21px] leading-snug tracking-[-0.01em] text-ink-900">
+      <blockquote key={cur.item_id} className="border-l-2 border-ink-900 pl-5 text-[22px] leading-snug tracking-[-0.01em] text-ink-900">
         {cur.reason ? cur.reason : <span className="text-base italic text-ink-500">{t("val.empty")}</span>}
       </blockquote>
       <p className="mt-2 text-sm text-ink-500">{t("val.context", { d: t(`decision.${cur.decision}`), tool: cur.ai_tool_type, task: cur.task_type })}</p>
@@ -131,8 +131,7 @@ export default function Check() {
                 text={t(mm.targets_met.coverage_at_configured_thresholds ? "dec.met" : "dec.missed", { t: `≥ ${pct(mm.targets.coverage, lang)}` })} />}>
                 {pct(g.coverage, lang, 1)}
               </Stat>
-              <Stat label={t("dec.ece")} foot={<Target met={mm.targets_met.ece_final_ensemble}
-                text={t(mm.targets_met.ece_final_ensemble ? "dec.met" : "dec.missed", { t: `≤ ${mm.targets.ece.toLocaleString(lang)}` })} />}>
+              <Stat label={t("dec.ece")} foot={<span className="text-[14px] text-ink-500">{t("dec.eceFoot")}</span>}>
                 {g.ece_final_ensemble.toLocaleString(lang, { minimumFractionDigits: 3, maximumFractionDigits: 3 })}
               </Stat>
             </div>
@@ -147,7 +146,7 @@ export default function Check() {
 
           <section aria-labelledby="chk">
             <SectionTitle id="chk">{t("dec.check")}</SectionTitle>
-            <p className="max-w-[64ch] text-[15px] leading-relaxed text-ink-500">
+            <p className="max-w-[64ch] text-[16px] leading-relaxed text-ink-500">
               {t("dec.checkLead")}{" "}
               {a && a.kappa != null && <span className="text-ink-900">{t("dec.soFar", { k: a.kappa.toFixed(2), n: a.n_labelled })}</span>}
             </p>
@@ -167,13 +166,13 @@ export default function Check() {
             </SectionTitle>
             {label.loading && <Loading />}
             {label.error && <ErrorBlock error={label.error} onRetry={label.retry} />}
-            {label.data && <div className="max-w-[760px]"><TransparencyCard label={label.data} compact /></div>}
+            {label.data && <div className="max-w-[880px]"><TransparencyCard label={label.data} /></div>}
           </section>
 
           <div className="!border-t-0 !pt-0">
             {label.data && (
               <More label={t("dec.labelFull")}>
-                <div className="max-w-[760px]"><TransparencyCard label={label.data} /></div>
+                <div className="max-w-[880px]"><TransparencyDetails label={label.data} /></div>
               </More>
             )}
             <More label={t("dec.charts")}>

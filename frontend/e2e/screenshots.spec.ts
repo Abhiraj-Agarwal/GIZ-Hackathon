@@ -94,6 +94,40 @@ test("capture", async ({ page }) => {
   await page.goto("/app/");
   await settle(page);
   await page.screenshot({ path: out("7_overview_en"), fullPage: true });
+
+  // 9 — English crops for the report and the slides (the report is written in English).
+  await crop(page, "dom", "en_1_domains");
+  await page.getByRole("button", { name: /Details for Engage with AI/ }).click();
+  await page.getByRole("dialog").waitFor();
+  await page.screenshot({ path: out("en_1b_drawer") });
+  await page.keyboard.press("Escape");
+  await page.goto("/app/decides");
+  await settle(page);
+  await crop(page, "pipe", "en_2_pipeline");
+  await page.getByRole("radio", { name: "Two domains" }).check({ force: true });
+  await crop(page, "ex", "en_2_decision_two");
+  await page.getByRole("radio", { name: "Sorted" }).check({ force: true });
+  await crop(page, "ex", "en_2_decision_sorted");
+  await page.goto("/app/check");
+  await settle(page);
+  await crop(page, "test", "en_3_tested");
+  await crop(page, "cr", "en_3_reasons");
+  await crop(page, "lbl", "en_3_label");
+  await page.getByRole("button", { name: "Label 10 logs" }).click();
+  for (const [i, k] of ["1", "2", "1"].entries()) {
+    await page.getByText(`${i + 1} of 10`).waitFor();
+    await page.keyboard.press(k);
+  }
+  await page.getByText("4 of 10").waitFor();
+  await settle(page);
+  await crop(page, "chk", "en_3_validation");
+  await page.goto("/app/upload");
+  await page.getByRole("button", { name: /demo file/i }).click();
+  await page.getByText("rejected for personal data").first().waitFor();
+  await settle(page);
+  await page.screenshot({ path: out("en_4_upload"), fullPage: true });
+  await page.goto("/app/");
+  await settle(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await settle(page);
   await page.screenshot({ path: out("8_mobile_en"), fullPage: false });

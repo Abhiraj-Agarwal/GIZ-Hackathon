@@ -3,8 +3,8 @@
        835  GIZ2027_Abhiraj_Agarwal_ChI/.github/workflows/ci.yml
        403  GIZ2027_Abhiraj_Agarwal_ChI/.gitignore
       2710  GIZ2027_Abhiraj_Agarwal_ChI/CLAUDE.md
-     27311  GIZ2027_Abhiraj_Agarwal_ChI/DECISIONS.md
-     13936  GIZ2027_Abhiraj_Agarwal_ChI/EVIDENCE.md
+     29084  GIZ2027_Abhiraj_Agarwal_ChI/DECISIONS.md
+     14612  GIZ2027_Abhiraj_Agarwal_ChI/EVIDENCE.md
       3866  GIZ2027_Abhiraj_Agarwal_ChI/MASTER_CHECKLIST.md
        788  GIZ2027_Abhiraj_Agarwal_ChI/Makefile
       9505  GIZ2027_Abhiraj_Agarwal_ChI/README.md
@@ -52,7 +52,7 @@
       4491  GIZ2027_Abhiraj_Agarwal_ChI/backend/scripts/classify.py
      15710  GIZ2027_Abhiraj_Agarwal_ChI/backend/scripts/evaluate.py
      46663  GIZ2027_Abhiraj_Agarwal_ChI/backend/scripts/generate_synthetic.py
-      6185  GIZ2027_Abhiraj_Agarwal_ChI/backend/scripts/make_figures.py
+      6448  GIZ2027_Abhiraj_Agarwal_ChI/backend/scripts/make_figures.py
       8365  GIZ2027_Abhiraj_Agarwal_ChI/backend/scripts/train.py
       1385  GIZ2027_Abhiraj_Agarwal_ChI/backend/tests/conftest.py
       4575  GIZ2027_Abhiraj_Agarwal_ChI/backend/tests/test_abstention.py
@@ -69,41 +69,55 @@
       1881  GIZ2027_Abhiraj_Agarwal_ChI/backend/tests/test_transparency.py
       1876  GIZ2027_Abhiraj_Agarwal_ChI/backend/tests/test_validation.py
       1581  GIZ2027_Abhiraj_Agarwal_ChI/config/thresholds.yaml
+      3478  GIZ2027_Abhiraj_Agarwal_ChI/docs/DOCS_PLAN.md
       5446  GIZ2027_Abhiraj_Agarwal_ChI/docs/FINAL_PASS_PLAN.md
-      8479  GIZ2027_Abhiraj_Agarwal_ChI/docs/UI_GUIDE.md
+      9046  GIZ2027_Abhiraj_Agarwal_ChI/docs/UI_GUIDE.md
       7737  GIZ2027_Abhiraj_Agarwal_ChI/docs/UI_REFACTOR_PLAN.md
-      6674  GIZ2027_Abhiraj_Agarwal_ChI/docs/demo/DEMO_SCRIPT.md
-      6752  GIZ2027_Abhiraj_Agarwal_ChI/docs/demo/DEMO_SCRIPT.template.md
+      6705  GIZ2027_Abhiraj_Agarwal_ChI/docs/demo/DEMO_SCRIPT.md
+      6774  GIZ2027_Abhiraj_Agarwal_ChI/docs/demo/DEMO_SCRIPT.template.md
+      9870  GIZ2027_Abhiraj_Agarwal_ChI/docs/demo/DEMO_VIDEO_SCRIPT.md
+     10085  GIZ2027_Abhiraj_Agarwal_ChI/docs/demo/DEMO_VIDEO_SCRIPT.template.md
       3829  GIZ2027_Abhiraj_Agarwal_ChI/docs/demo/demo_upload.csv
-     31666  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/confusion_matrix.png
-    100419  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/pipeline.png
-     80017  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/reliability_diagram.png
-     65308  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/risk_coverage.png
-     88603  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_1_overview_de.png
-    163644  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_1b_drawer_de.png
-     70098  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_1c_suppressed_de.png
-     29205  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_2_tips_de.png
-    174597  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_3_decides_de.png
-     49591  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_3b_pipeline_de.png
-    171340  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_3c_check_de.png
-    401581  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_3d_check_open_de.png
-     57961  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_4_validation_de.png
-     82148  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_5_decision_blind_de.png
-    103953  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_5_decision_left_de.png
-     91586  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_5_decision_sorted_de.png
-     66594  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_5c_label_de.png
-     77092  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_6_upload_de.png
-     80892  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_7_overview_en.png
-     44108  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_8_mobile_en.png
-     47960  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_8b_mobile_decides_en.png
-     10051  GIZ2027_Abhiraj_Agarwal_ChI/docs/report/report.md
-    442739  GIZ2027_Abhiraj_Agarwal_ChI/docs/report/report.pdf
-    604944  GIZ2027_Abhiraj_Agarwal_ChI/docs/slides/deck.pptx
-      2456  GIZ2027_Abhiraj_Agarwal_ChI/docs/slides/slides_outline.md
-    401686  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/app/assets/CalibrationCharts-CiV3JEev.js
-      8386  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/app/assets/Check-Bv96Q3gW.js
-      7392  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/app/assets/Decides-CLYB-1Gd.js
-      4567  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/app/assets/Upload-D7IJo4Ey.js
+     30655  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/confusion_matrix.png
+     98961  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/pipeline.png
+     67268  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/reliability_diagram.png
+     67603  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/risk_coverage.png
+     94529  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_1_overview_de.png
+    180097  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_1b_drawer_de.png
+     75544  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_1c_suppressed_de.png
+     32165  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_2_tips_de.png
+    189980  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_3_decides_de.png
+     55497  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_3b_pipeline_de.png
+    218964  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_3c_check_de.png
+    444400  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_3d_check_open_de.png
+     56763  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_4_validation_de.png
+     90521  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_5_decision_blind_de.png
+    112576  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_5_decision_left_de.png
+     99581  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_5_decision_sorted_de.png
+    103506  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_5c_label_de.png
+     78953  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_6_upload_de.png
+     86477  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_7_overview_en.png
+     44176  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_8_mobile_en.png
+     51914  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_8b_mobile_decides_en.png
+     15105  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_en_1_domains.png
+    161938  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_en_1b_drawer.png
+     92334  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_en_2_decision_sorted.png
+    100916  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_en_2_decision_two.png
+     45270  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_en_2_pipeline.png
+     91904  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_en_3_label.png
+     22562  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_en_3_reasons.png
+     26182  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_en_3_tested.png
+     43191  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_en_3_validation.png
+     68943  GIZ2027_Abhiraj_Agarwal_ChI/docs/figures/ui_en_4_upload.png
+     11668  GIZ2027_Abhiraj_Agarwal_ChI/docs/report/report.md
+    453293  GIZ2027_Abhiraj_Agarwal_ChI/docs/report/report.pdf
+    555366  GIZ2027_Abhiraj_Agarwal_ChI/docs/slides/deck.pdf
+    573802  GIZ2027_Abhiraj_Agarwal_ChI/docs/slides/deck.pptx
+      3213  GIZ2027_Abhiraj_Agarwal_ChI/docs/slides/slides_outline.md
+    401497  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/app/assets/CalibrationCharts-BX-LQv7c.js
+      8309  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/app/assets/Check-4KR3nx9K.js
+      7392  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/app/assets/Decides-0-gn33QB.js
+      4567  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/app/assets/Upload-Bcbb0y--.js
      11212  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/app/assets/dm-mono-latin-400-normal--0xN8mdc.woff
      14820  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/app/assets/dm-mono-latin-400-normal-4GdczIuU.woff2
      11248  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/app/assets/dm-mono-latin-500-normal-CN8Miw6E.woff
@@ -112,8 +126,8 @@
       9552  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/app/assets/dm-mono-latin-ext-400-normal-C2zvOubV.woff2
       9616  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/app/assets/dm-mono-latin-ext-500-normal-BtRyHRi6.woff2
       7488  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/app/assets/dm-mono-latin-ext-500-normal-Dw3M13d8.woff
-     28357  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/app/assets/index-Bzs-rD_c.css
-    227052  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/app/assets/index-DqqsqG94.js
+     28909  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/app/assets/index-7D6C7WiI.css
+    233257  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/app/assets/index-kZxmBoa2.js
      16604  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/app/assets/urbanist-latin-ext-wght-normal-Bdxck5Au.woff2
      27752  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/app/assets/urbanist-latin-wght-normal-D69JTELx.woff2
       3829  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/app/demo_upload.csv
@@ -315,15 +329,15 @@
       4098  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/assets/ui/window/fragment.html
       2681  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/assets/ui/window/fragment.js
       1416  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/assets/ui/window/meta.json
-     74928  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/dashboard.png
-     81241  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/dashboard_de.png
+     79457  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/dashboard.png
+     86528  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/dashboard_de.png
        158  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/favicon.svg
-     14277  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/index.html
+     14465  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/index.html
       3100  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/privacy.html
      79315  GIZ2027_Abhiraj_Agarwal_ChI/frontend/dist/share.jpg
       6160  GIZ2027_Abhiraj_Agarwal_ChI/frontend/e2e/a11y.spec.ts
        525  GIZ2027_Abhiraj_Agarwal_ChI/frontend/e2e/lang.ts
-      5134  GIZ2027_Abhiraj_Agarwal_ChI/frontend/e2e/screenshots.spec.ts
+      6668  GIZ2027_Abhiraj_Agarwal_ChI/frontend/e2e/screenshots.spec.ts
       4973  GIZ2027_Abhiraj_Agarwal_ChI/frontend/e2e/smoke.spec.ts
        533  GIZ2027_Abhiraj_Agarwal_ChI/frontend/index.html
     114209  GIZ2027_Abhiraj_Agarwal_ChI/frontend/package-lock.json
@@ -534,44 +548,44 @@
       4098  GIZ2027_Abhiraj_Agarwal_ChI/frontend/site/assets/ui/window/fragment.html
       2681  GIZ2027_Abhiraj_Agarwal_ChI/frontend/site/assets/ui/window/fragment.js
       1416  GIZ2027_Abhiraj_Agarwal_ChI/frontend/site/assets/ui/window/meta.json
-     74928  GIZ2027_Abhiraj_Agarwal_ChI/frontend/site/dashboard.png
-     81241  GIZ2027_Abhiraj_Agarwal_ChI/frontend/site/dashboard_de.png
+     79457  GIZ2027_Abhiraj_Agarwal_ChI/frontend/site/dashboard.png
+     86528  GIZ2027_Abhiraj_Agarwal_ChI/frontend/site/dashboard_de.png
        158  GIZ2027_Abhiraj_Agarwal_ChI/frontend/site/favicon.svg
-     14277  GIZ2027_Abhiraj_Agarwal_ChI/frontend/site/index.html
+     14465  GIZ2027_Abhiraj_Agarwal_ChI/frontend/site/index.html
       3100  GIZ2027_Abhiraj_Agarwal_ChI/frontend/site/privacy.html
      79315  GIZ2027_Abhiraj_Agarwal_ChI/frontend/site/share.jpg
       1348  GIZ2027_Abhiraj_Agarwal_ChI/frontend/src/App.tsx
       2762  GIZ2027_Abhiraj_Agarwal_ChI/frontend/src/api.ts
-      6007  GIZ2027_Abhiraj_Agarwal_ChI/frontend/src/components/CalibrationCharts.tsx
-      4892  GIZ2027_Abhiraj_Agarwal_ChI/frontend/src/components/Shell.tsx
+      5817  GIZ2027_Abhiraj_Agarwal_ChI/frontend/src/components/CalibrationCharts.tsx
+      4937  GIZ2027_Abhiraj_Agarwal_ChI/frontend/src/components/Shell.tsx
       9413  GIZ2027_Abhiraj_Agarwal_ChI/frontend/src/components/explain.tsx
-     10188  GIZ2027_Abhiraj_Agarwal_ChI/frontend/src/components/ui.tsx
-     14811  GIZ2027_Abhiraj_Agarwal_ChI/frontend/src/components/viz.tsx
-     15020  GIZ2027_Abhiraj_Agarwal_ChI/frontend/src/i18n/de.json
-     13282  GIZ2027_Abhiraj_Agarwal_ChI/frontend/src/i18n/en.json
+     10805  GIZ2027_Abhiraj_Agarwal_ChI/frontend/src/components/ui.tsx
+     17291  GIZ2027_Abhiraj_Agarwal_ChI/frontend/src/components/viz.tsx
+     16227  GIZ2027_Abhiraj_Agarwal_ChI/frontend/src/i18n/de.json
+     14375  GIZ2027_Abhiraj_Agarwal_ChI/frontend/src/i18n/en.json
       1739  GIZ2027_Abhiraj_Agarwal_ChI/frontend/src/i18n/index.tsx
-      5271  GIZ2027_Abhiraj_Agarwal_ChI/frontend/src/index.css
+      5465  GIZ2027_Abhiraj_Agarwal_ChI/frontend/src/index.css
        408  GIZ2027_Abhiraj_Agarwal_ChI/frontend/src/main.tsx
-     10068  GIZ2027_Abhiraj_Agarwal_ChI/frontend/src/pages/Check.tsx
-      8594  GIZ2027_Abhiraj_Agarwal_ChI/frontend/src/pages/Class.tsx
+     10151  GIZ2027_Abhiraj_Agarwal_ChI/frontend/src/pages/Check.tsx
+      8679  GIZ2027_Abhiraj_Agarwal_ChI/frontend/src/pages/Class.tsx
       1246  GIZ2027_Abhiraj_Agarwal_ChI/frontend/src/pages/Decides.tsx
       6021  GIZ2027_Abhiraj_Agarwal_ChI/frontend/src/pages/Upload.tsx
       3150  GIZ2027_Abhiraj_Agarwal_ChI/frontend/src/state.tsx
       6093  GIZ2027_Abhiraj_Agarwal_ChI/frontend/src/types.ts
-      1241  GIZ2027_Abhiraj_Agarwal_ChI/frontend/tailwind.config.js
+      1483  GIZ2027_Abhiraj_Agarwal_ChI/frontend/tailwind.config.js
        391  GIZ2027_Abhiraj_Agarwal_ChI/frontend/tsconfig.json
        387  GIZ2027_Abhiraj_Agarwal_ChI/frontend/tsconfig.tsbuildinfo
       2349  GIZ2027_Abhiraj_Agarwal_ChI/frontend/vite.config.ts
-      3625  GIZ2027_Abhiraj_Agarwal_ChI/reports/cleanroom_log.txt
+      3624  GIZ2027_Abhiraj_Agarwal_ChI/reports/cleanroom_log.txt
       2163  GIZ2027_Abhiraj_Agarwal_ChI/reports/coverage.txt
      69562  GIZ2027_Abhiraj_Agarwal_ChI/reports/metrics/metrics.json
       2461  GIZ2027_Abhiraj_Agarwal_ChI/reports/metrics/summary.md
-     46646  GIZ2027_Abhiraj_Agarwal_ChI/reports/zip_listing.txt
+     46849  GIZ2027_Abhiraj_Agarwal_ChI/reports/zip_listing.txt
        105  GIZ2027_Abhiraj_Agarwal_ChI/requirements-dev.txt
        200  GIZ2027_Abhiraj_Agarwal_ChI/requirements.txt
-     23571  GIZ2027_Abhiraj_Agarwal_ChI/scripts/build_report.py
-     11357  GIZ2027_Abhiraj_Agarwal_ChI/scripts/build_slides.py
-      4787  GIZ2027_Abhiraj_Agarwal_ChI/scripts/check_numbers.py
+     27454  GIZ2027_Abhiraj_Agarwal_ChI/scripts/build_report.py
+     17184  GIZ2027_Abhiraj_Agarwal_ChI/scripts/build_slides.py
+      4821  GIZ2027_Abhiraj_Agarwal_ChI/scripts/check_numbers.py
       3673  GIZ2027_Abhiraj_Agarwal_ChI/scripts/cleanroom.py
       2664  GIZ2027_Abhiraj_Agarwal_ChI/scripts/package_zip.py
        288  GIZ2027_Abhiraj_Agarwal_ChI/scripts/package_zip.sh
