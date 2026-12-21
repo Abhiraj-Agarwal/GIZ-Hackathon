@@ -269,3 +269,8 @@ $ cd frontend && npm run e2e
 $ python tasks.py docs
 report.pdf: 4 pages (A4, 11 pt) · deck.pptx: 7 slides · checked 189 numbers, all trace
 ```
+```
+$ python tasks.py package && python scripts/cleanroom.py      # from the committed tree
+GIZ2027_Abhiraj_Agarwal_ChI.zip: 212 files, 6.91 MB; secret scan clean
+cold start to healthy: 5.1s · / -> 200 · /app/ -> 200 · CLEAN-ROOM: ALL STEPS PASSED
+```

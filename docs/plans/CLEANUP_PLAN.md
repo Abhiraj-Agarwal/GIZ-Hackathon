@@ -7,7 +7,7 @@ Status: **done** (approved 2026-12-21). Branch: `chore/cleanup`, stacked on `doc
    New test: `test_startup_load_never_calls_the_llm`.
 2. **Drop the unused design-kit runtime from the product site.** `frontend/site/assets/` holds ~195 files of the
    taste-skill kit (effects, UI fragments, brand icons). `index.html` uses none of them; only `privacy.html` loads
-   `system.css/js`. Make `privacy.html` self-contained (same inline style and language switch as `index.html`), keep
+   `system.css/js`. Make `privacy.html` self-contained (same inline style as `index.html`; it stays English-only, as before), keep
    `assets/fonts/`, delete the rest from `site/` and from the committed `frontend/dist/`. `.taste-skill/` state is kept.
 3. **Remove duplicates and build artefacts.** `scripts/smoke_api.sh` and `scripts/package_zip.sh` (the `.py` versions
    are what `tasks.py` runs); untrack `frontend/tsconfig.tsbuildinfo`; ignore `.playwright-mcp/` and local logs.
