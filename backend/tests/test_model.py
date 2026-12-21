@@ -51,3 +51,19 @@ def test_offline_provider_gives_no_paraphraser(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     monkeypatch.setattr(provider, "setting", lambda name, default="": "gemini" if name == "LLM_PROVIDER" else "")
     assert provider.is_offline()
+
+
+def test_startup_load_never_calls_the_llm(monkeypatch):
+    """With a key configured, the 480-log demo load must not make one network call per log (it used to stall startup)."""
+    from app.core import pipeline
+    from app.core.store import Store
+    calls = []
+    engine = pipeline.load_engine(paraphraser=lambda text, lang: calls.append(lang) or text)
+    monkeypatch.setattr(pipeline, "get_engine", lambda: engine)
+    out = Store().load_synthetic()
+    assert len(out.results) > 400 and calls == []
+    # an interactive classification still goes through the paraphraser
+    done = {r.log_id for r in out.results if r.status.value == "classified"}
+    row = next(r for r in out.logs if r["log_id"] in done)
+    engine.classify_records([row])
+    assert sorted(calls) == ["de", "en"]

@@ -96,9 +96,9 @@ lesson, and hands every unsure log back to the teacher.
 | Time | Action | Voice-over |
 |---|---|---|
 | 08:30 | Run `python tasks.py classify docs/demo/demo_upload.csv`. | “The same pipeline runs without the UI: one command writes the per-log results, the anonymised class summary and the transparency label to disk.” |
-| 08:55 | Run `python tasks.py test`; wait for **128 passed**. | “128 automated tests check the schema, privacy, grounding, the abstention thresholds, k-anonymity and the API. Everything runs offline, with no API key.” |
+| 08:55 | Run `python tasks.py test`; wait for **129 passed**. | “129 automated tests check the schema, privacy, grounding, the abstention thresholds, k-anonymity and the API. Everything runs offline, with no API key.” |
 
-*Caption:* “Offline · no API key · 128 tests”
+*Caption:* “Offline · no API key · 129 tests”
 
 ## 7 · Close (09:30–10:00)
 

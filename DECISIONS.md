@@ -188,7 +188,7 @@ Every non-obvious choice and the reason for it. Newest sections are appended at 
   without a trailing slash (router `Navigate` to `/` under basename `/app`). One test was added for the demo-file
   button. All 6 pass (`npx playwright test e2e/smoke.spec.ts`). `docs/figures/ui_*.png` were not regenerated.
 
-## Phase 10 — Production pass on the three-page dashboard (plan: `docs/UI_REFACTOR_PLAN.md`)
+## Phase 10 — Production pass on the three-page dashboard (plan: `docs/plans/UI_REFACTOR_PLAN.md`)
 
 - **D10.1 Accessibility gate.** `frontend/e2e/a11y.spec.ts` (axe-core 4.14.1, WCAG 2.2 AA tags) scans every page and
   state at 1440 and 390 px, with all "More" disclosures opened, plus two keyboard tests (drawer focus trap and return,
@@ -234,7 +234,7 @@ Every non-obvious choice and the reason for it. Newest sections are appended at 
 
 ## Phase 11 — Final pass: brief end to end, quieter demo (2026-12-20)
 
-Plan: `docs/FINAL_PASS_PLAN.md` (approved: full plan, "grey page, one accent").
+Plan: `docs/plans/FINAL_PASS_PLAN.md` (approved: full plan, "grey page, one accent").
 
 - **D11.1 The ambiguous edge case now fires.** `AMBIGUOUS_MULTI_DOMAIN` was raised only for LOW_MARGIN cases that were
   also "reason too short", so it never appeared in the demo data (D10.4). It is now also raised when the evidence
@@ -309,3 +309,23 @@ Plan: `docs/FINAL_PASS_PLAN.md` (approved: full plan, "grey page, one accent").
   in-sample); a one-sentence takeaway under each dashboard chart, checked against the golden bins. The raw-LR ECE
   stays in the report table.
 - **D13.7 Tests.** No test edited in this phase.
+
+## Phase 14 — Repo cleanup and setup guide (2026-12-21)
+Plan: `docs/plans/CLEANUP_PLAN.md` (approved: full plan).
+- **D14.1 Startup with an LLM key.** With a provider and key in `.env`, the startup load of 480 demo logs sent one
+  paraphrase call per classified log and language, so the server took minutes to answer. `Engine.classify_records` now
+  takes `paraphrase=`; the startup load passes `False` (templates only). Single classifications and uploads still
+  rephrase. New test `test_startup_load_never_calls_the_llm`. Startup with Gemini configured: about 6 s.
+- **D14.2 `.env` settings honoured.** `K_MIN_GROUP` and `PORT` were documented in `.env.example` but read from the
+  process environment only. Both now go environment first, then `.env`, like the API keys.
+- **D14.3 Design-kit runtime removed from the product site.** `frontend/site/assets/` held about 195 files of the
+  taste-skill kit (effects, UI fragments, brand icons); `index.html` used none of them and `privacy.html` only for its
+  base styles. `privacy.html` now carries the same inline style as `index.html` and runs no scripts. Only the
+  self-hosted fonts remain; `frontend/dist` shrinks by 190 files. `.taste-skill/` state is kept.
+- **D14.4 Duplicates and artefacts.** Removed `scripts/smoke_api.sh` and `scripts/package_zip.sh` (the `.py` versions
+  are what `tasks.py` runs); untracked `frontend/tsconfig.tsbuildinfo`; ignored `.playwright-mcp/` and `*.log`.
+  The phase plans moved to `docs/plans/`.
+- **D14.5 README** rewritten as a setup guide: prerequisites, quickstart, manual setup per OS, every `.env` option,
+  tabs, CLI and upload format, tests, rebuild steps, structure, API, results, privacy, limits, troubleshooting.
+  The "server not reachable" message now names `python tasks.py demo` (works without make).
+- **D14.6 Tests.** One test added (D14.1); none edited.

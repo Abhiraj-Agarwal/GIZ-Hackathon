@@ -71,5 +71,5 @@ All training data is synthetic, and the golden set, though held out and differen
 | Runnable four-domain classifier | Rules + calibrated LR with abstention; web app and `tasks.py classify` | golden regression tests; clean-room install from the zip |
 | Transparency-label generator | EU AI Act Art. 50 label per system and per class view; JSON + DE/EN Markdown | test_transparency; Check tab download |
 | Clickable class-level UI with next-lesson tips | Four tabs, k = 5 suppression, up to 3 tips citing the class signal and n | Playwright smoke + axe WCAG 2.2 AA scans |
-| ≥ 15 automated tests (schema, grounding, abstention) | 128 pytest cases incl. golden fixtures | `make test` |
+| ≥ 15 automated tests (schema, grounding, abstention) | 129 pytest cases incl. golden fixtures | `make test` |
 | 3–4-page report, 5–7 slides, 10-minute demo | This report; 7-slide deck; live and video demo scripts | page count enforced at build; every number checked against metrics.json |

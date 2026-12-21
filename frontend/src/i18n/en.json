@@ -16,7 +16,7 @@
   "status.online": "Rephrasing by {p} (validated)",
   "common.loading": "Loading…",
   "common.error": "Could not load this panel: {msg}",
-  "common.network": "The server is not reachable. Start it with “make demo”.",
+  "common.network": "The server is not reachable. Start it with “python tasks.py demo”.",
   "common.retry": "Try again",
   "common.class": "Class",
   "common.week": "Week",

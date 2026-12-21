@@ -84,10 +84,23 @@ def build() -> None:
     run([npm(), "run", "build"], cwd=FRONTEND)
 
 
+def env_value(name: str, default: str) -> str:
+    """Environment first, then .env (comments stripped), like the backend's settings loader."""
+    if name in os.environ:
+        return os.environ[name]
+    env = ROOT / ".env"
+    if env.exists():
+        for line in env.read_text(encoding="utf-8").splitlines():
+            key, _, value = line.split("#", 1)[0].partition("=")
+            if key.strip() == name and value.strip():
+                return value.strip()
+    return default
+
+
 def demo() -> None:
     if not (ROOT / "backend" / "models" / "classifier.joblib").exists():
         train()
-    port = os.environ.get("PORT", "8000")
+    port = env_value("PORT", "8000")
     print(f"\n  KI-Kompetenz-Navigator -> http://localhost:{port}\n", flush=True)
     run([venv_python(), "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", port], cwd=BACKEND)
 

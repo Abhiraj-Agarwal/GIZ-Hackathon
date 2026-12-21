@@ -38,7 +38,7 @@ class Store:
         with open(SYNTHETIC_FILE, encoding="utf-8") as fh:
             rows = [json.loads(x) for x in fh if x.strip()]
         records = [{k: r[k] for k in DecisionLog.model_fields} for r in rows]  # gold labels never enter the app
-        out = pipeline.get_engine().classify_records(records)
+        out = pipeline.get_engine().classify_records(records, paraphrase=False)  # demo data: templates, no LLM calls
         self.reset()
         self.add(out)
         self.loaded_from = SYNTHETIC_FILE.name

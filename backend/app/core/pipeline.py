@@ -103,7 +103,7 @@ class Engine:
             transparency_label=self._label("rejected_pii", "not_applicable"), model_version=self.model_version,
             data_hash=self.data_hash, thresholds_version=self.thr.version)
 
-    def _classify_valid(self, row: dict, pred=None) -> ClassificationResult:
+    def _classify_valid(self, row: dict, pred=None, paraphrase: bool = True) -> ClassificationResult:
         pred = pred if pred is not None else self.model.predict(row, alpha=self.thr.alpha)
         dec = abstention.decide(row, pred.p, pred.p_lr, pred.p_rules, pred.hits, self.thr)
         fl = flagmod.compute(row, self.thr, ambiguous=dec.ambiguous)
@@ -118,7 +118,8 @@ class Engine:
         secondary = (dec.alt or dec.second) if dec.ambiguous else None
         primary = domain if status == ClassificationStatus.classified or dec.ambiguous else None
         band = abstention.confidence_band(dec.confidence, dec.abstain, self.thr)
-        rat = rationale.make(status.value, evidence=evidence, competence_id=competence, paraphraser=self.paraphraser,
+        rat = rationale.make(status.value, evidence=evidence, competence_id=competence,
+                             paraphraser=self.paraphraser if paraphrase else None,
                              domain=primary, confidence=dec.confidence, decision=row["decision"],
                              abstain_reasons=[r.value for r in dec.reasons], flags=[f.value for f in fl],
                              secondary=secondary)
@@ -141,7 +142,9 @@ class Engine:
                     for err in e.errors(include_input=False, include_url=False)]
             return "invalid", {"errors": errs}
 
-    def classify_records(self, records: list[dict]) -> BatchOutput:
+    def classify_records(self, records: list[dict], paraphrase: bool = True) -> BatchOutput:
+        """`paraphrase=False` keeps the template rationale even when an LLM is configured (used for the startup
+        demo load, so 480 logs never mean 960 network calls before the server answers)."""
         screened: list[tuple[int, str, object]] = []
         for i, rec in enumerate(records):
             if not isinstance(rec, dict):
@@ -160,7 +163,7 @@ class Engine:
             elif kind == "invalid":
                 invalid.append({"row": i, **payload})
             else:
-                res = self._classify_valid(payload, next(preds))
+                res = self._classify_valid(payload, next(preds), paraphrase=paraphrase)
                 if res is not None:
                     results.append(res)
                     logs.append(payload)

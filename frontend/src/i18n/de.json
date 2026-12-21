@@ -16,7 +16,7 @@
   "status.online": "Umformulierung durch {p} (geprüft)",
   "common.loading": "Wird geladen …",
   "common.error": "Dieser Bereich konnte nicht geladen werden: {msg}",
-  "common.network": "Der Server ist nicht erreichbar. Starten Sie ihn mit „make demo“.",
+  "common.network": "Der Server ist nicht erreichbar. Starten Sie ihn mit „python tasks.py demo“.",
   "common.retry": "Erneut versuchen",
   "common.class": "Klasse",
   "common.week": "Woche",

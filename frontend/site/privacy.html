@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-type="software" data-radius="soft" data-buttons="solid">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,28 +7,58 @@
 <meta name="description" content="What the AI Competence Navigator stores, what it refuses and what this website loads.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#f3f4f6">
+<!-- fonts are self-hosted (the product must run offline); same inline style as index.html, no scripts -->
 <link rel="stylesheet" href="assets/fonts/fonts.css">
-<link rel="stylesheet" href="assets/system.css">
 <style>
-:root {
-  --p-bg: #f3f4f6; --p-surface: #ffffff; --p-ink: #141414; --p-muted: #4b5260;
-  --p-accent: #0f5257; --p-accent-ink: #ffffff; --p-action: #0f5257; --p-action-ink: #ffffff;
-  --font-display: "Urbanist", system-ui, sans-serif; --font-text: "Urbanist", system-ui, sans-serif;
-  --display-weight: 500; --display-tracking: -0.03em;
-}
-.doc { padding: calc(var(--nav) + var(--s-8)) 0 var(--s-9); }
-.doc h1 { font: var(--display-weight) var(--t-h2)/1.1 var(--font-display); letter-spacing: var(--display-tracking); margin: 0 0 var(--s-6); }
-.doc h2 { font: var(--display-weight) var(--t-h3)/1.2 var(--font-display); margin: var(--s-7) 0 var(--s-3); }
-.doc p, .doc li { max-width: 62ch; font-size: 17px; line-height: 1.65; }
+.doc h2 {{ margin: 40px 0 12px; }}
+/* One plain column on a grey page with one accent. No art, no mock-ups, no motion: the screenshot is the real dashboard. */
+:root { --desk: #f3f4f6; --ink: #141414; --muted: #4b5260; --rule: rgba(20, 20, 20, .12); --teal: #0f5257;
+        --font: "Urbanist", system-ui, sans-serif; color-scheme: light; }
+* { box-sizing: border-box; }
+html { background: var(--desk); }
+body { margin: 0; color: var(--ink); font: 450 18px/1.6 var(--font); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-color: color-mix(in oklab, var(--ink) 35%, transparent); }
+a:hover { text-decoration-color: var(--ink); }
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 6px; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+.skip { position: absolute; left: -9999px; } .skip:focus { left: 12px; top: 12px; background: #fff; padding: 8px 12px; border-radius: 8px; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; }
+.logo { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; text-decoration: none; }
+.logo svg { width: 22px; height: 22px; }
+.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 8px; background: var(--teal); color: #fff;
+       font-weight: 600; font-size: 16px; text-decoration: none; transition: background-color 160ms ease; }
+.btn:hover { background: #0b4044; }
+.btn:active { transform: translateY(1px); }
+h1 { font-weight: 500; font-size: clamp(2.25rem, 5vw, 3rem); line-height: 1.08; letter-spacing: -0.03em; margin: 56px 0 20px; text-wrap: balance; }
+.lead { font-size: 20px; max-width: 56ch; margin: 0 0 28px; }
+.shot { display: block; width: 100%; height: auto; margin: 56px 0 0; border: 1px solid var(--rule); border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(20,20,20,.04), 0 8px 24px rgba(20,20,20,.05); }
+section { margin-top: 80px; }
+h2 { font-weight: 500; font-size: 26px; line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 16px; }
+p { margin: 0 0 12px; max-width: 64ch; }
+ol { margin: 0; padding-left: 22px; } ol li { margin-bottom: 10px; padding-left: 4px; max-width: 64ch; } ol b { font-weight: 600; }
+.kicker { font-size: 14px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--teal); margin: 0 0 8px; }
+.domains { margin-top: 16px; color: var(--muted); font-size: 16px; }
+dl { margin: 0; } dt { font-weight: 600; margin-top: 22px; } dd { margin: 4px 0 0; color: var(--muted); max-width: 64ch; }
+.muted { color: var(--muted); }
+html:not([lang="de"]) .de, html[lang="de"] .en { display: none !important; }
+.right { display: flex; align-items: center; gap: 8px; }
+.lang { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 8px;
+        background: #fff; color: var(--ink); font: 600 15px/1 var(--font); cursor: pointer; transition: border-color 160ms ease; }
+.lang:hover { border-color: color-mix(in oklab, var(--ink) 40%, transparent); }
+.lang svg { width: 16px; height: 16px; }
+@media (max-width: 480px) { .bar .btn { display: none; } }
+footer { margin-top: 96px; padding: 24px 0 48px; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 15px; color: var(--muted); }
+@media (max-width: 600px) { h1 { margin-top: 32px; } section { margin-top: 64px; } .shot { margin-top: 40px; } }
 </style>
 </head>
 <body>
-<header class="nav"><div class="wrap nav__bar">
-  <a class="skip-link" href="#top">Skip to content</a>
-  <a class="nav__logo" href="index.html"><span class="mark" data-mark="arc" aria-hidden="true"></span>Competence Navigator</a>
-  <div class="nav__actions"><a class="btn btn--primary" href="/app/">Open the dashboard</a></div>
-</div></header>
-<main id="top" class="doc"><div class="wrap">
+<a class="skip" href="#top">Skip to content</a>
+<div class="wrap">
+  <header class="bar">
+    <a class="logo" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#0f5257" d="M2.5 21.5V12a9.5 9.5 0 0 1 19 0v9.5h-6V12a3.5 3.5 0 0 0-7 0v9.5z"/></svg>Navigator</a>
+    <a class="btn" href="/app/">Open the dashboard</a>
+  </header>
+  <main id="top" class="doc">
   <h1>Privacy policy</h1>
   <p>The AI Competence Navigator is built so that it never holds a pupil's identity. This page says what it keeps and what it refuses.</p>
   <h2>What a decision log holds</h2>
@@ -38,8 +68,12 @@
   <h2>What teachers see</h2>
   <p>Class totals only. Every count or share built from fewer than five logs is hidden, together with any cell that would let someone work it out. There is no view, export or API for one pupil.</p>
   <h2>This website</h2>
-  <p>It sets no cookies, loads nothing from other servers and has no analytics. Fonts and scripts are served from the same place as the page.</p>
-</div></main>
-<script type="module" src="assets/system.js"></script>
+  <p>It sets no cookies, loads nothing from other servers and has no analytics. Fonts are served from the same place as the page, and this page runs no scripts.</p>
+  </main>
+  <footer>
+    <span>&copy; 2026 AI Competence Navigator</span>
+    <a href="index.html">Back to the product page</a>
+  </footer>
+</div>
 </body>
 </html>
