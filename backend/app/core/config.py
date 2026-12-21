@@ -31,7 +31,7 @@ class Thresholds:
 def load_thresholds(path: Path | None = None, **overrides) -> Thresholds:
     with open(path or THRESHOLDS_FILE, encoding="utf-8") as fh:
         y = yaml.safe_load(fh)
-    k_env = os.environ.get("K_MIN_GROUP")
+    k_env = setting("K_MIN_GROUP").strip()  # environment first, then .env (as .env.example documents)
     t = dict(
         version=str(y["version"]), tau=float(y["tau"]), delta=float(y["delta"]),
         ambiguous_min_prob=float(y["ambiguous_min_prob"]), min_reason_tokens=int(y["min_reason_tokens"]),

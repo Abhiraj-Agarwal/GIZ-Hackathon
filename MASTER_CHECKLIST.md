@@ -52,8 +52,8 @@
 
 ### Phase 6 — Report, slides, demo
 - [x] report.pdf (3–4 pages, numbers from metrics.json)
-- [x] deck.pptx (6 slides) + slides_outline.md
-- [x] DEMO_SCRIPT.md + fallback plan
+- [x] deck.pptx (7 slides, speaker notes) + deck.pdf + slides_outline.md
+- [x] DEMO_SCRIPT.md + fallback plan; DEMO_VIDEO_SCRIPT.md (10-minute video, page by page)
 - [x] **Gate 6:** page count check; slide count; check_numbers.py passes
 
 ### Phase 7 — Package & clean-room

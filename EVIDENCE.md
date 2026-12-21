@@ -257,3 +257,15 @@ deck.pptx: 7 slides
 checked 191 numbers
 all numbers trace to reports/metrics/metrics.json or documented protocol constants
 ```
+
+## Phase 14 — Repo cleanup and setup guide (2026-12-21)
+```
+$ cd backend && ../.venv/Scripts/python -m pytest -q
+129 passed, 1 warning
+$ uvicorn app.main:app   (LLM_PROVIDER=gemini with a key, on-disk DB)
+loaded 480 synthetic logs (392 classified, 88 abstained) in 2.58s · startup complete after ~6 s
+$ cd frontend && npm run e2e
+22 passed (1.0m)
+$ python tasks.py docs
+report.pdf: 4 pages (A4, 11 pt) · deck.pptx: 7 slides · checked 189 numbers, all trace
+```
